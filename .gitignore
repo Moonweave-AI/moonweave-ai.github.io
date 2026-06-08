@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+.pnp.*
+
+# Astro and build output
+.astro/
+dist/
+
+# Local verification artifacts
+.verification/
+*.log
+
+# Environment and local secrets
+.env
+.env.*
+!.env.example
+
+# Package manager stores
+.pnpm-store/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
