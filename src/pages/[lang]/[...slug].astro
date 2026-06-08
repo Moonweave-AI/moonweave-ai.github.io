@@ -1,0 +1,90 @@
+---
+import { render } from "astro:content";
+import ArchitectureHubPage from "@/components/ArchitectureHubPage.astro";
+import ArticleDetailPage from "@/components/ArticleDetailPage.astro";
+import ArticleIndexPage from "@/components/ArticleIndexPage.astro";
+import GovernanceHubPage from "@/components/GovernanceHubPage.astro";
+import HomePage from "@/components/HomePage.astro";
+import PageContent from "@/components/PageContent.astro";
+import ProjectHubPage from "@/components/ProjectHubPage.astro";
+import RoadmapPage from "@/components/RoadmapPage.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { articleSlug, getArticles, type ArticleKind } from "@/lib/articles";
+import { getPage, isLocale, locales, routeSlugs, siteCopy, type Locale, type RouteSlug } from "@/i18n/site";
+
+export async function getStaticPaths() {
+  const staticPaths = locales.flatMap((lang) =>
+    routeSlugs.map((slug) => ({
+      params: { lang, slug }
+    }))
+  );
+  const articlePaths = [];
+  for (const lang of locales) {
+    for (const kind of ["research", "moonlog"] as const) {
+      const entries = await getArticles(lang, kind);
+      articlePaths.push(
+        ...entries.map((entry) => ({
+          params: { lang, slug: `${kind}/${articleSlug(entry)}` },
+          props: { entry, kind }
+        }))
+      );
+    }
+  }
+  return [...staticPaths, ...articlePaths];
+}
+
+const langParam = Astro.params.lang;
+const slugParam = Astro.params.slug ?? "home";
+const lang: Locale = isLocale(langParam) ? langParam : "en";
+const slug = slugParam;
+const articleEntry = Astro.props.entry;
+const articleKind = Astro.props.kind as ArticleKind | undefined;
+const copy = siteCopy[lang];
+
+let title = copy.meta.title;
+let description = copy.meta.description;
+let Content: any;
+let headings: Array<{ depth: number; slug: string; text: string }> = [];
+let related: Array<any> = [];
+let indexEntries: Array<any> = [];
+
+if (articleEntry && articleKind) {
+  const rendered = await render(articleEntry);
+  Content = rendered.Content;
+  headings = rendered.headings ?? [];
+  title = `${articleEntry.data.title} | Moonweave AI`;
+  description = articleEntry.data.description;
+  related = (await getArticles(lang, articleKind)).filter((entry) => entry.id !== articleEntry.id).slice(0, 3);
+} else if (slug === "research" || slug === "moonlog") {
+  indexEntries = await getArticles(lang, slug);
+  const page = getPage(lang, slug);
+  title = `${page.title} | Moonweave AI`;
+  description = page.description;
+} else {
+  const page = getPage(lang, slug as RouteSlug);
+  title = slug === "home" ? copy.meta.title : `${page.title} | Moonweave AI`;
+  description = page.description;
+}
+---
+
+<BaseLayout lang={lang} title={title} description={description} slug={slug}>
+  {
+    articleEntry && articleKind ? (
+      <ArticleDetailPage lang={lang} kind={articleKind} entry={articleEntry} Content={Content} headings={headings} related={related} />
+    ) : slug === "home" ? (
+      <HomePage lang={lang} />
+    ) : slug === "project" ? (
+      <ProjectHubPage lang={lang} />
+    ) : slug === "architecture" ? (
+      <ArchitectureHubPage lang={lang} />
+    ) : slug === "roadmap" ? (
+      <RoadmapPage lang={lang} />
+    ) : slug === "research" || slug === "moonlog" ? (
+      <ArticleIndexPage lang={lang} kind={slug} entries={indexEntries} />
+    ) : slug === "governance" ? (
+      <GovernanceHubPage lang={lang} />
+    ) : (
+      <PageContent lang={lang} slug={slug as RouteSlug} />
+    )
+  }
+</BaseLayout>

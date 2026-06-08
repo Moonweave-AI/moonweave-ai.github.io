@@ -1,0 +1,141 @@
+---
+import { articleHref, articleYear, formatDate, type ArticleKind } from "@/lib/articles";
+import { siteCopy, type Locale } from "@/i18n/site";
+
+interface Props {
+  lang: Locale;
+  kind: ArticleKind;
+  entries: Array<any>;
+}
+
+const { lang, kind, entries } = Astro.props;
+const copy = siteCopy[lang];
+const hub = copy.articleHub[kind];
+const categories = [...new Set(entries.map((entry) => entry.data.category))];
+const years = [...new Set(entries.map((entry) => articleYear(entry)))];
+const featured = entries.find((entry) => entry.data.featured) ?? entries[0];
+const rest = entries.filter((entry) => entry !== featured);
+const labels = {
+  category: copy.ui.allCategories,
+  year: copy.ui.allYears,
+  series: lang === "en" ? "Series" : lang === "zh" ? "系列" : "シリーズ",
+  tags: lang === "en" ? "Tags" : lang === "zh" ? "标签" : "タグ"
+};
+---
+
+<section class="article-index-hero cinematic-section">
+  <div class="section-shell">
+    <p class="eyebrow">{hub.eyebrow}</p>
+    <h1>{hub.title}</h1>
+    <p>{hub.body}</p>
+  </div>
+</section>
+
+{featured && (
+  <section class="cinematic-section article-feature-section">
+    <div class="section-shell">
+      <a class="article-feature" href={articleHref(lang, featured)}>
+        <span>{copy.ui.featured} · {featured.data.category} · {formatDate(lang, featured.data.date)}</span>
+        <h2>{featured.data.title}</h2>
+        <p>{featured.data.description}</p>
+        <small>{featured.data.readingMinutes} {copy.ui.readingTime}</small>
+      </a>
+    </div>
+  </section>
+)}
+
+<section class="cinematic-section">
+  <div class="section-shell">
+    <form class="article-filters" data-article-filters>
+      <label>
+        <span>{copy.ui.search}</span>
+        <input type="search" name="query" placeholder={copy.ui.search} />
+      </label>
+      <label>
+        <span>{labels.category}</span>
+        <select name="category">
+          <option value="">{copy.ui.allCategories}</option>
+          {categories.map((category) => <option value={category}>{category}</option>)}
+        </select>
+      </label>
+      <label>
+        <span>{labels.year}</span>
+        <select name="year">
+          <option value="">{copy.ui.allYears}</option>
+          {years.map((year) => <option value={year}>{year}</option>)}
+        </select>
+      </label>
+      <label>
+        <span>{lang === "en" ? "Sort" : lang === "zh" ? "排序" : "並び替え"}</span>
+        <select name="sort">
+          <option value="latest">{copy.ui.latest}</option>
+          <option value="oldest">{copy.ui.oldest}</option>
+        </select>
+      </label>
+    </form>
+
+    <div class="article-magazine" data-article-list>
+      {[featured, ...rest].filter(Boolean).map((entry) => (
+        <a
+          class="article-card"
+          href={articleHref(lang, entry)}
+          data-title={entry.data.title.toLowerCase()}
+          data-description={entry.data.description.toLowerCase()}
+          data-category={entry.data.category}
+          data-year={articleYear(entry)}
+          data-date={entry.data.date.valueOf()}
+        >
+          <span>{entry.data.category} · {formatDate(lang, entry.data.date)}</span>
+          <h2>{entry.data.title}</h2>
+          <p>{entry.data.description}</p>
+          <div class="article-card__meta">
+            <small>{entry.data.readingMinutes} {copy.ui.readingTime}</small>
+            {entry.data.series && <small>{labels.series}: {entry.data.series}</small>}
+          </div>
+          <div class="article-card__tags">
+            {entry.data.tags.map((tag: string) => <em>{tag}</em>)}
+          </div>
+        </a>
+      ))}
+    </div>
+    <p class="article-empty" data-article-empty hidden>{copy.ui.noResults}</p>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const form = document.querySelector("[data-article-filters]");
+    const list = document.querySelector("[data-article-list]");
+    const empty = document.querySelector("[data-article-empty]");
+    if (!form || !list || !empty) return;
+    const cards = Array.from(list.querySelectorAll(".article-card"));
+    const apply = () => {
+      const formData = new FormData(form);
+      const query = String(formData.get("query") || "").trim().toLowerCase();
+      const category = String(formData.get("category") || "");
+      const year = String(formData.get("year") || "");
+      const sort = String(formData.get("sort") || "latest");
+      let visible = 0;
+      cards
+        .sort((a, b) => {
+          const ad = Number(a.getAttribute("data-date"));
+          const bd = Number(b.getAttribute("data-date"));
+          return sort === "oldest" ? ad - bd : bd - ad;
+        })
+        .forEach((card) => {
+          list.append(card);
+          const haystack = `${card.getAttribute("data-title")} ${card.getAttribute("data-description")}`;
+          const match =
+            (!query || haystack.includes(query)) &&
+            (!category || card.getAttribute("data-category") === category) &&
+            (!year || card.getAttribute("data-year") === year);
+          card.hidden = !match;
+          if (match) visible += 1;
+        });
+      empty.hidden = visible !== 0;
+    };
+    form.addEventListener("input", apply);
+    form.addEventListener("change", apply);
+    apply();
+  })();
+</script>

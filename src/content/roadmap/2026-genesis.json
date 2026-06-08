@@ -1,0 +1,9 @@
+{
+  "year": 2026,
+  "phase": "Genesis",
+  "moon": "New Moon",
+  "theme": "Foundation",
+  "goals": ["Public site", "Manifesto", "Architecture atlas", "Governance policies"],
+  "nonGoals": ["No character cloning", "No unlicensed media training", "No physical deployment"],
+  "deliverables": ["moonweave-ai.github.io", "governance v0", "architecture atlas v0"]
+}

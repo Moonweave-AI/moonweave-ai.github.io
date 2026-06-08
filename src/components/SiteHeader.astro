@@ -1,0 +1,77 @@
+---
+import { localeNames, locales, localizedPath, siteCopy, type Locale } from "@/i18n/site";
+
+interface Props {
+  lang: Locale;
+  slug: string;
+}
+
+const { lang, slug } = Astro.props;
+const copy = siteCopy[lang];
+const routeSlug = slug;
+const activeRoot = routeSlug.split("/")[0] || "home";
+const isActiveNav = (itemSlug: string) => {
+  const itemRoot = itemSlug.split("/")[0] || "home";
+  return activeRoot === itemRoot;
+};
+const localeShort: Record<Locale, string> = {
+  en: "EN",
+  zh: "中",
+  ja: "日"
+};
+const themeShort = {
+  en: { light: "Light", dark: "Dark", system: "Auto" },
+  zh: { light: "明", dark: "暗", system: "自动" },
+  ja: { light: "明", dark: "暗", system: "自動" }
+}[lang];
+---
+
+<header class="site-header" aria-label="Moonweave AI">
+  <div class="site-header__inner">
+    <a class="brand" href={localizedPath(lang, "")} aria-label="Moonweave AI home">
+      <span class="brand__mark" aria-hidden="true">
+        <span></span>
+      </span>
+      <span class="brand__text">Moonweave AI</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary navigation">
+      {copy.nav.map((item) => (
+        <a
+          class:list={{ "is-active": isActiveNav(item.slug) }}
+          href={localizedPath(lang, item.slug)}
+          aria-current={isActiveNav(item.slug) ? "page" : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+    <div class="site-actions">
+      <div class="language-switcher" aria-label={copy.ui.language}>
+        {locales.map((target) => (
+          <a
+            class:list={["chip-link", { "is-active": target === lang }]}
+            href={localizedPath(target, routeSlug)}
+            lang={target}
+          >
+            <span class="label-full">{localeNames[target]}</span>
+            <span class="label-short">{localeShort[target]}</span>
+          </a>
+        ))}
+      </div>
+      <div class="theme-switcher" aria-label={copy.ui.theme}>
+        <button type="button" data-theme-set="light" aria-label={copy.ui.themeLight}>
+          <span class="label-full">{copy.ui.themeLight}</span>
+          <span class="label-short">{themeShort.light}</span>
+        </button>
+        <button type="button" data-theme-set="dark" aria-label={copy.ui.themeDark}>
+          <span class="label-full">{copy.ui.themeDark}</span>
+          <span class="label-short">{themeShort.dark}</span>
+        </button>
+        <button type="button" data-theme-set="system" aria-label={copy.ui.themeSystem}>
+          <span class="label-full">{copy.ui.themeSystem}</span>
+          <span class="label-short">{themeShort.system}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>

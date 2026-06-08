@@ -1,0 +1,20 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { siteCopy } from "@/i18n/site";
+
+const lang = "en";
+const copy = siteCopy[lang];
+---
+
+<BaseLayout lang={lang} title={`${copy.ui.notFoundTitle} | Moonweave AI`} description={copy.ui.notFoundBody}>
+  <section class="page-hero page-hero--empty">
+    <div class="page-hero__inner">
+      <div class="page-title">
+        <p class="eyebrow">404</p>
+        <h1>{copy.ui.notFoundTitle}</h1>
+        <p>{copy.ui.notFoundBody}</p>
+        <a class="button button--primary" href="/en/">{copy.ui.home}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

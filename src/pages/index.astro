@@ -1,0 +1,33 @@
+---
+import { locales } from "@/i18n/site";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Moonweave AI</title>
+    <meta name="description" content="Moonweave AI language redirect." />
+    <meta http-equiv="refresh" content="0; url=/en/home/" />
+    <script is:inline>
+      (() => {
+        const language = (navigator.language || "en").toLowerCase();
+        const target = language.startsWith("zh")
+          ? "zh"
+          : language.startsWith("ja")
+            ? "ja"
+            : "en";
+        location.replace(`/${target}/home/`);
+      })();
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>Moonweave AI</h1>
+      <p>
+        {locales.map((locale) => <a href={`/${locale}/home/`}>{locale}</a>)}
+      </p>
+    </main>
+  </body>
+</html>

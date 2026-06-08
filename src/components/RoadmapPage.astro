@@ -1,0 +1,103 @@
+---
+import { siteCopy, type Locale } from "@/i18n/site";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = siteCopy[lang];
+const hub = copy.roadmapHub;
+const tracks = [
+  ["persona", lang === "en" ? "Persona" : lang === "zh" ? "人格" : "人格"],
+  ["memory", lang === "en" ? "Memory" : lang === "zh" ? "记忆" : "記憶"],
+  ["affect", lang === "en" ? "Affect" : lang === "zh" ? "情绪" : "情動"],
+  ["interface", lang === "en" ? "Interface" : lang === "zh" ? "接口" : "界面"],
+  ["embodiment", lang === "en" ? "Embodiment" : lang === "zh" ? "具身" : "身体性"],
+  ["governance", lang === "en" ? "Governance" : lang === "zh" ? "治理" : "ガバナンス"]
+] as const;
+---
+
+<section class="roadmap-hero cinematic-section">
+  <div class="section-shell section-shell--split">
+    <div class="scene-copy">
+      <p class="eyebrow">{hub.hero.eyebrow}</p>
+      <h1>{hub.hero.title}</h1>
+      <p>{hub.hero.body}</p>
+    </div>
+    <div class="roadmap-orbit" aria-hidden="true">
+      {copy.roadmap.map((phase, index) => (
+        <span class={`roadmap-orbit__moon roadmap-orbit__moon--${phase.moon}`} style={`--orbit-index:${index}`}></span>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="cinematic-section" aria-labelledby="moonphase-orbit-title">
+  <div class="section-shell">
+    <div class="section-heading">
+      <p class="eyebrow">{hub.orbitTitle}</p>
+      <h2 id="moonphase-orbit-title">{copy.pages.roadmap.title}</h2>
+    </div>
+    <div class="roadmap-timeline">
+      {copy.roadmap.map((phase, index) => (
+        <article class="roadmap-node">
+          <div class="roadmap-node__moon" data-moon={phase.moon} aria-hidden="true"></div>
+          <div class="roadmap-node__body">
+            <span>{phase.year} · {phase.status}</span>
+            <h3>{phase.phase}</h3>
+            <p>{phase.headline}</p>
+            <ul>
+              {phase.goals.map((goal) => <li>{goal}</li>)}
+            </ul>
+          </div>
+          {index < copy.roadmap.length - 1 && <span class="roadmap-node__connector" aria-hidden="true"></span>}
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="cinematic-section" aria-labelledby="roadmap-matrix-title">
+  <div class="section-shell">
+    <div class="section-heading">
+      <p class="eyebrow">{hub.matrixTitle}</p>
+      <h2 id="roadmap-matrix-title">{lang === "en" ? "Six connected research tracks" : lang === "zh" ? "六条连接的研究轨道" : "接続された六つの研究軌道"}</h2>
+    </div>
+    <div class="roadmap-matrix" role="table" aria-label={hub.matrixTitle}>
+      <div class="roadmap-matrix__header" role="row">
+        <span role="columnheader">{lang === "en" ? "Track" : lang === "zh" ? "轨道" : "軌道"}</span>
+        {copy.roadmap.map((phase) => <span role="columnheader">{phase.year}</span>)}
+      </div>
+      {tracks.map(([key, label]) => (
+        <div class="roadmap-matrix__row" role="row">
+          <strong role="rowheader">{label}</strong>
+          {copy.roadmap.map((phase) => <span role="cell">{phase.tracks[key]}</span>)}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="cinematic-section" aria-labelledby="roadmap-gates-title">
+  <div class="section-shell">
+    <div class="section-heading">
+      <p class="eyebrow">{hub.gatesTitle}</p>
+      <h2 id="roadmap-gates-title">{lang === "en" ? "Deliverables and explicit non-goals" : lang === "zh" ? "交付物与明确非目标" : "成果物と明確な非目標"}</h2>
+    </div>
+    <div class="gate-grid">
+      {copy.roadmap.map((phase) => (
+        <article>
+          <span>{phase.year}</span>
+          <h3>{phase.theme}</h3>
+          <dl>
+            <dt>{lang === "en" ? "Deliverables" : lang === "zh" ? "交付物" : "成果物"}</dt>
+            <dd>{phase.deliverables.join(" / ")}</dd>
+            <dt>{lang === "en" ? "Non-goals" : lang === "zh" ? "非目标" : "非目標"}</dt>
+            <dd>{phase.nonGoals.join(" / ")}</dd>
+          </dl>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

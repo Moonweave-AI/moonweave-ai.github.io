@@ -1,0 +1,110 @@
+---
+import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = siteCopy[lang];
+const hub = copy.architectureHub;
+const modules = copy.architectureModules;
+const viewBox = { width: 760, height: 620 };
+const nodeStyle = (x: number, y: number) =>
+  `--node-x:${((x / viewBox.width) * 100).toFixed(2)}%; --node-y:${((y / viewBox.height) * 100).toFixed(2)}%;`;
+---
+
+<section class="blueprint-hero cinematic-section">
+  <div class="section-shell section-shell--split">
+    <div class="scene-copy">
+      <p class="eyebrow">{hub.hero.eyebrow}</p>
+      <h1>{hub.hero.title}</h1>
+      <p>{hub.hero.body}</p>
+    </div>
+    <div class="blueprint-key">
+      {modules.map((module, index) => (
+        <a href={localizedPath(lang, module.slug)}>
+          <span>{String(index + 1).padStart(2, "0")}</span>
+          <strong>{module.shortTitle}</strong>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="cinematic-section" aria-labelledby="system-map-title">
+  <div class="section-shell">
+    <div class="section-heading">
+      <p class="eyebrow">{hub.mapTitle}</p>
+      <h2 id="system-map-title">{copy.pages.architecture.title}</h2>
+    </div>
+    <div class="system-blueprint">
+      <svg viewBox="0 0 760 620" role="img" aria-label={hub.mapTitle}>
+        <defs>
+          <linearGradient id="blueprintLine" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="var(--color-cyan)" stop-opacity=".25" />
+            <stop offset=".5" stop-color="var(--color-lilac)" stop-opacity=".9" />
+            <stop offset="1" stop-color="var(--color-thread)" stop-opacity=".35" />
+          </linearGradient>
+        </defs>
+        <path d="M380 118 C278 190 224 310 190 430" />
+        <path d="M380 118 C475 170 566 288 620 430" />
+        <path d="M190 430 C228 486 258 512 305 520" />
+        <path d="M305 520 C354 488 424 488 470 520" />
+        <path d="M470 348 C468 410 468 462 470 520" />
+        <path d="M470 520 C520 502 580 468 620 430" />
+        <path d="M190 430 C276 342 382 318 470 348" />
+        {modules.map((module) => <circle cx={module.x} cy={module.y} r="11" />)}
+      </svg>
+      <div class="blueprint-node-layer">
+        {modules.map((module) => (
+          <a class="blueprint-node" href={localizedPath(lang, module.slug)} style={nodeStyle(module.x, module.y)}>
+            <span>{module.shortTitle}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cinematic-section" aria-labelledby="interfaces-title">
+  <div class="section-shell">
+    <div class="section-heading">
+      <p class="eyebrow">{hub.interfacesTitle}</p>
+      <h2 id="interfaces-title">{lang === "en" ? "Inputs, outputs, evaluations" : lang === "zh" ? "输入、输出与评测" : "入力、出力、評価"}</h2>
+    </div>
+    <div class="interface-table">
+      {modules.map((module) => (
+        <article>
+          <a href={localizedPath(lang, module.slug)}>{module.title}</a>
+          <p>{module.description}</p>
+          <dl>
+            <dt>{lang === "en" ? "Inputs" : lang === "zh" ? "输入" : "入力"}</dt>
+            <dd>{module.inputs.join(" / ")}</dd>
+            <dt>{lang === "en" ? "Outputs" : lang === "zh" ? "输出" : "出力"}</dt>
+            <dd>{module.outputs.join(" / ")}</dd>
+            <dt>{lang === "en" ? "Evaluation" : lang === "zh" ? "评测" : "評価"}</dt>
+            <dd>{module.evaluation}</dd>
+          </dl>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="cinematic-section" aria-labelledby="risk-title">
+  <div class="section-shell">
+    <div class="section-heading">
+      <p class="eyebrow">{hub.riskTitle}</p>
+      <h2 id="risk-title">{lang === "en" ? "Every layer has an edge." : lang === "zh" ? "每一层都有边界。" : "各層には境界があります。"}</h2>
+    </div>
+    <div class="risk-lanes">
+      {modules.map((module) => (
+        <article>
+          <span>{module.shortTitle}</span>
+          <p>{module.risk}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

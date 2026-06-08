@@ -1,0 +1,76 @@
+---
+import SiteHeader from "@/components/SiteHeader.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
+import "@/styles/tokens.css";
+import "@/styles/global.css";
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description: string;
+  slug?: string;
+}
+
+const { lang, title, description, slug = "" } = Astro.props;
+const copy = siteCopy[lang];
+const canonical = new URL(localizedPath(lang, slug), Astro.site ?? "https://moonweave-ai.github.io");
+---
+
+<!doctype html>
+<html lang={lang} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={copy.meta.siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={copy.meta.ogLocale} />
+    <meta property="og:image" content="/media/moonweave-og.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (() => {
+        const key = "moonweave-theme";
+        const choice = localStorage.getItem(key) || "system";
+        const preferLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+        const resolved = choice === "system" ? (preferLight ? "light" : "dark") : choice;
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.dataset.themeChoice = choice;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">{copy.ui.skip}</a>
+    <SiteHeader lang={lang} slug={slug} />
+    <main id="content">
+      <slot />
+    </main>
+    <SiteFooter lang={lang} />
+    <script is:inline>
+      (() => {
+        const key = "moonweave-theme";
+        const apply = (choice) => {
+          const resolved =
+            choice === "system"
+              ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
+              : choice;
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.dataset.themeChoice = choice;
+          localStorage.setItem(key, choice);
+        };
+        document.querySelectorAll("[data-theme-set]").forEach((button) => {
+          button.addEventListener("click", () => apply(button.getAttribute("data-theme-set")));
+        });
+        window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+          if ((localStorage.getItem(key) || "system") === "system") apply("system");
+        });
+      })();
+    </script>
+  </body>
+</html>

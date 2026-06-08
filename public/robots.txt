@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://moonweave-ai.github.io/sitemap-index.xml

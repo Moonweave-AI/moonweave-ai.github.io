@@ -1,0 +1,64 @@
+---
+import { articleHref, formatDate, type ArticleKind } from "@/lib/articles";
+import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
+
+interface Props {
+  lang: Locale;
+  kind: ArticleKind;
+  entry: any;
+  Content: any;
+  headings: Array<{ depth: number; slug: string; text: string }>;
+  related: Array<any>;
+}
+
+const { lang, kind, entry, Content, headings, related } = Astro.props;
+const copy = siteCopy[lang];
+const backLabel = kind === "research" ? copy.pages.research.title : copy.pages.moonlog.title;
+---
+
+<article class="article-detail">
+  <header class="article-detail__hero">
+    <div class="section-shell">
+      <a class="article-back" href={localizedPath(lang, kind)}>{backLabel}</a>
+      <p class="eyebrow">{entry.data.category} · {formatDate(lang, entry.data.date)}</p>
+      <h1>{entry.data.title}</h1>
+      <p>{entry.data.description}</p>
+      <div class="article-detail__meta">
+        <span>{entry.data.readingMinutes} {copy.ui.readingTime}</span>
+        {entry.data.series && <span>{entry.data.series}</span>}
+        {entry.data.status && <span>{entry.data.status}</span>}
+      </div>
+      <div class="article-card__tags">
+        {entry.data.tags.map((tag: string) => <em>{tag}</em>)}
+      </div>
+    </div>
+  </header>
+
+  <div class="article-detail__layout section-shell">
+    {headings.length > 0 && (
+      <aside class="article-toc" aria-label={copy.ui.toc}>
+        <p class="eyebrow">{copy.ui.toc}</p>
+        {headings.filter((heading) => heading.depth <= 3).map((heading) => (
+          <a href={`#${heading.slug}`}>{heading.text}</a>
+        ))}
+      </aside>
+    )}
+    <div class="article-prose">
+      <Content />
+    </div>
+  </div>
+
+  {related.length > 0 && (
+    <footer class="article-related section-shell">
+      <p class="eyebrow">{lang === "en" ? "More entries" : lang === "zh" ? "更多条目" : "さらに読む"}</p>
+      <div class="article-related__grid">
+        {related.map((item) => (
+          <a href={articleHref(lang, item)}>
+            <span>{item.data.category} · {formatDate(lang, item.data.date)}</span>
+            <strong>{item.data.title}</strong>
+          </a>
+        ))}
+      </div>
+    </footer>
+  )}
+</article>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Moonweave lunar lab background</title>
+  <desc id="desc">An original abstract lunar research laboratory scene with woven light threads and interface nodes.</desc>
+  <defs>
+    <radialGradient id="a" cx=".62" cy=".26" r=".36">
+      <stop offset="0" stop-color="#f7f1e8"/>
+      <stop offset=".3" stop-color="#d8c7ff"/>
+      <stop offset=".72" stop-color="#080b18" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="b" x1="0" x2="1">
+      <stop offset="0" stop-color="#080b18"/>
+      <stop offset=".52" stop-color="#11182c"/>
+      <stop offset="1" stop-color="#080b18"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#b)"/>
+  <rect width="1600" height="900" fill="url(#a)" opacity=".8"/>
+  <g stroke="#aeefff" stroke-opacity=".18" fill="none">
+    <path d="M0 660C370 510 690 520 1060 640s510 50 540 20"/>
+    <path d="M0 704C370 554 690 564 1060 684s510 50 540 20"/>
+    <path d="M0 748C370 598 690 608 1060 728s510 50 540 20"/>
+  </g>
+  <g stroke="#d8c7ff" stroke-opacity=".5" fill="none">
+    <path d="M1004 188C820 290 710 426 534 690"/>
+    <path d="M1004 188c54 182 190 310 340 514"/>
+    <path d="M1004 188c-12 168-14 318-18 520"/>
+  </g>
+</svg>

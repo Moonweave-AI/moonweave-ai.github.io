@@ -1,0 +1,79 @@
+---
+import MoonweaveVisual from "@/components/MoonweaveVisual.astro";
+import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = siteCopy[lang];
+const mapLabel = {
+  en: "Moonweave Map",
+  zh: "Moonweave 地图",
+  ja: "Moonweave マップ"
+}[lang];
+---
+
+<section class="hero-scene hero-scene--home">
+  <div class="cinema-backdrop" aria-hidden="true">
+    <div class="backdrop-noise"></div>
+    <div class="backdrop-grid"></div>
+    <div class="backdrop-lens"></div>
+  </div>
+  <div class="hero-scene__content">
+    <div class="hero-copy">
+      <p class="eyebrow">{copy.home.hero.eyebrow}</p>
+      <h1>{copy.home.hero.title}</h1>
+      <p class="hero-subtitle">{copy.pages.home.description}</p>
+      <p class="hero-body">{copy.home.hero.body}</p>
+      <div class="cta-row">
+        <a class="button button--primary" href={localizedPath(lang, "project")}>{copy.home.hero.primaryCta}</a>
+        <a class="button button--secondary" href={localizedPath(lang, "architecture")}>{copy.home.hero.secondaryCta}</a>
+      </div>
+      <div class="media-provenance">
+        <span>{copy.ui.mediaBadge}</span>
+        <span>{copy.ui.syntheticBadge}</span>
+      </div>
+    </div>
+    <MoonweaveVisual lang={lang} labels={copy.home.hero.labels} />
+  </div>
+</section>
+
+<section class="origin-scene cinematic-section">
+  <div class="section-orbit" aria-hidden="true"></div>
+  <div class="scene-copy scene-copy--wide">
+    <p class="eyebrow">{copy.home.origin.eyebrow}</p>
+    <h2>{copy.home.origin.title}</h2>
+    <p>{copy.home.origin.body}</p>
+  </div>
+</section>
+
+<section class="home-entry-scene cinematic-section" aria-labelledby="home-entry-title">
+  <div class="scene-copy scene-copy--wide">
+    <p class="eyebrow">{mapLabel}</p>
+    <h2 id="home-entry-title">{copy.home.final.title}</h2>
+    <p>{copy.home.final.body}</p>
+  </div>
+  <div class="home-entry-grid">
+    {copy.home.entries.map((entry) => (
+      <a href={localizedPath(lang, entry.slug)} class="home-entry">
+        <span>{entry.eyebrow}</span>
+        <h3>{entry.title}</h3>
+        <p>{entry.body}</p>
+      </a>
+    ))}
+  </div>
+</section>
+
+<section class="final-scene cinematic-section">
+  <div class="scene-copy scene-copy--center">
+    <p class="eyebrow">{copy.home.final.eyebrow}</p>
+    <h2>{copy.home.final.title}</h2>
+    <p>{copy.home.final.body}</p>
+    <div class="cta-row cta-row--center">
+      <a class="button button--primary" href={localizedPath(lang, "project/manifesto")}>{copy.pages["project/manifesto"].eyebrow}</a>
+      <a class="button button--secondary" href="https://github.com/moonweave-ai">{copy.ui.openGithub}</a>
+    </div>
+  </div>
+</section>

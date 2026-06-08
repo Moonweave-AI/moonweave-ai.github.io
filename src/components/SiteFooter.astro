@@ -1,0 +1,31 @@
+---
+import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const copy = siteCopy[lang];
+---
+
+<footer class="site-footer">
+  <div class="footer-glow" aria-hidden="true"></div>
+  <div class="site-footer__inner">
+    <div class="footer-statement">
+      <a class="brand brand--footer" href={localizedPath(lang, "")}>
+        <span class="brand__mark" aria-hidden="true"><span></span></span>
+        <span class="brand__text">Moonweave AI</span>
+      </a>
+      <p>{copy.footer.statement}</p>
+    </div>
+    <div class="footer-columns">
+      {copy.footer.columns.map((column) => (
+        <div class="footer-column">
+          <h2>{column.title}</h2>
+          {column.links.map((link) => <a href={localizedPath(lang, link.slug)}>{link.label}</a>)}
+        </div>
+      ))}
+    </div>
+  </div>
+</footer>
