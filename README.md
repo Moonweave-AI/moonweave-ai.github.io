@@ -1,16 +1,16 @@
-# Kaguya Moonweave Project
+# Moonweave AI
 
-Moonweave AI 的公开项目主页，承载 **Kaguya Moonweave Project** 的长期愿景、系统架构、研究笔记、工程日志和治理边界。
+这里是 Moonweave AI 的三语官网。实现 **Kaguya Project（辉夜计划）** 是这个组织共同的长期目标。Orsus、VIREA 等工程项目分别由 Moonweave AI 推进。每个项目有自己的问题和进度，网站也说明了这些尝试能为辉夜带来什么。
 
-站点定位不是角色复刻页，而是一个原创 AI 系统工程的公开入口：以电影感月面研究室视觉展示项目方向，同时用清晰的架构、路线图、文章系统和治理文件说明项目如何逐步建设。
+首页从我们想解决的问题讲起。访客可以先认识辉夜计划，再从六个问题找到相关工程，也可以从项目直接查看代码和研究动机。公开仓库、工程项目与研究主题各自维护。
 
 ## 当前状态
 
 - 静态站点：Astro + TypeScript + MDX。
 - 部署目标：GitHub Pages，站点域名为 `https://moonweave-ai.github.io`。
 - 语言：英文、中文、日文三语完整路由。
-- 主题：亮色、暗色、跟随系统。
-- 内容：项目主页、项目总览、架构蓝图、五年路线图、Research、Moonlog、Governance、政策页和文章详情页。
+- 首次访问使用暗色主题，支持亮色、暗色与跟随系统。
+- 网站包含组织首页、辉夜计划、工程项目、研究笔记、开发日志、组织与治理说明。
 - 媒体边界：只发布原创、授权或许可明确的素材；未授权角色图像、声音、台词、截图、音乐、可识别轮廓不会进入仓库资产。
 
 ## 技术栈
@@ -21,6 +21,7 @@ TypeScript
 MDX
 Astro Content Collections
 Astro i18n routing
+Three.js / WebGL 2
 CSS variables
 GitHub Actions
 GitHub Pages
@@ -35,6 +36,9 @@ astro
 @astrojs/check
 sharp
 typescript
+three
+@playwright/test
+@axe-core/playwright
 ```
 
 ## 本地开发
@@ -59,7 +63,7 @@ pnpm build
 pnpm preview
 ```
 
-`pnpm build` 会先执行 `astro check`，再执行 `astro build`。
+`pnpm build` 会先执行 `astro check`，再执行 `astro build`。构建时，`scripts/prepare-assets.mjs` 从源码和文章中提取中文字形并生成多尺寸封面，按内容缓存到 `.astro/optimized/`。开发模式保留完整字库，性能对比请使用生产构建和 `pnpm preview`。
 
 ## 目录结构
 
@@ -70,67 +74,43 @@ pnpm preview
 ├── public/                          静态公开资产
 ├── src/components/                  页面与视觉组件
 ├── src/content/                     MDX 文章与结构化数据
-├── src/i18n/site.ts                 三语文案、导航、页面数据
+├── src/i18n/                        三语文案、研究主题、路线图与页面数据
 ├── src/layouts/                     全站布局
-├── src/lib/                         文章与路由辅助函数
+├── src/lib/                         文章辅助函数和公开项目索引
+├── src/scripts/                     导航、搜索、交互与 WebGL 绘制
+├── tests/e2e/                       布局、交互与无障碍自动检查
 ├── src/pages/                       Astro 路由入口
 ├── src/styles/                      全局样式与设计 token
 ├── DESIGN.md                        视觉系统规则
 └── README.md
 ```
 
-## 路由
+## 路由和返回路径
 
-根路径会根据浏览器语言跳转到对应首页：
+首次访问根地址按浏览器语言进入首页，之后优先使用访客主动选择的语言。语言代码为 `en`、`zh` 和 `ja`。以下路径均省略语言前缀。全站共用一条顶栏。一级栏目高亮当前入口，点品牌回首页。详情页在顶栏内显示带名称的返回链接，栏目之后最多进入一层详情。
 
-```text
-/        -> /en/home/、/zh/home/ 或 /ja/home/
-/{lang}/ -> /{lang}/home/
-```
+| 栏目 | 页面和页内位置 |
+| --- | --- |
+| `/home/` | 组织首页，入口分别通往辉夜计划与工程项目 |
+| `/kaguya/` | `manifesto/`、`vision/`、`principles/`、`architecture/`、`roadmap/` |
+| `/kaguya/architecture/` | 六个研究问题在当前页面切换，`#layer-0` 至 `#layer-5` 分别定位到人格、记忆、情绪、感知、具身和安全 |
+| `/kaguya/roadmap/` | 年份通过 `#year-2026` 至 `#year-2030` 定位。研究图使用 `#track-memory-2027` 等地址保存方向和年份 |
+| `/projects/` | `orsus/`、`virea/`、`cantilune/`、`agent-ontology/`、`ontotect/`、`axiolune/`。代码索引保留独立地址 `/repositories/` |
+| `/research/` | 图文画廊和紧凑列表，文章链接为 `{slug}/`。用 `?view=list` 分享列表，`?note=media-provenance` 分享选读。手机可以横滑切换选读。跨年时可按年份筛选。 |
+| `/moonlog/` | 按月回顾开发日志，文章链接为 `{slug}/`。用 `?month=2026-06` 分享一个月的记录。 |
+| `/about/` | 用 `#explore-virea` 等锚点选中工程，查看其研究方向。用 `#question-media-provenance` 等锚点分享正在讨论的问题。组织信息包括 `/governance/`、`/accessibility/`、`/contact/`。治理说明在同页展示署名、数据、实验安全及插图来源 |
 
-主要页面：
-
-```text
-/{lang}/home/
-/{lang}/project/
-/{lang}/project/manifesto/
-/{lang}/project/vision/
-/{lang}/project/principles/
-/{lang}/architecture/
-/{lang}/architecture/persona-kernel/
-/{lang}/architecture/memory-weave/
-/{lang}/architecture/affect-runtime/
-/{lang}/architecture/multimodal-interface/
-/{lang}/architecture/embodiment-bridge/
-/{lang}/architecture/safety-governance/
-/{lang}/roadmap/
-/{lang}/repositories/
-/{lang}/research/
-/{lang}/research/{slug}/
-/{lang}/moonlog/
-/{lang}/moonlog/{slug}/
-/{lang}/governance/
-/{lang}/governance/ip-and-media-policy/
-/{lang}/governance/data-transparency/
-/{lang}/governance/safety/
-/{lang}/accessibility/
-/{lang}/about/
-/{lang}/contact/
-```
-
-其中 `{lang}` 为：
-
-```text
-en
-zh
-ja
-```
+- `src/lib/navigation.ts` 维护栏目、固定父级和旧路径映射。旧的 `project/`、`architecture/`、`roadmap/` 及深层治理链接可继续使用。新增入口应指向最终内容，避免经由旧链接跳转。
+- 跨栏目时，顶栏左侧的箭头带访客回到来源页。比如从 VIREA 点到具身，箭头会指向 VIREA，主导航中的辉夜计划仍可回到所属栏目。直接访问详情页时，箭头指向所属栏目。
+- 站内普通点击在当前标签页临时记录来源，目标页核对同源、语言、来源和有效路径后写入当前历史记录。新标签、禁用脚本或禁用存储时，静态链接仍可返回父级。
+- 文章数量随已发布的 MDX 文件变化，构建与测试自动发现各语言的页面。
 
 ## 内容系统
 
-内容分为两类：
+站点内容按用途分开维护。
 
-- 页面级 i18n 文案：`src/i18n/site.ts`
+- 页面文案与交互标签由 `src/i18n/site.ts` 和 `src/i18n/atlas.ts` 提供。
+- `src/lib/projects.ts` 集中维护公开项目、仓库链接、最新核对日期和三语描述。更新时核对各默认分支、标签和发行页面。源码包版本与正式发布状态单独记录。`src/content/repositories/` 中的旧计划草案不用于生成公开仓库索引。
 - 文章与数据集合：`src/content/`
 
 文章集合使用 Astro Content Collections 校验 frontmatter。Research、Moonlog 和 Policies 使用对应语言目录：
@@ -147,19 +127,26 @@ src/content/zh/policies/*.mdx
 src/content/ja/policies/*.mdx
 ```
 
-每篇文章应至少包含：
+在对应语言的栏目目录新增一个以文章短名命名的 MDX 文件。文件开头可以这样写。
 
 ```yaml
+---
 contentType: research
-title: ...
-description: ...
+title: 一次对话能延续多久？
+description: 我们用同一段对话，比较两次会话保存的内容。
 date: 2026-06-09
-category: ...
-tags: [...]
-readingMinutes: 5
-featured: false
+category: 工程笔记
+tags: [memory]
+cover: /media/metronome.webp
+readingMinutes: 2
 status: published
+---
 ```
+
+- 开发日志用 `contentType: moonlog`。日期按 UTC 倒序排列，同日按文件名排序。写作中的稿件设为 `draft: true` 或 `status: draft`。
+- `cover` 可省略，网站会按文件名生成线稿。自备封面放在 `public/media/`，在文章里填写以 `/media/` 开头的路径。站内各处和分享图共用同一张封面。
+- 执行 `pnpm build` 后，首页显示最新 3 篇笔记和 4 篇日志，关于页提取最新 3 篇笔记。研究页首篇按日期自动选取。开发日志只在默认视图放大最新一篇，筛选或按最早排序时统一使用紧凑行。切换选读会移动原条目，目录中每篇只出现一次。分类、年份、月份、站内搜索、相关文章和站点地图都来自已发布内容。无需另写标题或修改模板。
+- 同一文章的三语文件建议同名。文件名有差异时，`localeAlt` 的各语言字段填写对应文件名，省略扩展名。未发布译文时，语言菜单标明会转到对应语言的栏目页。
 
 ## 国际化规则
 
@@ -173,22 +160,16 @@ status: published
 
 设计权威文件为 `DESIGN.md`。
 
-当前视觉方向：
+首页的月牙与湖岸由概念图、原创 SVG 和实时 WebGL 光点组成。工程展示支持触控和键盘，点侧卡切换项目，点正中封面进入项目页。路线图的 30 个选点与对照表共用一份三语内容。仓库月份图读取各公开仓库的最近一次提交日期。六个研究问题驱动可旋转的点云，关闭动效时以静态线稿呈现。研究笔记在同一份目录里切换选读和列表，开发日志按时间排列。
 
-```text
-Cinematic Moonlit Research Lab + Editorial Research Magazine
-```
-
-实现原则：
-
-- 主页偏宣传叙事。
-- Project 负责项目定义和边界。
-- Architecture 负责系统蓝图与层级关系。
-- Roadmap 负责五年工程路径。
-- Research 与 Moonlog 负责可进入详情的文章系统。
-- Governance 负责权利、数据、安全、媒体来源和公开流程。
-- 所有颜色通过 `src/styles/tokens.css` 的 token 管理。
-- 组件样式集中在 `src/styles/global.css`。
+- `src/styles/tokens.css` 定义颜色、字号、间距、时间与缓动。
+- `src/styles/global.css` 提供公共控件、导航、页脚和跨页面过渡。
+- `src/styles/home.css` 与 `src/styles/pages.css` 分别负责首页场景与内容布局。
+- `src/styles/location.css` 定义单行导航内的返回入口。`src/styles/journey.css` 定义导航和页面转场，`gallery.css` 与 `tracks.css` 分别负责项目封面和研究图。
+- [视觉来源](docs/visual-sources.md) 记录设计调研、生成提示词与素材路径。
+- [交互与性能复核](docs/design-review-motion-2026-12-16.md) 记录日志往返、项目切换、指针间距和加载量。
+- [阅读与导航复核](docs/design-review-journal-2026-12-16.md) 记录单行顶栏、中文排版、响应式布局与新增文章的验证。
+- [此前的视觉与交互复核](docs/design-review-moonweave-2026-12-15.md) 保留前一轮检查记录。
 
 ## 媒体与权利边界
 
@@ -240,6 +221,17 @@ pnpm build
 ```
 
 ## 质量门槛
+
+首次运行自动检查时先安装测试浏览器。运行测试前需要有最新的静态构建。测试使用本机 4390 端口，可复用已运行的预览。
+
+```powershell
+pnpm exec playwright install chromium firefox webkit
+pnpm build
+pnpm test:e2e
+pnpm exec playwright test --browser=all
+```
+
+`pnpm test:e2e` 默认检查 Chromium。最后一条命令分别运行三个浏览器引擎，用于跨浏览器回归。结果与失败截图保存在被忽略的 `.verification/` 目录。
 
 提交前至少验证：
 

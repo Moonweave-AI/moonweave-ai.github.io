@@ -1,69 +1,61 @@
-# Moonweave AI Design System
+# Moonweave AI design system
 
-## Overview
+## Purpose
 
-Moonweave AI uses a cinematic research-lab language: moonlit, quiet, technical, original, and embodied. The site should feel like a public doorway into a long-horizon AI systems project, not a generic SaaS page and not a character fan site.
+Moonweave AI is the organization. Bringing Project Kaguya to life is its long-term goal. Each engineering project has a specific question, public status and an explanation of what its work might teach us about Kaguya. The connections between them describe research intent. Verify actual integrations independently before claiming them.
 
-## Visual Thesis
+## Visual idea
 
-Cinematic Moonlit Research Lab: a layered lunar scene where persona, memory, infrastructure, and embodiment are connected by luminous woven threads.
+A crescent made from woven light hangs above a lake. As readers scroll, the shoreline and the sky shift while the introduction gives way to a story and six research questions. The sail, distant lights, stars and water share a horizon. Project artwork has its own space below the introduction. Research notes pair editorial covers with the questions that prompted them. Missing covers use interactive line drawings. Moonlog pairs a date and short description with a small landscape image. About shows the same lake from the shore, with the lights on in an imagined studio.
 
-## Colors
+## Color
 
-All colors enter the system through `src/styles/tokens.css`.
+`src/styles/tokens.css` defines both palettes. Midnight (#040711), moonlight (#f6f8ff), blue thread (#7aaaff) and periwinkle (#c5c7ff) form the default. Daylight uses porcelain (#f8faff) and ink (#101b32). Use semantic tokens for controls, reading text, focus and boundaries. The two artwork-specific background values in `home.css` compensate for light-mode inversion. Shader colors belong to the rendered illustration.
 
-- Dark mode: deep lunar black, indigo glass, moon milk, lilac halo, cyan thread, blush pulse.
-- Light mode: mist white, pearl surface, ink navy, soft lilac, cyan line, pale rose.
-- Components must reference semantic tokens only.
+## Type
 
-## Typography
-
-- Display text uses an editorial serif stack for mythic presence.
-- Body text uses a high-readability sans stack for technical clarity.
-- Monospace labels use a code-oriented stack for architecture and repository metadata.
-- Font sizes use `clamp()` variables in the token file.
+Instrument Serif roman and italic form the Latin display pair. DM Sans Variable handles navigation, body copy and project names. Simplified Chinese uses self-hosted Noto Sans SC for interface text and Noto Serif SC Medium for the lead story and article title. Use positive tracking, keep short clauses together and allow long titles to wrap at word boundaries. Japanese uses local fonts. Extended text uses a constrained measure, generous leading, native punctuation and local dates. Use tabular figures for temporal controls.
 
 ## Layout
 
-- Pages use full-bleed cinematic sections with constrained inner content.
-- Cards are allowed only for repeated items such as repository entries or log summaries.
-- Avoid nested cards and decorative section cards.
-- Use stable dimensions for visual systems, moonphase timelines, buttons, and badges.
-
-## Motion
-
-- Motion is slow, layered, and purposeful: lunar drift, thread pulse, and hover reveal.
-- All motion must respect `prefers-reduced-motion`.
-- No aggressive parallax or motion required for comprehension.
+The hero fills at least the small viewport height. Main content uses a 1440px maximum width, fluid gutters and a section spacing scale. The header collapses to a disclosure menu at 1060px. The orbit and detail panel stack at 850px. Below 760px, project rows stack. The journal spans up to 1152px for research and 1072px for logs. Filters expand on demand. The track matrix scrolls within its own labeled region.
 
 ## Components
 
-- Header, footer, language switcher, theme switcher, page hero, scene section, architecture atlas, roadmap orbit, repository constellation, governance boundary, and media provenance badge are core components.
-- Buttons and links must have hover, active, and `focus-visible` states.
+- The top bar identifies the organization and the active section. Use one fixed row. On detail pages, keep the crescent home link and replace the wordmark with a named return link. Direct visits lead up one level. Cross-section visits offer a way back to the original page. The selected topic or year belongs to the control in the page.
+- Allow one section and one page below the homepage. Change experiment, year and policy in place. Keep the current choice addressable. Do not push history for tab changes. Preserve filters and sort on return. Keep tags searchable without printing them on cards.
+- Home shows three square research covers and a denser feed of four development entries. Keep the next cover partially in view on narrow screens. Research uses one ordered set of articles for the gallery and the compact list. Preserve the visible cover when entering an article. Moonlog lists each entry once in reverse date order and offers a month filter in UTC. The newest story has a wide cover. Keep the other rows compact and use that same compact layout throughout filtered or reversed lists. Keep the title and link stationary while the cover and a glint respond to pointer movement. Research moves the selected link to the lead position. Keep the other links in order and the controls stationary. Source covers, titles, dates and summaries from article frontmatter.
+- About shows six independent engineering projects converging on one long-term goal. Reserve the height of the tallest project text at each width using shared grid tracks. Keep all six buttons, the connecting lines, the moon and the reading link stationary. Move only the inner label on hover. A separate link opens the project. A separate set of expandable questions connects daily examples to the notes. The lakeside illustration stays dark in both themes so the warm lettering and lights remain legible.
+- Engineering entries open local project pages. Distinguish external links to repositories, releases, packages, demos and evidence. Use the repository index for public branch dates and links.
+- Use a contrasting fill for the primary action, a fine outline for secondary actions and visible focus wherever there is hover feedback.
+- Use native links and disclosure menus. Search, jump links, previous and next controls supplement these links. Preserve the underlying content when scripts, storage or WebGL are unavailable.
+
+## Interaction and motion
+
+Use 170ms for feedback, 380ms for control movement and 780ms for a full entrance. Supported browsers move the page according to section depth, keep the primary navigation steady and move the active underline. Article covers travel between visible endpoints in 380ms on entry and 320ms on return. Preserve the selected row, filters and scroll position. A canceled transition must leave navigation functional.
+
+Project browsing uses explicit input. The architecture map uses 13,824 points, six parametric forms and interpolated movement. Dragging changes orientation. Angular velocity decays after release. Pause and reduced motion retain the selected form. Keep reading controls stationary while text changes. The pointer follows an inner ring so the entire sweep clears every label and its keyboard focus outline.
+
+## Cards and diagrams
+
+Project covers occupy alternating spans of a twelve-column grid. Titles, questions and release states remain visible. The cover moves inward to expose its research link on hover or focus. Touch layouts expose the relationship at rest. Keep the front carousel cover linked to the project. Side covers select a project without leaving the homepage.
+
+The five-year diagram connects six categorical rows across five years. Each point has a real research question, a stable fragment and two destinations. Keep the plain table available. Each marker in the repository diagram represents the most recent commit of one repository, grouped by month. Give it a name, a date and an anchor to its repository row.
+
+## Performance and fallbacks
+
+The production build makes responsive local WebP variants and subsets the two Chinese typefaces from the site content. Load the primary image first and defer secondary covers. Fonts are self-hosted. Three.js loads dynamically for a visible scene with a working WebGL 2 context and no reduced-motion request. A separate SVG map and the three still illustrations preserve the composition. Animation loops stop offscreen or in a hidden document. Plain HTML retains navigation, research content and project links if scripts fail.
 
 ## Accessibility
 
-- WCAG 2.2 AA is the target.
-- Text contrast must be at least 4.5:1 for body text and 3:1 for large text/UI.
-- All meaningful images need localized alt text; decorative imagery must be hidden from assistive technology.
-- Navigation landmarks and skip links are required.
+The target is WCAG 2.2 AA. Provide a skip link, visible focus, accessible controls and native language names. Search supports Ctrl/Cmd + K, arrows, Enter and Escape. Tabs support arrows, Home and End. Reduced motion disables automatic movement and animated page transitions. Decorative artwork stays out of the accessibility tree. The surrounding text conveys all project information.
 
-## Media Rules
+## Evidence and provenance
 
-- Published media must be `original`, `licensed`, or externally referenced.
-- Do not publish unlicensed film/anime screenshots, voices, dialogue, lyrics, music, character images, or recognizable likenesses.
-- Synthetic media must be labeled in UI and recorded in `src/content/media`.
+Separate the roadmap from completed milestones. Cite primary sources for versions and claims. Keep private work outside the public index. Maintain English, simplified Chinese and Japanese routes together.
 
-## Do
+Use original or appropriately licensed media. The footer links to the localized AI-art disclosure. Record provenance in `src/content/media` and generation notes in [visual sources](docs/visual-sources.md). Do not distribute restricted portraits, voices, characters, performances or third-party template files.
 
-- Make the project name visible in the first viewport.
-- Use lunar, woven, node, archive, runtime, and embodied-interface visuals.
-- Keep public claims conservative and evidence-oriented.
-- Keep governance visibly present in the site structure.
+## Verification
 
-## Do Not
-
-- Use purple-blue gradient SaaS clichés.
-- Use unauthenticated media assets.
-- Build a character-clone experience.
-- Let large blocks of text dominate the homepage.
+Build the static site before testing. Use `pnpm test:e2e` for Chromium or `pnpm exec playwright test --browser=all` with all three engines installed. Check mobile and desktop visually in both themes. Automated checks supplement manual review.
