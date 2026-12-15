@@ -1,26 +1,27 @@
 ---
 contentType: moonlog
-title: 界面重构日志
-description: 公开视频站点把首页叙事与研究、路线图、治理系统拆开。
+cover: /media/lakeside.webp
+title: "首页装不下所有的故事"
+description: "想了解计划和想查一篇旧笔记的人，需要的是两条路。"
 date: 2026-06-10
 category: 设计日志
 tags:
   - interface
   - redesign
-series: 公开构建日志
-readingMinutes: 4
+series: 开发手记
+readingMinutes: 1
 status: seed
 draft: false
 ---
 
-## 为什么需要拆分
+## 当时遇到的问题
 
-首版证明了项目可以上线，但太多子页复用了首页片段。重构后每个区块都有自己的职责：项目定义、系统蓝图、路线图运行、文章档案和治理控制台。
+第一版网站把大半内容放在首页。再打开一个子页，经常读到刚刚看过的段落。
 
-## 视觉变化
+## 试着分开
 
-首页变成入口。Architecture 获得系统图。Roadmap 获得矩阵。Research 与 Moonlog 获得杂志式文章列表和真实详情页。
+我们给架构画了一张可以选节点的图，给路线图加了一张按年份读的表。笔记和日志也有了各自的目录。
 
-## 验收标准
+## 怎么判断有没有用
 
-任何主路由都不应该像从首页裁剪出来的片段。
+从一篇文章的链接直接进来，能不能知道它属于哪里，读完还可以去哪儿？这一点，值得我们每次改版都再试一遍。

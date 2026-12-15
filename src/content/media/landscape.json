@@ -1,0 +1,13 @@
+{
+  "title": "Moonweave lake at night and journal diagrams",
+  "kind": "original",
+  "creator": "Moonweave AI",
+  "license": "Project artwork. All rights reserved unless otherwise stated.",
+  "usageScope": "Procedural SVG artwork and WebGL lights in Coast.astro, NoteFigure.astro, LogMoon.astro and weave.ts. The separate sky illustration is recorded in moon.json.",
+  "synthetic": false,
+  "localeAlt": {
+    "en": "A sailboat on a lake under the mountains, and an orbital illustration for Moonlog and line drawings for the research notes.",
+    "zh": "山脚的湖面上有一艘帆船，开发日志配有月球轨道图，研究笔记配有线描图。",
+    "ja": "山あいの湖に浮かぶ帆船と、開発日誌の月の軌道図、研究ノートの線画。"
+  }
+}

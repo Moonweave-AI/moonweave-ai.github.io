@@ -1,27 +1,28 @@
 ---
 contentType: research
-title: Architecture atlas v0
-description: The first layered architecture note for Kaguya Moonweave Project.
+cover: /media/metronome.webp
+title: "Six questions behind one reminder"
+description: "Where would you look if an assistant got yesterday’s plans wrong?"
 date: 2026-06-09
 category: Engineering Notes
 tags:
   - architecture
   - embodiment
 series: System Atlas
-readingMinutes: 6
+readingMinutes: 1
 featured: true
 status: seed
 draft: false
 ---
 
-## Why an atlas exists
+## A missed change
 
-The first architecture atlas separates persona, memory, affect, multimodal interface, embodiment bridge, and safety governance so the project can discuss system behavior without pretending that a single model prompt is the whole system.
+Rehearsal moved from Friday to Sunday, but the reminder arrived on Friday. Perhaps the assistant missed the correction. Perhaps it heard you perfectly and the calendar never changed.
 
-## Layer responsibilities
+## Pulling the thread
 
-Persona defines recognizable identity and agency limits. Memory stores continuity with provenance and deletion paths. Affect tracks bounded emotional state. The multimodal interface connects text, voice, vision, and avatar expression. Embodiment translates plans into virtual or physical action only when supervision and safety gates exist.
+Did it hear you? Did it update the date? How early do you like reminders? Should it interrupt a busy moment? How would an avatar approach you, and did you agree to that?
 
-## What remains open
+## What to try next
 
-The atlas is a public map, not a claim that every layer is already complete. Each layer needs a test surface, a failure mode list, and an explicit release gate before it can become a working subsystem.
+These are [Kaguya’s six questions](/en/kaguya/architecture/). We want one repeatable test for each, starting with [correcting a memory](/en/kaguya/architecture/#layer-1).

@@ -1,0 +1,31 @@
+---
+contentType: moonlog
+cover: /media/virea.webp
+title: エージェントの作業環境からアバターへ
+description: Orsus のベータ版、VIREA のソース、オントロジーツールと協調実験を振り返る 2026 年 12 月の開発記録。
+date: 2026-12-15
+category: 開発状況
+tags: [Orsus, VIREA, Ontotect, Cantilune]
+series: 公開開発記録
+readingMinutes: 2
+featured: true
+status: published
+---
+
+## Orsus の最初のベータ版
+
+12 月 7 日に公開された [Orsus v0.1.0-beta.1](https://github.com/Moonweave-AI/orsus/releases/tag/v0.1.0-beta.1) には、macOS、Windows、Linux 向けのデスクトップ版が含まれます。この開発者向けプレビューでは、ツール、モデルプロバイダー、セッションの保存先をプラグインで構成します。デスクトップ、Web、CLI で作業し、セッションを再生してツールの利用履歴を追跡できます。
+
+## VIREA でアバターを動かす
+
+[VIREA](/ja/projects/virea/) は言語、音声、動作を一つのワークフローで扱います。開発者は元の骨格とアバターを並べて、モーションを転送した後の手の姿勢やルートの動き、足の接地を確認できます。
+
+[10 月の開発記録](https://github.com/Moonweave-AI/virea/blob/main/doc/releases/current.en.md)では、ソースパッケージのバージョンを 0.4.0 としています。[同月公開の映像](https://github.com/Moonweave-AI/virea/releases/tag/launch-film-2026-10)にはデモと編集可能なプロジェクトが含まれます。確認時点でソフトウェア版の v0.4.0 タグは公開されていません。
+
+## 協調のための共通語彙
+
+[Moonweave Agent Ontology](/ja/projects/agent-ontology/) は YAML のディレクトリツリーで定義を管理し、JSON と閲覧可能なグラフを生成します。[Ontotect 0.1.2](/ja/projects/ontotect/) には、モデリング、レビュー、検証など 20 のオントロジー工学スキルがあります。
+
+[Cantilune Prelude](/ja/projects/cantilune/) は実験段階です。主体、活動、実体の 3 種類の記録から、誰が参加し、何を使い、結果に誰が責任を持つかを追跡します。
+
+それぞれのプロジェクトで技術の一部を検証しています。人格の持続、長期記憶、人の監督下での物理的な行動は、[5 年間のロードマップ](/ja/kaguya/roadmap/)に掲げる研究目標です。
