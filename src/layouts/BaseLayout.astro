@@ -1,76 +1,176 @@
 ---
+import type { ArticleTranslations } from "@/lib/articles";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
-import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
+import { localizedPath, locales, siteCopy, type Locale } from "@/i18n/site";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource-variable/dm-sans/wght.css";
+import interfaceFont from "@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url";
+import displayFont from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url";
+import "../../.astro/optimized/zh.css";
 import "@/styles/tokens.css";
 import "@/styles/global.css";
+import "@/styles/pages.css";
+import "@/styles/journey.css";
+import "@/styles/location.css";
 
 interface Props {
   lang: Locale;
   title: string;
   description: string;
   slug?: string;
+  translations?: ArticleTranslations;
+  coverImage?: string;
 }
-
-const { lang, title, description, slug = "" } = Astro.props;
+const { lang, title, description, slug = "", translations, coverImage } = Astro.props;
 const copy = siteCopy[lang];
-const canonical = new URL(localizedPath(lang, slug), Astro.site ?? "https://moonweave-ai.github.io");
+const cover =
+  slug === "about"
+    ? "lakeside"
+    : slug === "projects/virea"
+      ? "virea"
+      : slug === "projects/orsus"
+        ? "orsus"
+        : "moon";
+const canonical = new URL(localizedPath(lang, slug), Astro.site);
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="dark">
+<html lang={lang} data-theme="dark" data-theme-choice="dark">
   <head>
     <meta charset="utf-8" />
+    <link rel="preload" href={interfaceFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    {slug === "home" && <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin="anonymous" />}
+    <!-- Keep the first transition frame from capturing just the header. -->
+    <link rel="expect" href="#content" blocking="render" media="(prefers-reduced-motion: no-preference)" />
+    <!-- Opt in before external CSS arrives, even on a cold deep link. -->
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical.href} />
+    {slug && <link rel="canonical" href={canonical.href} />}
+    {slug &&
+      locales.filter((l) => !translations || translations[l]).map((l) => (
+        <link rel="alternate" hreflang={l} href={new URL(localizedPath(l, translations?.[l] || slug), Astro.site).href} />
+      ))}
+    {!slug && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={copy.meta.siteName} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:locale" content={copy.meta.ogLocale} />
-    <meta property="og:image" content="/media/moonweave-og.svg" />
+    <meta property="og:image" content={new URL(coverImage || `/media/${cover}.webp`, Astro.site).href} />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       (() => {
-        const key = "moonweave-theme";
-        const choice = localStorage.getItem(key) || "system";
-        const preferLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-        const resolved = choice === "system" ? (preferLight ? "light" : "dark") : choice;
-        document.documentElement.dataset.theme = resolved;
-        document.documentElement.dataset.themeChoice = choice;
+        const root = document.documentElement;
+        root.classList.add("js");
+        // Install before first paint so the incoming and outgoing snapshots agree.
+        const transition = (event, destination) => {
+          const vt = event.viewTransition;
+          if (!vt) return;
+          // A second navigation can cancel the capture before it is ready.
+          // The browser will still complete the navigation without animation.
+          vt.ready.catch((error) => {
+            if (!["AbortError", "InvalidStateError"].includes(error.name)) console.error(error);
+          });
+          if (matchMedia("(prefers-reduced-motion:reduce)").matches) {
+            vt.skipTransition();
+            return;
+          }
+          const paths =
+            destination?.url && new URL(destination.url).pathname.split("/").filter(Boolean).slice(1);
+          if (!paths) return;
+          const incoming = event.type === "pagereveal";
+          const here = location.pathname.split("/").filter(Boolean).slice(1);
+          const depth = (parts) =>
+            parts[0] === "home"
+              ? 0
+              : ["repositories", "contact", "governance", "accessibility"].includes(parts[0])
+                ? 2
+                : parts.length;
+          const different = depth(paths) - depth(here);
+          if (incoming) root.dataset.pass = different === 0 ? "across" : different > 0 ? "up" : "down";
+          const plate = Array.from(document.querySelectorAll("[data-plate]")).find((el) => {
+            if (el.hasAttribute("inert")) return false;
+            const id = el.getAttribute("data-plate");
+            return (
+              (paths[0] === "projects" && paths[1] === id) ||
+              (here[0] === "projects" &&
+                here[1] === id &&
+                (paths[0] === "home" || (paths[0] === "projects" && !paths[1])))
+            );
+          });
+          const orb = document.querySelector(".orb");
+          const article = (parts) => ["research", "moonlog"].includes(parts[0]) && parts.length === 2;
+          const topic = article(here) ? here[1] : article(paths) ? paths[1] : null;
+          if (incoming && topic && here[0] === paths[0] && here.length !== paths.length) {
+            root.dataset.readingPass = article(here) ? "open" : "return";
+          }
+          // Only animate a cover when the reader can see it on this page.
+          let cover,
+            largest = 0;
+          if (topic && !(article(paths) && article(here))) {
+            const edge = document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0;
+            for (const image of document.querySelectorAll("[data-cover]")) {
+              if (image.dataset.cover !== topic || image.dataset.kind !== (article(here) ? here[0] : paths[0])) continue;
+              const b = image.getBoundingClientRect();
+              const area =
+                Math.max(0, Math.min(innerHeight, b.bottom) - Math.max(edge, b.top)) *
+                Math.max(0, Math.min(innerWidth, b.right) - Math.max(0, b.left));
+              if (area > largest) {
+                cover = image;
+                largest = area;
+              }
+            }
+          }
+          const pairs = [
+            [cover?.closest(".entry-image,.article-image") ?? cover, "journal-illustration"],
+            [plate, "project-plate"],
+            [orb, "sculpture"]
+          ];
+          pairs.forEach(([el, name]) => {
+            if (!el) return;
+            const box = el.getBoundingClientRect();
+            if (box.bottom < 0 || box.top > innerHeight) return;
+            if (name === "sculpture" && paths[0] !== "kaguya" && paths[0] !== "home") return;
+            el.style.viewTransitionName = name;
+            const clear = () => el.style.removeProperty("view-transition-name");
+            vt.finished.then(clear, clear);
+          });
+        };
+        addEventListener("pagereveal", (e) =>
+          transition(e, Reflect.get(window, "navigation")?.activation?.from)
+        );
+        addEventListener("pageswap", (e) => transition(e, e.activation?.entry));
+        try {
+          const choice = localStorage.getItem("moonweave-theme");
+          if (choice === "system" || choice === "light") {
+            root.dataset.themeChoice = choice;
+            root.dataset.theme =
+              choice === "light" || matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          }
+        } catch {}
       })();
     </script>
   </head>
-  <body>
-    <a class="skip-link" href="#content">{copy.ui.skip}</a>
-    <SiteHeader lang={lang} slug={slug} />
-    <main id="content">
+  <body data-route={slug} data-home-label={copy.ui.home} id="top" class:list={{ "is-home": slug === "home" }}>
+    <a class="skip-link" href="#content">
+      {copy.ui.skip}
+    </a>
+    <SiteHeader lang={lang} slug={slug} translations={translations} />
+    <main id="content" tabindex="-1">
       <slot />
     </main>
     <SiteFooter lang={lang} />
-    <script is:inline>
-      (() => {
-        const key = "moonweave-theme";
-        const apply = (choice) => {
-          const resolved =
-            choice === "system"
-              ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
-              : choice;
-          document.documentElement.dataset.theme = resolved;
-          document.documentElement.dataset.themeChoice = choice;
-          localStorage.setItem(key, choice);
-        };
-        document.querySelectorAll("[data-theme-set]").forEach((button) => {
-          button.addEventListener("click", () => apply(button.getAttribute("data-theme-set")));
-        });
-        window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
-          if ((localStorage.getItem(key) || "system") === "system") apply("system");
-        });
-      })();
+    <script>
+      import "@/scripts/site";
     </script>
   </body>
 </html>

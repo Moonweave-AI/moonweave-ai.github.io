@@ -1,0 +1,29 @@
+---
+interface Props {
+  lang: string;
+  target: string;
+}
+const { lang, target } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <title>Moonweave AI</title>
+    <link rel="canonical" href={new URL(target, Astro.site).href} />
+    <meta name="robots" content="noindex" />
+    <script is:inline define:vars={{ target }}>
+      const destination = new URL(target, location.origin);
+      destination.search = location.search;
+      if (!destination.hash) destination.hash = location.hash;
+      location.replace(destination.href);
+    </script>
+    <noscript>
+      <meta http-equiv="refresh" content={`0; url=${target}`} />
+    </noscript>
+  </head>
+  <body>
+    <a href={target}>Moonweave AI</a>
+  </body>
+</html>

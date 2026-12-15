@@ -1,86 +1,84 @@
 ---
-import MoonweaveVisual from "@/components/MoonweaveVisual.astro";
-import { architectureSlugs, localizedPath, siteCopy, type Locale, type RouteSlug } from "@/i18n/site";
-
+import { localizedPath, siteCopy, type Locale, type RouteSlug } from "@/i18n/site";
+import { labels, words } from "@/i18n/atlas";
+import { organization } from "@/lib/projects";
+import Icon from "./Icon.astro";
+import PageHead from "./PageHead.astro";
+import RepositoryMonths from "./RepositoryMonths.astro";
+import ProjectList from "./ProjectList.astro";
 interface Props {
   lang: Locale;
   slug: RouteSlug;
 }
-
 const { lang, slug } = Astro.props;
-const copy = siteCopy[lang];
+const ui = labels(lang),
+  t = words(lang),
+  copy = siteCopy[lang];
 const page = copy.pages[slug];
-const isArchitecture = slug === "architecture";
-const isRepos = slug === "repositories";
+const path = (slug: string) => localizedPath(lang, slug);
+const contactLinks = ["/moonweave-ai.github.io/issues", "/moonweave-ai.github.io/security", "/governance"];
+const links: Partial<Record<RouteSlug, string[]>> = {
+  contact: ["projects", "governance"],
+  accessibility: ["contact", "governance"],
+  repositories: ["projects", "research"],
+  "kaguya/manifesto": ["kaguya/vision", "kaguya/architecture"],
+  "kaguya/vision": ["kaguya/roadmap", "kaguya/principles"],
+  "kaguya/principles": ["kaguya/architecture", "governance"]
+};
+const next = links[slug] ?? ["governance", "contact"];
 ---
 
-<section class={`page-hero page-hero--${page.visual}`}>
-  <div class="cinema-backdrop" aria-hidden="true">
-    <div class="backdrop-noise"></div>
-    <div class="backdrop-grid"></div>
-    <div class="backdrop-lens"></div>
+<PageHead
+  lang={lang}
+  label={page.eyebrow}
+  title={page.title}
+  description={page.description}
+  art={slug === "kaguya/vision" ? "moon" : undefined}
+>
+  {slug === "repositories" && (
+    <a class="inline-link" href={path("projects")}>
+      {ui.projects}
+      <Icon name="arrow" />
+    </a>
+  )}
+  {slug === "repositories" && <RepositoryMonths lang={lang} />}
+</PageHead>
+{slug === "repositories" ? (
+  <div class="wrap below-head">
+    <ProjectList lang={lang} />
   </div>
-  <div class="page-hero__inner">
-    <div class="page-title">
-      <p class="eyebrow">{page.eyebrow}</p>
-      <h1>{page.title}</h1>
-      <p>{page.description}</p>
-    </div>
-    <MoonweaveVisual lang={lang} labels={copy.home.hero.labels} compact />
-  </div>
-</section>
-
-<article class="page-body">
-  {page.sections.map((section) => (
-    <section class="content-scene">
-      <p class="eyebrow">{page.eyebrow}</p>
-      <h2>{section.title}</h2>
-      <p>{section.body}</p>
-      {section.items && (
-        <ul class="feature-list">
-          {section.items.map((item) => <li>{item}</li>)}
-        </ul>
-      )}
-    </section>
-  ))}
-
-  {isArchitecture && (
-    <section class="content-scene content-scene--wide">
-      <div class="architecture-atlas architecture-atlas--page">
-        {copy.architectureModules.map((module, index) => (
-          <a href={localizedPath(lang, module.slug)} class="architecture-layer" style={`--layer-index:${index}`}>
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            <strong>{module.title}</strong>
-            <small>{module.description}</small>
-          </a>
-        ))}
-      </div>
-    </section>
-  )}
-
-  {architectureSlugs.includes(slug as never) && (
-    <section class="content-scene content-scene--wide">
-      <div class="system-strip">
-        {copy.architectureModules.map((module) => (
-          <a class:list={["system-node", { "is-current": module.slug === slug }]} href={localizedPath(lang, module.slug)}>
-            {module.title}
-          </a>
-        ))}
-      </div>
-    </section>
-  )}
-
-  {isRepos && (
-    <section class="content-scene content-scene--wide">
-      <div class="repository-grid">
-        {copy.repositories.map((repo) => (
-          <article class="repo-card">
-            <span>{repo.status} · {repo.domain}</span>
-            <h2>{repo.name}</h2>
-            <p>{repo.description}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-  )}
-</article>
+) : (
+  <article class="wrap below-head detail-body">
+    {page.sections.map((section, i) => (
+      <section class="detail-section">
+        <h2>{section.title}</h2>
+        <div>
+          <p>{section.body}</p>
+          {slug === "contact" && (
+            <a class="inline-link" href={organization + contactLinks[i]}>
+              {["GitHub Issues", "GitHub Security", "Moonweave AI Governance"][i]}
+              <Icon name="external" size={16} />
+            </a>
+          )}
+        </div>
+      </section>
+    ))}
+    {slug === "contact" && (
+      <p class="notice">
+        {t(
+          "Keep sensitive details out of public issues.",
+          "请勿在公开议题中披露隐私或安全细节。",
+          "非公開の情報は公開 Issue に書かないでください。"
+        )}
+      </p>
+    )}
+    <nav class="inline-actions" aria-label={ui.moreRead}>
+      {next.map((s) => (
+        <a class="inline-link" href={path(s)}>
+          {copy.pages[s as RouteSlug].eyebrow}
+          <Icon name="arrow" />
+        </a>
+      ))}
+    </nav>
+  </article>
+)}

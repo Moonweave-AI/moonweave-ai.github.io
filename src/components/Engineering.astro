@@ -1,0 +1,147 @@
+---
+import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
+import { labels, words } from "@/i18n/atlas";
+import { projects, organization, type Project } from "@/lib/projects";
+import "@/styles/gallery.css";
+import PageHead from "./PageHead.astro";
+import ProjectArt from "./ProjectArt.astro";
+import Icon from "./Icon.astro";
+interface Props {
+  lang: Locale;
+  project?: Project;
+}
+const { lang, project: p } = Astro.props;
+const ui = labels(lang),
+  t = words(lang),
+  copy = siteCopy[lang];
+const path = (slug: string) => localizedPath(lang, slug);
+const list = projects(lang);
+const layer = copy.architectureModules.find((l) => l.id === p?.layer);
+const next = list[(list.findIndex((item) => item.id === p?.id) + 1) % list.length];
+const resourceName =
+  p?.id === "orsus"
+    ? t("Download beta", "下载测试版", "ベータ版を入手")
+    : p?.id === "virea"
+      ? t("Development notes", "开发记录", "開発記録")
+      : p?.id === "ontotect"
+        ? t("Package on npm", "查看 npm 包", "npm パッケージ")
+        : t("Open graph", "浏览图谱", "グラフを見る");
+---
+
+{p && layer ? (
+  <article class="case-file">
+    <PageHead lang={lang} label={ui.projects} title={p.name} description={p.description}>
+      <div slot="visual" class="case-art" data-plate={p.id}>
+        <ProjectArt project={p} />
+      </div>
+      <div class="meta">
+        {p.domain}
+        <span>{p.status}</span>
+      </div>
+      <div class="actions">
+        {p.repo ? (
+          <a class="button primary" href={p.repo.url}>
+            <Icon name="github" size={17} />
+            {p.id === "cantilune" ? "Cantilune Prelude" : ui.source}
+            <Icon name="external" size={16} />
+          </a>
+        ) : (
+          <a class="button primary" href={organization}>
+            {t("Organization profile", "组织公开简介", "組織の紹介")}
+            <Icon name="external" size={16} />
+          </a>
+        )}
+        {p.repo?.resource && (
+          <a class="button" href={p.repo.resource}>
+            {resourceName}
+            <Icon name="external" size={16} />
+          </a>
+        )}
+        {p.id === "virea" && (
+          <a class="inline-link" href={p.repo!.url + "/releases/tag/launch-film-2026-10"}>
+            {t("Demo film", "演示影片", "デモ映像")}
+            <Icon name="external" size={16} />
+          </a>
+        )}
+      </div>
+    </PageHead>
+    <div class="wrap case-story section" data-reveal>
+      <div>
+        <h2>{p.question}</h2>
+      </div>
+      <div>
+        <p class="lead">{p.approach}</p>
+        <h3>{t("What this teaches us about Kaguya", "这和辉夜计划有什么关系？", "かぐや計画とのつながり")}</h3>
+        <p>{p.connection}</p>
+        <div class="inline-actions">
+          <a class="inline-link" href={path(layer.slug)}>
+            {ui.kaguya} · {layer.title}
+            <Icon name="arrow" />
+          </a>
+          {p.repo && (
+            <a class="inline-link" href={path("repositories") + "#" + p.repo.id}>
+              {ui.repositories}
+              <Icon name="arrow" />
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+    <nav class="wrap case-next" aria-label={ui.projects}>
+      <a class="inline-link" href={path("projects") + "#" + p.id}>
+        <Icon name="arrow" class="reverse" />
+        {ui.projects}
+      </a>
+      <a class="inline-link" href={path(next.slug)}>
+        {next.name}
+        <Icon name="arrow" />
+      </a>
+    </nav>
+  </article>
+) : (
+  <>
+    <PageHead
+      lang={lang}
+      label={ui.org}
+      title={copy.pages.projects.title}
+      description={copy.pages.projects.description}
+    >
+      <div class="inline-actions">
+        <a class="inline-link" href={path("kaguya")}>
+          {ui.kaguya}
+          <Icon name="arrow" />
+        </a>
+        <a class="inline-link" href={path("repositories")}>
+          {ui.repositories}
+          <Icon name="arrow" />
+        </a>
+      </div>
+    </PageHead>
+    <div class="wrap case-grid below-head">
+      {list.map((p) => (
+        <a class="project-feature" id={p.id} href={path(p.slug)} data-reveal>
+          <div class="case-cover" data-plate={p.id}>
+            <ProjectArt project={p} />
+          </div>
+          <div class="feature-copy">
+            <p class="meta">
+              {p.domain}
+              <span>{p.status}</span>
+            </p>
+            <h2>
+              {p.name}
+              <Icon name="arrow" size={24} />
+            </h2>
+            <p class="case-question">{p.question}</p>
+            <div class="case-connection">
+              <span>
+                <Icon name="layers" size={15} />
+                {ui.kaguya} · {copy.architectureModules.find((l) => l.id === p.layer)?.shortTitle}
+              </span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </>
+)}

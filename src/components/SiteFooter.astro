@@ -1,31 +1,70 @@
 ---
+import Icon from "./Icon.astro";
 import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
-
+import { labels } from "@/i18n/atlas";
+import { organization } from "@/lib/projects";
 interface Props {
   lang: Locale;
 }
-
 const { lang } = Astro.props;
+const ui = labels(lang);
 const copy = siteCopy[lang];
 ---
 
 <footer class="site-footer">
-  <div class="footer-glow" aria-hidden="true"></div>
-  <div class="site-footer__inner">
-    <div class="footer-statement">
-      <a class="brand brand--footer" href={localizedPath(lang, "")}>
-        <span class="brand__mark" aria-hidden="true"><span></span></span>
-        <span class="brand__text">Moonweave AI</span>
-      </a>
-      <p>{copy.footer.statement}</p>
-    </div>
-    <div class="footer-columns">
-      {copy.footer.columns.map((column) => (
-        <div class="footer-column">
-          <h2>{column.title}</h2>
-          {column.links.map((link) => <a href={localizedPath(lang, link.slug)}>{link.label}</a>)}
-        </div>
+  <div class="wrap fine-print">
+    <a class="signature" href={localizedPath(lang, "home")}>© {new Date().getFullYear()} Moonweave AI</a>
+    <div class="footer-links">
+      {(["contact", "governance", "accessibility"] as const).map((slug) => (
+        <a href={localizedPath(lang, slug)}>{copy.pages[slug].eyebrow}</a>
       ))}
+      <a href={localizedPath(lang, "governance") + "#media"}>{ui.generated}</a>
+      <a href={organization}>GitHub <Icon name="external" size={14} /></a>
     </div>
+    <a class="icon-button" href="#top" aria-label={ui.top} title={ui.top}>
+      <Icon name="down" class="reverse" size={18} />
+    </a>
   </div>
 </footer>
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+  .fine-print, .footer-links, .fine-print a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .fine-print {
+    padding-block: clamp(1.75rem, 3.4vw, 3.5rem);
+    justify-content: space-between;
+  }
+  .fine-print a {
+    min-height: 44px;
+  }
+  .fine-print a:hover {
+    color: var(--text);
+  }
+  .signature {
+    color: var(--text);
+    margin-right: auto;
+  }
+  .footer-links {
+    column-gap: clamp(1.4rem, 2.5vw, 3rem);
+    margin-right: var(--space);
+  }
+  @media (max-width: 1000px) {
+    .fine-print {
+      flex-wrap: wrap;
+    }
+    .footer-links {
+      order: 1;
+      flex-basis: 100%;
+      flex-wrap: wrap;
+      gap: 0 1.35rem;
+      margin-right: 0;
+    }
+  }
+</style>

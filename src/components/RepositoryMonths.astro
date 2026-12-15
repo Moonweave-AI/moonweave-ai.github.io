@@ -1,0 +1,205 @@
+---
+import type { Locale } from "@/i18n/site";
+import { words } from "@/i18n/atlas";
+import { repositories } from "@/lib/projects";
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = words(lang);
+const sorted = repositories(lang).sort((a, b) => a.date.localeCompare(b.date));
+const latest = sorted[sorted.length - 1];
+const start = new Date(sorted[0].date);
+const end = new Date(latest.date);
+const length =
+  12 * (end.getUTCFullYear() - start.getUTCFullYear()) + end.getUTCMonth() - start.getUTCMonth() + 1;
+const monthName = new Intl.DateTimeFormat(lang, { month: "short", timeZone: "UTC" });
+const months = Array.from({ length }, (_, i) => {
+  const date = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + i, 1));
+  return {
+    name: monthName.format(date),
+    items: sorted.filter((p) => p.date.startsWith(date.toISOString().slice(0, 7)))
+  };
+});
+---
+
+<figure class="repo-months">
+  <figcaption>
+    {t("Last commit per repository", "各仓库的最近一次提交", "リポジトリ別の最終コミット")}{" "}
+    <span>
+      {start.getUTCFullYear()}
+      {start.getUTCFullYear() !== end.getUTCFullYear() ? "–" + end.getUTCFullYear() : ""}
+    </span>
+  </figcaption>
+  <div class="month-chart" style={`--months:${length}`}>
+    {months.map((month, i) => (
+      <div class="month">
+        <div class="month-marks">
+          {month.items.map((p, j) => (
+            <a
+              href={"#" + p.id}
+              aria-label={p.name + " · " + p.date}
+              class:list={{ lit: p === latest }}
+              style={`--delay:${0.045 * (i + j)}s`}
+            >
+              <span></span>
+            </a>
+          ))}
+        </div>
+        <span>{month.name}</span>
+      </div>
+    ))}
+  </div>
+  <div class="month-readout">
+    {latest.name} · {latest.date}
+  </div>
+</figure>
+<script>
+  const chart = document.querySelector<HTMLElement>(".repo-months")!;
+  const markers = chart.querySelectorAll("a");
+  const name = chart.querySelector<HTMLElement>(".month-readout")!;
+  for (const marker of markers) {
+    function highlight() {
+      markers.forEach((a) => a.classList.toggle("lit", marker === a));
+      name.textContent = marker.getAttribute("aria-label");
+    }
+    marker.addEventListener("pointerenter", highlight);
+    marker.addEventListener("focus", highlight);
+  }
+</script>
+<style>
+  :global(.page-head:has(.repo-months) .threads) {
+    display: none;
+  }
+  :global(.page-head:has(.repo-months) .wrap) {
+    min-height: 265px;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+  }
+  :global(.page-head:has(.repo-months) .wrap :is(.lead, h1)) {
+    width: 48%;
+  }
+  .repo-months {
+    width: 44%;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    font-size: 0.88rem;
+    padding: 1.1rem 1.5rem;
+    border-radius: var(--round);
+    background: linear-gradient(165deg, var(--surface), transparent);
+    border: 1px solid var(--line);
+  }
+  figcaption,
+  .month-readout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    font-weight: 540;
+  }
+  figcaption span,
+  .month > span {
+    color: var(--soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .month-chart {
+    display: grid;
+    grid-template-columns: repeat(var(--months), minmax(36px, 1fr));
+    overflow: auto;
+    margin: 1rem 0;
+  }
+  .month {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 8px;
+    text-align: center;
+  }
+  .month-marks {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    position: relative;
+    background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 40px);
+  }
+  .month-marks::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, var(--edge) 1px, transparent 1.6px) center bottom/100% 40px;
+    pointer-events: none;
+  }
+  .month a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 40px;
+  }
+  .month a:focus-visible {
+    outline-offset: -2px;
+  }
+  .month a span {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--thread);
+    transition:
+      box-shadow 0.25s,
+      transform 0.4s var(--spring),
+      background 0.2s;
+  }
+  .month a.lit span {
+    background: var(--accent);
+    transform: scale(1.22);
+    box-shadow:
+      0 0 0 3px var(--surface),
+      0 0 0 4px var(--accent),
+      0 0 16px var(--thread);
+  }
+  .month-readout {
+    justify-content: center;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.82rem;
+    min-height: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .month a {
+      animation: mark-in 0.46s var(--spring) var(--delay) backwards;
+    }
+    @keyframes mark-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.7);
+      }
+    }
+  }
+  @media (max-width: 900px) {
+    .repo-months {
+      width: 100%;
+      position: relative;
+      top: auto;
+      translate: none;
+      padding: 1rem;
+      margin-top: 1.25rem;
+    }
+    :global(.page-head:has(.repo-months) .wrap :is(.lead, h1)) {
+      width: 100%;
+      max-width: none;
+    }
+  }
+  @media (max-width: 360px) {
+    .repo-months {
+      padding: 0.85rem 0.56rem;
+      font-size: 0.8rem;
+    }
+    .month-readout {
+      font-size: 0.72rem;
+    }
+  }
+</style>

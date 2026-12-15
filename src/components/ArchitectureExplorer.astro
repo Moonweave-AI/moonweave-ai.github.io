@@ -1,0 +1,111 @@
+---
+import { siteCopy, localizedPath, type Locale } from "@/i18n/site";
+import { words } from "@/i18n/atlas";
+import Icon from "./Icon.astro";
+import Sculpture from "./Sculpture.astro";
+import { projects } from "@/lib/projects";
+import LayerFacts from "./LayerFacts.astro";
+interface Props {
+  lang: Locale;
+  detailed?: boolean;
+}
+const { lang, detailed = false } = Astro.props;
+const copy = siteCopy[lang],
+  t = words(lang),
+  layers = copy.architectureModules;
+const work = projects(lang);
+const orbit = 195;
+const points = layers.map((_, i) => {
+  const angle = (i * Math.PI) / 3 - Math.PI / 2;
+  return { x: 250 + Math.cos(angle) * orbit, y: 250 + Math.sin(angle) * orbit };
+});
+---
+
+<div class="explorer" data-deck>
+  <div class="system-map">
+    <svg class="dial" viewBox="0 0 500 500" aria-hidden="true" fill="none" stroke="currentColor">
+      <circle cx="250" cy="250" r="231" stroke-dasharray="1 7" opacity=".5" />
+      <circle cx="250" cy="250" r={orbit} opacity=".3" />
+      {points.map((p) => (
+        <path d={`M250 250L${p.x} ${p.y}`} stroke-dasharray="2 6" opacity=".2" />
+      ))}
+      <g class="inner-orbit">
+        <circle cx="250" cy="250" r="132" opacity=".18" />
+        <g class="bearing">
+          <path d="M194 130.47 A132 132 0 0 1 234 118.97 M266 118.97 A132 132 0 0 1 306 130.47" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M250 154V133" stroke-dasharray="2 6" stroke-width="2" />
+          <path class="dial-star" d="M250 109 Q251 117 259 118 Q251 119 250 127 Q249 119 241 118 Q249 117 250 109" fill="currentColor" />
+        </g>
+      </g>
+    </svg>
+    <Sculpture lang={lang} />
+    <div class="node-controls" data-controls aria-label={copy.architectureHub.mapTitle}>
+      {layers.map((l, i) => (
+        <a href={"#layer-" + i} data-tab style={`left:${points[i].x / 5}%;top:${points[i].y / 5}%`}>
+          {l.shortTitle}
+        </a>
+      ))}
+    </div>
+  </div>
+  <div class="layer-panels">
+    {layers.map((layer, i) => (
+      <div data-panel class="layer-panel" id={"layer-" + i}>
+        <p class="meta">
+          <span>0{i + 1} / 06</span>
+          {layer.layer}
+        </p>
+        {detailed ? <h2>{layer.title}</h2> : <h3>{layer.title}</h3>}
+        <p class="lead">{layer.description}</p>
+        {detailed ? (
+          <div class="experiment">
+            <p class="example">{layer.example}</p>
+            <LayerFacts layer={layer} lang={lang} />
+            <div class="inline-actions">
+              {work
+                .filter(
+                  (p) => p.layer === layer.id || (layer.id === "multimodal-interface" && p.id === "virea")
+                )
+                .map((p) => (
+                  <a href={localizedPath(lang, p.slug)} class="inline-link">
+                    {p.name}
+                    <Icon name="arrow" size={16} />
+                  </a>
+                ))}
+              <a class="inline-link" href={localizedPath(lang, "research/architecture-atlas")}>
+                {t("Design notes", "架构笔记", "設計ノート")}
+                <Icon name="arrow" size={16} />
+              </a>
+            </div>
+          </div>
+        ) : (
+          <a class="inline-link" href={localizedPath(lang, layer.slug)}>
+            {t("Explore", "探索", "詳しく見る")} {layer.shortTitle}
+            <Icon name="arrow" />
+          </a>
+        )}
+      </div>
+    ))}
+    <div class="dial-steps enhanced">
+      <button
+        class="icon-button circle"
+        data-turn="-1"
+        aria-label={t("Previous question", "上一个问题", "前の問い")}
+      >
+        <Icon name="arrow" class="reverse" size={18} />
+      </button>
+      <button
+        class="icon-button circle"
+        data-turn="1"
+        aria-label={t("Next question", "下一个问题", "次の問い")}
+      >
+        <Icon name="arrow" size={18} />
+      </button>
+      <span class="meta drag-note" aria-hidden="true">
+        {t("Drag to rotate", "拖动中心，转动图形", "ドラッグで回転")}
+      </span>
+    </div>
+  </div>
+</div>
+<script>
+  import "@/scripts/deck";
+</script>

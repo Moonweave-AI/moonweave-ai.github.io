@@ -1,64 +1,130 @@
 ---
-import { articleHref, formatDate, type ArticleKind } from "@/lib/articles";
+import TitleText from "./TitleText.astro";
+import type { RenderResult } from "astro:content";
+import { formatDate, type ArticleKind, type ArticleEntry } from "@/lib/articles";
 import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
-
+import { labels, words } from "@/i18n/atlas";
+import PublicationShelf from "./PublicationShelf.astro";
+import JournalCover from "./JournalCover.astro";
+import "@/styles/reading.css";
+import Icon from "./Icon.astro";
 interface Props {
   lang: Locale;
   kind: ArticleKind;
-  entry: any;
-  Content: any;
-  headings: Array<{ depth: number; slug: string; text: string }>;
-  related: Array<any>;
+  entry: ArticleEntry;
+  Content: RenderResult["Content"];
+  headings: RenderResult["headings"];
+  related: ArticleEntry[];
 }
-
 const { lang, kind, entry, Content, headings, related } = Astro.props;
 const copy = siteCopy[lang];
-const backLabel = kind === "research" ? copy.pages.research.title : copy.pages.moonlog.title;
+const d = entry.data;
+const ui = labels(lang);
+const t = words(lang);
+const outline = headings.filter((h) => h.depth <= 3);
 ---
 
-<article class="article-detail">
-  <header class="article-detail__hero">
-    <div class="section-shell">
-      <a class="article-back" href={localizedPath(lang, kind)}>{backLabel}</a>
-      <p class="eyebrow">{entry.data.category} · {formatDate(lang, entry.data.date)}</p>
-      <h1>{entry.data.title}</h1>
-      <p>{entry.data.description}</p>
-      <div class="article-detail__meta">
-        <span>{entry.data.readingMinutes} {copy.ui.readingTime}</span>
-        {entry.data.series && <span>{entry.data.series}</span>}
-        {entry.data.status && <span>{entry.data.status}</span>}
+<article class="paper">
+  <header class="article-front wrap">
+    <div class="article-title">
+      <p class="paper-subject">
+        {d.category}
+        <span></span>
+        <time datetime={d.date.toISOString()}>{formatDate(lang, d.date)}</time>
+      </p>
+      <h1><TitleText lang={lang} text={d.title} /></h1>
+      <div class="paper-byline">
+        <span>
+          {d.readingMinutes} {copy.ui.readingTime}
+        </span>
+        <a class="inline-link" href="#read">
+          {t("Jump to text", "跳至正文", "本文へ")}
+          <Icon name="down" size={15} />
+        </a>
       </div>
-      <div class="article-card__tags">
-        {entry.data.tags.map((tag: string) => <em>{tag}</em>)}
-      </div>
+    </div>
+    <div class="article-image">
+      <JournalCover entry={entry} priority sizes="(max-width: 980px) 92vw, 880px" />
     </div>
   </header>
-
-  <div class="article-detail__layout section-shell">
-    {headings.length > 0 && (
-      <aside class="article-toc" aria-label={copy.ui.toc}>
-        <p class="eyebrow">{copy.ui.toc}</p>
-        {headings.filter((heading) => heading.depth <= 3).map((heading) => (
-          <a href={`#${heading.slug}`}>{heading.text}</a>
-        ))}
-      </aside>
-    )}
-    <div class="article-prose">
+  <div class="reading-layout wrap" data-reading>
+    <aside class="article-toc" aria-label={copy.ui.toc}>
+      {outline.length > 0 && (
+        <details class="contents">
+          <summary>{copy.ui.toc}<Icon name="chevron" size={16} /></summary>
+          {outline.map((h, i) => (
+            <a href={"#" + h.slug}>
+              <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              {h.text}
+            </a>
+          ))}
+        </details>
+      )}
+        <button
+          type="button"
+          class="copy-paper enhanced"
+          data-copy-paper
+          data-done={t("Link copied", "已复制链接", "コピーしました")}
+          data-copy={t("Copy article link", "复制文章链接", "記事のリンクをコピー")}
+        >
+          <Icon name="copy" size={16} />
+          <span role="status">{t("Copy article link", "复制文章链接", "記事のリンクをコピー")}</span>
+        </button>
+        <input
+          type="text"
+          aria-label={t("Article link", "文章链接", "記事のリンク")}
+          readonly
+          hidden
+          data-paper-address
+        />
+    </aside>
+    <div class="article-prose" id="read">
       <Content />
+      <a class="inline-link return-articles" data-parent={kind} href={localizedPath(lang, kind)}>
+        <Icon name="arrow" class="reverse" size={16} />
+        {copy.pages[kind].eyebrow}
+      </a>
     </div>
   </div>
-
   {related.length > 0 && (
-    <footer class="article-related section-shell">
-      <p class="eyebrow">{lang === "en" ? "More entries" : lang === "zh" ? "更多条目" : "さらに読む"}</p>
-      <div class="article-related__grid">
-        {related.map((item) => (
-          <a href={articleHref(lang, item)}>
-            <span>{item.data.category} · {formatDate(lang, item.data.date)}</span>
-            <strong>{item.data.title}</strong>
-          </a>
-        ))}
+    <footer class="wrap section article-related">
+      <div class="section-head">
+        <h2>{ui.moreRead}</h2>
       </div>
+      <PublicationShelf lang={lang} articles={related} compact />
     </footer>
   )}
 </article>
+
+<script>
+  const contents = document.querySelector<HTMLDetailsElement>(".contents");
+  if (contents) {
+    const desktop = matchMedia("(min-width: 761px)");
+    const adjust = () => { contents.open = desktop.matches; };
+    adjust();
+    desktop.addEventListener("change", adjust);
+  }
+  const copyLink = document.querySelector<HTMLButtonElement>("[data-copy-paper]");
+  if (copyLink) {
+    const caption = copyLink.querySelector("span")!;
+    const address = document.querySelector<HTMLInputElement>("[data-paper-address]")!;
+    let timer = 0;
+    copyLink.addEventListener("click", async () => {
+      const permalink = new URL(location.pathname, location.origin).href;
+      try {
+        await navigator.clipboard.writeText(permalink);
+        address.hidden = true;
+        caption.textContent = copyLink.dataset.done!;
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          caption.textContent = copyLink.dataset.copy!;
+        }, 1800);
+      } catch {
+        address.value = permalink;
+        address.hidden = false;
+        address.focus();
+        address.select();
+      }
+    });
+  }
+</script>

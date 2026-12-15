@@ -1,0 +1,228 @@
+---
+import TitleText from "./TitleText.astro";
+import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
+import { words, labels } from "@/i18n/atlas";
+import { projects } from "@/lib/projects";
+import StudyQuestions from "./StudyQuestions.astro";
+import Icon from "./Icon.astro";
+import { sources } from "../../.astro/optimized/pictures";
+import "@/styles/about.css";
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = words(lang),
+  ui = labels(lang),
+  copy = siteCopy[lang],
+  about = copy.pages.about;
+const path = (slug: string) => localizedPath(lang, slug);
+const work = projects(lang);
+const colors = ["#c3a1ff", "#67e2dd", "#efa1ff", "#87baff", "#97e8cb", "#ffd391"];
+---
+
+<header class="lakeside">
+  <img src="/media/lakeside.webp" srcset={sources["/media/lakeside.webp"]} sizes="100vw" width="1672" height="941" fetchpriority="high" alt="" />
+  <div class="wrap lake-copy">
+    <h1 class="display">
+      Moonweave <em>AI</em>
+    </h1>
+    <p class="lead">{about.description}</p>
+    <div class="actions">
+      <a class="button primary" href={path("kaguya")}>
+        {t("Meet Project Kaguya", "认识辉夜计划", "かぐや計画について")}
+        <Icon name="arrow" size={18} />
+      </a>
+      <a class="inline-link" href="#our-work">
+        {t("Our work", "我们在做什么", "取り組み")}
+        <Icon name="down" size={16} />
+      </a>
+    </div>
+  </div>
+  <a class="concept-caption" href={path("governance") + "#media"}>
+    {t("Imagined studio · AI illustration", "想象中的研究室 · AI 插画", "架空の研究室 · AI イラスト")}{" "}
+    <Icon name="arrow" size={14} />
+  </a>
+</header>
+<section class="wrap section wish" data-reveal>
+  <div>
+    <h2><TitleText lang={lang} text={t("Can we pick up where we left off?", "下次见面，还能接着聊吗？", "次に会うとき、話の続きを聞かせて。")} /></h2>
+  </div>
+  <div>
+    <p class="lead">{about.sections[0].body}</p>
+    <p>
+      {t(
+        "That’s the question that brought us together. We call this long-term research program Project Kaguya.",
+        "为了让这样的重逢成为可能，我们发起了「辉夜计划」。",
+        "再会をめぐる小さな問いから始まった、この長期研究を「かぐや計画」と呼んでいます。"
+      )}
+    </p>
+    <a class="inline-link" href={path("kaguya/manifesto")}>
+      {t("How it started", "读读缘起", "はじまりを読む")}
+      <Icon name="arrow" size={17} />
+    </a>
+  </div>
+</section>
+<section class="work-field" id="our-work">
+  <div class="wrap section">
+    <div class="field-intro">
+      <div>
+        <h2>{t("Many paths to Kaguya", "六种尝试，同一个心愿", "かぐやを目指す六つの試み")}</h2>
+      </div>
+      <p>
+        {t(
+          "These are six engineering projects at Moonweave AI. Each follows a different question. Select one to see what it could teach us about Kaguya.",
+          "从记下一段对话，到让虚拟形象做出一个动作，每个项目都在尝试解决辉夜计划里的一个问题。",
+          "Moonweave AI の六つの開発プロジェクト。それぞれの試みがかぐや計画に何をもたらすか、選んでご覧ください。"
+        )}
+      </p>
+    </div>
+    <div class="constellation" data-constellation>
+      <div class="route-network">
+        <div class="exp-list enhanced" role="group" aria-label={ui.projects}>
+          {work.map((p, i) => (
+            <button
+              type="button"
+              data-example={p.id}
+              id={"explore-" + p.id}
+              aria-pressed={i === 0}
+              aria-controls={"idea-" + p.id}
+              style={`--ink:${colors[i]}`}
+            >
+              <span>{p.name}</span>
+            </button>
+          ))}
+        </div>
+        <noscript>
+          {work.map((p) => (
+            <div>
+              <a class="inline-link" href={path(p.slug)}>
+                {p.name}
+                <Icon name="arrow" />
+              </a>
+              <p>{p.connection}</p>
+            </div>
+          ))}
+        </noscript>
+        <svg
+          class="routes enhanced"
+          viewBox="0 0 220 360"
+          fill="none"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {work.map((p, i) => (
+            <g data-wire={p.id} class:list={{ active: i === 0 }} stroke={colors[i]}>
+              <path
+                d={`M0 ${30 + i * 60} C95 ${30 + i * 60} 95 180 200 180 H220`}
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class="flow-path"
+                d={`M0 ${30 + i * 60} C95 ${30 + i * 60} 95 180 200 180 H220`}
+                pathLength="100"
+                vector-effect="non-scaling-stroke"
+              />
+            </g>
+          ))}
+        </svg>
+        <a href={path("kaguya")} class="goal">
+          <div class="target-moon">
+            <img src="/media/moon.webp" srcset={sources["/media/moon.webp"]} sizes="auto, 32vw" alt="" width="1672" height="941" loading="lazy" />
+            <span></span>
+          </div>
+          <span>
+            {ui.kaguya}
+            <Icon name="arrow" size={16} />
+          </span>
+        </a>
+      </div>
+      <div class="exp-notes enhanced" aria-live="polite">
+        {work.map((p, i) => (
+          <section id={"idea-" + p.id} data-idea={p.id} inert={i !== 0} aria-hidden={i !== 0}>
+            <p class="meta">
+              0{i + 1} / 06 <span>{p.domain}</span>
+            </p>
+            <h3 class:list={{ long: p.name.length > 18 }}>{p.name}</h3>
+            <p>{p.connection}</p>
+            <a class="inline-link" href={path(p.slug)}>
+              {ui.project}
+              <Icon name="arrow" size={17} />
+            </a>
+          </section>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+<StudyQuestions lang={lang} />
+<section class="wrap section participate" data-reveal>
+  <div>
+    <h2>{t("What would you try?", "如果是你，会怎么试？", "あなたなら、どう試しますか？")}</h2>
+    <p class="lead">
+      {t(
+        "Read a note, try a project or tell us about an assumption we missed.",
+        "读到哪一步觉得说不通，或是在试用时碰到了问题，都欢迎来聊聊。",
+        "ノートで気になったことや、使っていて困ったことをぜひ教えてください。"
+      )}
+    </p>
+    <div class="actions">
+      <a class="button primary" href={path("contact")}>
+        {copy.pages.contact.eyebrow}
+        <Icon name="arrow" size={17} />
+      </a>
+    </div>
+  </div>
+</section>
+<script>
+  const constellation = document.querySelector<HTMLElement>("[data-constellation]")!;
+  const options = Array.from(constellation.querySelectorAll<HTMLButtonElement>("[data-example]"));
+  const notes = constellation.querySelectorAll<HTMLElement>("[data-idea]");
+  const wires = constellation.querySelectorAll<SVGGElement>("[data-wire]");
+  function choose(i: number, manual = false) {
+    const button = options[i];
+    if (!button) return;
+    if (button.getAttribute("aria-pressed") !== "true") {
+      options.forEach((option, k) => option.setAttribute("aria-pressed", String(k === i)));
+      notes.forEach((note, k) => {
+        note.inert = k !== i;
+        note.setAttribute("aria-hidden", String(k !== i));
+      });
+      wires.forEach((wire, k) => wire.classList.toggle("active", k === i));
+    }
+    if (manual) {
+      history.replaceState(history.state, "", "#" + button.id);
+      window.dispatchEvent(new Event("selectionchangeurl"));
+    }
+  }
+  options.forEach((button, i) => {
+    button.addEventListener("click", (e) => {
+      constellation.dataset.trigger = e.detail ? "pointer" : "keys";
+      choose(i, true);
+    });
+    button.addEventListener("keydown", (e) => {
+      if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+      e.preventDefault();
+      constellation.dataset.trigger = "keys";
+      const next =
+        e.key === "Home"
+          ? 0
+          : e.key === "End"
+            ? options.length - 1
+            : (i + (e.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
+      options[next].focus({ preventScroll: true });
+      choose(next, true);
+    });
+  });
+  function sync() {
+    const i = options.findIndex((button) => "#" + button.id === location.hash);
+    if (i >= 0) choose(i);
+  }
+  sync();
+  window.addEventListener("hashchange", sync);
+  if (location.hash.startsWith("#explore-"))
+    window.addEventListener(
+      "load",
+      () => constellation.scrollIntoView({ block: "center", behavior: "instant" }),
+      { once: true }
+    );
+</script>

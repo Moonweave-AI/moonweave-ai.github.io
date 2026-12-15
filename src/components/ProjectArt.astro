@@ -1,0 +1,67 @@
+---
+import type { Project } from "@/lib/projects";
+import { sources } from "../../.astro/optimized/pictures";
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const kind = ["cantilune", "agent-ontology", "ontotect", "axiolune"].indexOf(p.id);
+const count = kind === 1 ? 18 : 36;
+const points = Array.from({ length: count }, (_, i) => {
+  const a = (i * Math.PI * 2) / count;
+  const r = kind === 1 ? (i % 3 === 1 ? 72 : 128) : 115;
+  return { x: r * Math.cos(a), y: r * Math.sin(a), a: (i * 360) / count, i };
+});
+---
+
+<div class={"project-art art-" + p.id} aria-hidden="true">
+  {p.art ? (
+    <img src={"/media/" + p.art + ".webp"} srcset={sources["/media/" + p.art + ".webp"]} sizes="auto, 48vw" alt="" width="1672" height="941" decoding="async" loading="lazy" />
+  ) : (
+    <svg viewBox="-200 -165 400 330" fill="none" stroke="currentColor" stroke-width=".8">
+      <g class="engraving">
+        {points.map(({ x, y, a, i }) => (
+          <>
+            {kind === 0 && (
+              <ellipse
+                rx="124"
+                ry={26 + Math.sin(i * 0.4) * 14}
+                transform={`rotate(${a}) translate(0 20)`}
+                opacity=".7"
+              />
+            )}
+            {kind === 1 && (
+              <>
+                <path
+                  d={`M${x} ${y}L${points[(i + 4) % count].x} ${points[(i + 4) % count].y} L0 0`}
+                  opacity=".55"
+                />
+                <circle cx={x} cy={y} r={i % 3 === 1 ? 5 : 2.8} fill="currentColor" />
+              </>
+            )}
+            {kind === 2 && (
+              <rect
+                x="-92"
+                y="-92"
+                width="184"
+                height="184"
+                rx="18"
+                transform={`rotate(${a * 0.36}) scale(${1 - i * 0.019})`}
+                opacity=".8"
+              />
+            )}
+            {kind === 3 && (
+              <path
+                d={`M-145 ${45 - y * 0.26} Q-100 ${-64 - x * 0.3} -24 ${-32 + y * 0.36} T145 ${-45 + x * 0.35}`}
+                opacity=".65"
+              />
+            )}
+          </>
+        ))}
+      </g>
+      <circle r="146" stroke-dasharray="1 7" opacity=".7" />
+      <circle r="7" fill="currentColor" />
+      <circle r="120" stroke-dasharray="2 24" opacity=".45" />
+    </svg>
+  )}
+</div>

@@ -1,0 +1,149 @@
+---
+import TitleText from "./TitleText.astro";
+import { articleHref, formatDate, type ArticleEntry } from "@/lib/articles";
+import type { Locale } from "@/i18n/site";
+import JournalCover from "./JournalCover.astro";
+interface Props {
+  lang: Locale;
+  articles: ArticleEntry[];
+  compact?: boolean;
+}
+const { lang, articles, compact = false } = Astro.props;
+---
+
+<div class:list={["publications", compact ? "briefs" : "prints"]}>
+  {articles.map((article) => {
+    const d = article.data;
+    return (
+      <a href={articleHref(lang, article)} class="publication" data-astro-prefetch>
+        <div class="publication-photo">
+          <JournalCover entry={article} />
+        </div>
+        <div class="publication-info">
+          <h3><TitleText lang={lang} text={d.title} /></h3>
+          <p>
+            {d.category}
+            <time datetime={d.date.toISOString()}>{formatDate(lang, d.date)}</time>
+          </p>
+        </div>
+      </a>
+    );
+  })}
+</div>
+<style>
+  .publications {
+    display: grid;
+    gap: clamp(1.75rem, 2.6vw, 2.5rem);
+  }
+  .prints {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .briefs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(1.65rem, 4vw, 4.3rem);
+  }
+  .publication {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: clamp(1rem, 2.1vw, 2.2rem);
+  }
+  .publication-photo {
+    width: clamp(96px, 10vw, 132px);
+    flex: none;
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: clamp(0.46rem, 0.63vw, 0.73rem);
+  }
+  .publication-info {
+    min-width: 0;
+  }
+  .publication h3 {
+    font: 500 clamp(1.05rem, 1.32vw, 1.39rem)/1.42 var(--sans);
+    letter-spacing: var(--heading-spacing);
+    text-wrap: pretty;
+    transition: color var(--fast);
+  }
+  .publication h3:lang(en) {
+    line-height: 1.23;
+    letter-spacing: -0.026em;
+  }
+  .publication p {
+    display: flex;
+    gap: 0.18rem 0.9rem;
+    flex-wrap: wrap;
+    color: var(--text);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-top: 0.63rem;
+  }
+  time {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .publication:hover h3,
+  .publication:focus-visible h3 {
+    color: var(--accent);
+  }
+  .prints .publication {
+    display: block;
+    scroll-snap-align: start;
+  }
+  .prints .publication-photo {
+    width: 100%;
+    margin-bottom: 1.18rem;
+  }
+  .publication-photo :global(.edition[data-cover="architecture-atlas"] img) {
+    object-position: 62% center;
+  }
+  .publication-photo :global(.edition[data-cover="media-provenance"] img) {
+    object-position: 87% center;
+  }
+  @media (max-width: 920px) {
+    .publications {
+      gap: 1.35rem;
+    }
+    .publication {
+      gap: 1.1rem;
+    }
+    .publication-photo {
+      width: clamp(96px, 14vw, 120px);
+    }
+    .publication h3 {
+      font-size: 1.02rem;
+    }
+    .publication p {
+      font-size: 0.8rem;
+    }
+  }
+  @media (max-width: 700px) {
+    .briefs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .publication-photo {
+      width: clamp(92px, 30vw, 120px);
+    }
+    .prints {
+      display: flex;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+      margin-inline: calc(-1 * var(--gutter));
+      padding: 0.5rem var(--gutter) 1.15rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--edge) transparent;
+    }
+    .prints .publication {
+      flex: 0 0 76%;
+    }
+    .prints .publication-photo {
+      margin-bottom: 0.85rem;
+    }
+    .prints .publication:focus-visible {
+      outline-offset: 3px;
+    }
+  }
+</style>

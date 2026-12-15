@@ -1,0 +1,123 @@
+---
+import { labels, words } from "@/i18n/atlas";
+import { localizedPath, type Locale } from "@/i18n/site";
+import { repositories, projects as engineering, organization, snapshotDate } from "@/lib/projects";
+import Icon from "./Icon.astro";
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const ui = labels(lang);
+const t = words(lang);
+const projects = repositories(lang);
+const work = engineering(lang);
+const domains = [...new Set(projects.map((p) => p.domain))];
+---
+
+<div class="projects" data-projects>
+  <div class="filter-list enhanced" role="group" aria-label={ui.records}>
+    {["", ...domains].map((d, i) => (
+      <button
+        type="button"
+        aria-pressed={i === 0 ? "true" : "false"}
+        data-domain={d}
+        data-key={["all", "agents", "embodiment", "semantics", "commons"][i]}
+      >
+        {d || ui.all}
+      </button>
+    ))}
+  </div>
+  <div class="repo-list">
+    {projects.map((p, i) => {
+      const project = work.find((item) => item.repo?.id === p.id);
+      return (
+        <article class="repo-row" id={p.id} data-group={p.domain}>
+          <div class="repo-symbol" aria-hidden="true">
+            <svg viewBox="-40 -40 80 80" fill="none" stroke="currentColor" stroke-width="1.15">
+              {Array.from({ length: 6 + i }, (_, k) => (
+                <ellipse
+                  rx={32 - k * 0.45}
+                  ry={12 + i}
+                  transform={`rotate(${k * (180 / (6 + i)) + i * 15}) translate(0 ${(i % 4) * 2})`}
+                />
+              ))}
+              <circle r={i + 2} fill="currentColor" />
+            </svg>
+          </div>
+          <div class="repo-name">
+            <p class="meta">{p.domain}</p>
+            <h3>
+              <a href={project ? localizedPath(lang, project.slug) : p.url}>{p.name}</a>
+            </h3>
+          </div>
+          <div class="repo-summary">
+            <p>{p.description}</p>
+            {project && (
+              <a href={p.url} class="source-jump">
+                GitHub <Icon name="external" size={13} />
+              </a>
+            )}
+            <small>
+              {t("Last commit", "最近提交", "最終コミット")}{" "}
+              <a href={p.url + "/commits/main/"}>
+                <time datetime={p.date}>{p.date}</time>
+              </a>
+            </small>
+          </div>
+          {p.resource ? (
+            <a class="repo-status" href={p.resource}>
+              {p.status}
+              <Icon name="external" size={13} />
+            </a>
+          ) : (
+            <span class="repo-status">{p.status}</span>
+          )}
+          <Icon name={project ? "arrow" : "external"} size={22} />
+        </article>
+      );
+    })}
+  </div>
+  <div class="source-note">
+    <p>
+      {t("Public repositories as of", "公开仓库核对日期", "公開リポジトリの確認日")}{" "}
+      <time datetime={snapshotDate}>{snapshotDate}</time>
+    </p>
+    <a class="inline-link" href={organization}>
+      GitHub <Icon name="external" size={16} />
+    </a>
+  </div>
+</div>
+<script>
+  const list = document.querySelector("[data-projects]");
+  const buttons = list?.querySelectorAll<HTMLButtonElement>("[data-domain]");
+  const rows = list?.querySelectorAll<HTMLElement>("[data-group]");
+  function show(domain: string) {
+    buttons?.forEach((button) => button.setAttribute("aria-pressed", String(domain === button.dataset.domain)));
+    rows?.forEach((row) => (row.hidden = !!domain && row.dataset.group !== domain));
+  }
+  const url = new URL(location.href);
+  const active = Array.from(buttons ?? []).find((b) => b.dataset.key === url.searchParams.get("domain"));
+  if (active && !url.hash) show(active.dataset.domain!);
+  buttons?.forEach((button) =>
+    button.addEventListener("click", () => {
+      show(button.dataset.domain!);
+      const next = new URL(location.href);
+      next.hash = "";
+      if (!button.dataset.domain) next.searchParams.delete("domain");
+      else next.searchParams.set("domain", button.dataset.key!);
+      history.replaceState(history.state, "", next);
+      window.dispatchEvent(new Event("selectionchangeurl"));
+    })
+  );
+  window.addEventListener("hashchange", () => {
+    const selected = document.getElementById(location.hash.slice(1));
+    if (selected && selected.hidden && list?.contains(selected)) {
+      show("");
+      const clean = new URL(location.href);
+      clean.searchParams.delete("domain");
+      history.replaceState(history.state, "", clean);
+      window.dispatchEvent(new Event("selectionchangeurl"));
+      selected.scrollIntoView();
+    }
+  });
+</script>

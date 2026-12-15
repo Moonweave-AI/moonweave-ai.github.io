@@ -1,0 +1,93 @@
+---
+// The ridgelines and the lights share a deterministic seed across builds.
+let seed = 83;
+function random() {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+}
+const ridges = Array.from({ length: 5 }, (_, i) => {
+  const edge = 13 + i * 9;
+  const heights = Array.from({ length: 401 }, (_, k) => {
+    const x = k / 400,
+      distance = Math.abs(x - 0.68);
+    const amplitude = Math.max(0, distance - 0.02 - i * 0.053);
+    const hills =
+      126 +
+      65 * Math.sin(x * 17 + i * 1.85) +
+      34 * Math.sin(x * 37 + i * 2.4) +
+      15 * Math.sin(x * 73 + i) +
+      11 * Math.sin(x * 131 + i * 5) +
+      6 * Math.sin(x * 314) +
+      random() * 7;
+    return Math.max(0, (5 - i) * 7 + amplitude * (hills + edge) * 0.78 - (i > 2 ? 20 : 0));
+  });
+  const path = heights.map((h, k) => "L" + k * 4 + " " + (230 - h).toFixed(1)).join(" ");
+  return { path: "M0 231" + path + "L1600 231Z", heights };
+});
+const lights = Array.from({ length: 150 }, () => {
+  const group = [0.17, 0.31, 0.443, 0.51, 0.842, 0.915][Math.floor(random() * 6)];
+  const x = group + (random() - 0.5) * random() * 0.11;
+  const y = 230 - ridges[3].heights[Math.round(x * 400)] - random() * 3;
+  return { x: x * 1600, y, r: 0.4 + random() * 0.9, glow: random() * 0.67 + 0.32 };
+});
+const glints = Array.from({ length: 120 }, (_, i) => ({
+  x: 1060 + (random() - 0.5) * (80 + i * 2),
+  y: 230 + random() ** 2 * 210,
+  w: random() * 19 + 1,
+  o: random() * 0.4
+}));
+---
+
+<div class="coast" aria-hidden="true">
+  <svg viewBox="0 0 1600 450" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="lake" x2="0" y2="1">
+        <stop stop-color="#1e3d67" />
+        <stop offset=".08" stop-color="#0c2041" />
+        <stop offset=".68" stop-color="#050d1e" />
+        <stop offset="1" stop-color="#040711" />
+      </linearGradient>
+      <radialGradient id="lantern">
+        <stop stop-color="#fff9dc" />
+        <stop offset=".15" stop-color="#ffd49a" stop-opacity=".9" />
+        <stop offset="1" stop-color="#ff994c" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <g class="peaks">
+      {ridges.map(({ path }, i) => (
+        <path d={path} fill={["#294570", "#1b3158", "#102347", "#0c1936", "#060e21"][i]} />
+      ))}
+      {lights.map((l) => (
+        <circle cx={l.x} cy={l.y} r={l.r} opacity={l.glow} fill="#ffd39a" />
+      ))}
+    </g>
+    <path d="M0 230H1600V450H0Z" fill="url(#lake)" />
+    <g class="water-glints">
+      {glints.map((g) => (
+        <rect x={g.x} y={g.y} width={g.w} height=".9" fill="#b2e3ff" opacity={g.o} />
+      ))}
+      {lights
+        .filter((_, i) => i % 3 === 0)
+        .map((l) => (
+          <path d={`M${l.x} 230l1 ${l.r * 26}`} opacity=".4" stroke="#ffcf8d" stroke-dasharray="1 3" />
+        ))}
+    </g>
+  </svg>
+</div>
+<div class="sail" aria-hidden="true">
+  <svg viewBox="0 0 140 126" fill="none">
+    <path d="M16 86 Q66 92 121 85L108 95H31Z" fill="#010718" stroke="#506890" />
+    <path d="M68 8V89M23 84L68 10L111 84" stroke="#89a6d6" stroke-width=".8" />
+    <path d="M65 15Q63 51 28 82Q39 78 65 80Z" fill="#a5c2ed" opacity=".75" />
+    <path d="M71 14Q101 61 107 82Q88 74 71 80Z" fill="#dbebff" opacity=".9" />
+    <path d="M67 10L47 14L68 16Z" fill="#fbcca0" />
+    <path
+      d="M48 96l27 1m-34 4h57m-51 5h20m9 0h21m-40 6h20m-14 6h23"
+      stroke="#a3c5fa"
+      stroke-width="1.3"
+      opacity=".5"
+    />
+    <circle cx="81" cy="84" r="16" fill="url(#lantern)" />
+    <circle cx="81" cy="84" r="2.4" fill="#fff4cc" />
+  </svg>
+</div>

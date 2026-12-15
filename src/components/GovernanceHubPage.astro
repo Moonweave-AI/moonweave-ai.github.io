@@ -1,83 +1,73 @@
 ---
-import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
-
+import { siteCopy, localizedPath, type Locale } from "@/i18n/site";
+import { labels, words } from "@/i18n/atlas";
+import { organization } from "@/lib/projects";
+import Icon from "./Icon.astro";
+import PageHead from "./PageHead.astro";
 interface Props {
   lang: Locale;
 }
-
 const { lang } = Astro.props;
+const ui = labels(lang);
+const t = words(lang);
 const copy = siteCopy[lang];
-const hub = copy.governanceHub;
+const hub = copy.pages.governance;
 ---
 
-<section class="governance-hero cinematic-section">
-  <div class="boundary-grid" aria-hidden="true"></div>
-  <div class="section-shell section-shell--split">
-    <div class="scene-copy">
-      <p class="eyebrow">{hub.hero.eyebrow}</p>
-      <h1>{hub.hero.title}</h1>
-      <p>{hub.hero.body}</p>
-    </div>
-    <div class="governance-boundary">
-      <span>{lang === "en" ? "Public Boundary" : lang === "zh" ? "公开边界" : "公開境界"}</span>
-      <p>{hub.boundary}</p>
-    </div>
-  </div>
-</section>
-
-<section class="cinematic-section" aria-labelledby="governance-framework-title">
-  <div class="section-shell">
-    <div class="section-heading">
-      <p class="eyebrow">{lang === "en" ? "Governance Framework" : lang === "zh" ? "治理框架" : "ガバナンスフレーム"}</p>
-      <h2 id="governance-framework-title">{lang === "en" ? "Govern / Map / Measure / Manage" : lang === "zh" ? "治理 / 映射 / 度量 / 管理" : "統治 / 写像 / 測定 / 管理"}</h2>
-    </div>
-    <div class="framework-grid">
-      {hub.framework.map((item) => (
-        <article>
-          <span>{item.key}</span>
-          <h3>{item.title}</h3>
-          <p>{item.body}</p>
-        </article>
-      ))}
-    </div>
-  </div>
-</section>
-
-<section class="cinematic-section" aria-labelledby="control-title">
-  <div class="section-shell">
-    <div class="section-heading">
-      <p class="eyebrow">{lang === "en" ? "Control Surfaces" : lang === "zh" ? "控制表面" : "管理面"}</p>
-      <h2 id="control-title">{lang === "en" ? "Policies are operational interfaces." : lang === "zh" ? "政策是可操作的接口。" : "ポリシーは運用インターフェースです。"}</h2>
-    </div>
-    <div class="control-grid">
-      {copy.governanceControls.map((control) => (
-        <a href={localizedPath(lang, control.slug)} class="control-card">
-          <h3>{control.title}</h3>
-          <p>{control.body}</p>
-          <dl>
-            <dt>{lang === "en" ? "Process" : lang === "zh" ? "流程" : "プロセス"}</dt>
-            <dd>{control.process}</dd>
-            <dt>{lang === "en" ? "Evidence" : lang === "zh" ? "证据" : "証拠"}</dt>
-            <dd>{control.evidence}</dd>
-          </dl>
+<PageHead lang={lang} label="Moonweave AI" title={hub.title} description={hub.description}>
+  <a class="inline-link" href={organization + "/governance"}>
+    {t("Governance repository", "治理仓库", "運営リポジトリ")}
+    <Icon name="external" size={16} />
+  </a>
+</PageHead>
+<div class="wrap below-head agreements">
+  <nav class="inline-actions" aria-label={hub.eyebrow}>
+    {copy.governanceControls.map((c) => (
+      <a class="inline-link" href={"#" + c.id}>
+        {c.eyebrow}
+        <Icon name="down" size={14} />
+      </a>
+    ))}
+    <a class="inline-link" href={localizedPath(lang, "accessibility")}>
+      {copy.pages.accessibility.eyebrow}
+      <Icon name="arrow" size={16} />
+    </a>
+  </nav>
+  {copy.governanceControls.map((c) => (
+    <section class="detail-section" id={c.id} data-policy={c.eyebrow}>
+      <div>
+        <p class="eyebrow">{c.eyebrow}</p>
+        <h2>{c.title}</h2>
+      </div>
+      <div>
+        <p class="lead">{c.description}</p>
+        {c.sections.map((s) => (
+          <>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </>
+        ))}
+        <a class="inline-link" href="#top">
+          <Icon name="down" class="reverse" size={15} />
+          {ui.top}
         </a>
-      ))}
-    </div>
-  </div>
-</section>
-
-<section class="cinematic-section">
-  <div class="section-shell media-ledger">
-    <div>
-      <p class="eyebrow">C2PA-style provenance</p>
-      <h2>{lang === "en" ? "Media must carry its source story." : lang === "zh" ? "媒体必须携带来源故事。" : "メディアは出所の物語を持つ必要があります。"}</h2>
-    </div>
+      </div>
+    </section>
+  ))}
+</div>
+<section class="wrap section detail-section" id="media" data-policy={ui.art} data-reveal>
+  <h2>{ui.art}</h2>
+  <div>
     <p>
-      {lang === "en"
-        ? "Every public media asset remains classified as original, licensed, reference, or restricted before it is used in the interface."
-        : lang === "zh"
-          ? "每个公开媒体资产在进入界面前都必须被标记为原创、授权、引用或受限。"
-          : "すべての公開メディア資産は、画面で使われる前にオリジナル、ライセンス済み、参照、制限のいずれかに分類されます。"}
+      {t(
+        "The crescent, interwoven orbits, dancer, imaginary lakeside studio and the research covers (metronome, crane and teacup) are original AI-generated illustrations created with OpenAI ImageGen. The moving particle field is generated in your browser. The illustrations represent research themes and do not show software output.",
+        "月牙、交织轨道、舞者、想象中的湖畔研究室，以及笔记封面上的节拍器、飞鹤和茶杯是使用 OpenAI ImageGen 生成的原创概念图。动态粒子由浏览器实时绘制。图像用于诠释研究主题，不代表软件实际输出。",
+        "三日月、交差する軌道、ダンサー、架空の湖畔の研究室、ノートの表紙のメトロノーム、鶴、カップは OpenAI ImageGen によるオリジナルの AI 生成画像です。粒子はブラウザーで描画します。これらは研究のイメージで、製品の出力例ではありません。"
+      )}
     </p>
+    <a class="inline-link" href="#ip-and-media-policy">
+      {copy.governanceControls[0].eyebrow}
+      <Icon name="arrow" />
+    </a>
   </div>
 </section>

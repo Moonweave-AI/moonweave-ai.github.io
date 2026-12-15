@@ -1,141 +1,150 @@
 ---
-import { articleHref, articleYear, formatDate, type ArticleKind } from "@/lib/articles";
+import TitleText from "./TitleText.astro";
+import {
+  articleHref, articleSlug, articleYear, formatDate, type ArticleKind, type ArticleEntry
+} from "@/lib/articles";
 import { siteCopy, type Locale } from "@/i18n/site";
+import { labels, words } from "@/i18n/atlas";
+import JournalCover from "./JournalCover.astro";
+import Icon from "./Icon.astro";
+import "@/styles/journal.css";
 
 interface Props {
   lang: Locale;
   kind: ArticleKind;
-  entries: Array<any>;
+  entries: ArticleEntry[];
 }
-
 const { lang, kind, entries } = Astro.props;
 const copy = siteCopy[lang];
-const hub = copy.articleHub[kind];
-const categories = [...new Set(entries.map((entry) => entry.data.category))];
-const years = [...new Set(entries.map((entry) => articleYear(entry)))];
-const featured = entries.find((entry) => entry.data.featured) ?? entries[0];
-const rest = entries.filter((entry) => entry !== featured);
-const labels = {
-  category: copy.ui.allCategories,
-  year: copy.ui.allYears,
-  series: lang === "en" ? "Series" : lang === "zh" ? "系列" : "シリーズ",
-  tags: lang === "en" ? "Tags" : lang === "zh" ? "标签" : "タグ"
-};
+const ui = labels(lang);
+const t = words(lang);
+const logs = kind === "moonlog";
+const categories = new Map(entries.map((entry) => [entry.data.category, articleSlug(entry)]));
+const months = [...new Set(entries.map((e) => e.data.date.toISOString().slice(0, 7)))];
+const years = [...new Set(entries.map(articleYear))];
+const monthLabel = new Intl.DateTimeFormat(lang, { month: "long", year: "numeric", timeZone: "UTC" });
 ---
 
-<section class="article-index-hero cinematic-section">
-  <div class="section-shell">
-    <p class="eyebrow">{hub.eyebrow}</p>
-    <h1>{hub.title}</h1>
-    <p>{hub.body}</p>
+<div class:list={["journal wrap below-head", logs ? "journal-log" : "journal-research"]} id="archive">
+  <header class="journal-intro">
+    <h1>{copy.pages[kind].title}</h1>
+    {entries.length > 0 && (
+      <button type="button" class="filter-toggle enhanced" aria-controls="article-tools" aria-expanded="false" data-filter-toggle>
+        <Icon name="filter" size={18} />
+        {copy.ui.filters}
+        <span data-result-count hidden>{entries.length}</span>
+      </button>
+    )}
+  </header>
+  <form id="article-tools" class="article-filters enhanced" data-article-filters aria-label={copy.ui.filters} hidden>
+    <label class="query">
+      <Icon name="search" size={17} />
+      <input type="search" name="query" aria-label={copy.ui.search} placeholder={copy.ui.search} />
+    </label>
+    {categories.size > 1 && (
+      <select name="category" aria-label={copy.ui.allCategories}>
+        <option value="">{copy.ui.allCategories}</option>
+        {Array.from(categories).map(([category, key]) => (
+          <option value={key}>{category}</option>
+        ))}
+      </select>
+    )}
+    {logs && months.length > 1 && (
+      <select name="month" aria-label={t("Month", "发布月份", "公開月")}>
+        <option value="">{t("All months", "全部月份", "すべての月")}</option>
+        {months.map((m) => (
+          <option value={m}>{monthLabel.format(new Date(m + "-01T00:00:00Z"))}</option>
+        ))}
+      </select>
+    )}
+    {!logs && years.length > 1 && (
+      <select name="year" aria-label={copy.ui.allYears}>
+        <option value="">{copy.ui.allYears}</option>
+        {years.map((year) => <option value={year}>{year}</option>)}
+      </select>
+    )}
+    <select name="sort" aria-label={ui.sort}>
+      <option value="latest">{copy.ui.latest}</option>
+      <option value="oldest">{copy.ui.oldest}</option>
+    </select>
+    {!logs && (
+      <div class="view-options" role="group" aria-label={t("Layout", "排版方式", "表示方法")}>
+        {(["grid", "list"] as const).map((mode, i) => (
+          <button
+            type="button"
+            class="icon-button"
+            data-view-option={mode}
+            aria-label={i === 0 ? t("Gallery", "画廊", "ギャラリー") : t("List", "列表", "リスト")}
+            aria-pressed={i === 0}
+          >
+            <Icon name={mode} size={17} />
+          </button>
+        ))}
+      </div>
+    )}
+    <button type="reset" class="clear-filters" disabled>{t("Reset", "重置", "リセット")}</button>
+  </form>
+  <p role="status" class="sr-only" data-list-status data-label={t("Results", "篇文章", "件")}></p>
+  <div data-article-list class={logs ? "log-stream" : "research-shelf"} data-view={logs ? "list" : "grid"}>
+    {entries.map((entry, i) => {
+      const d = entry.data;
+      const key = articleSlug(entry);
+      const lead = !logs && i === 0;
+      return (
+        <>
+          <a
+            class="entry-row"
+            href={articleHref(lang, entry)}
+            data-category={categories.get(d.category)}
+            data-tags={d.tags.map((tag) => "#" + tag).join(" ")}
+            data-year={articleYear(entry)}
+            data-month={d.date.toISOString().slice(0, 7)}
+            data-date={d.date.valueOf()}
+            data-article={key}
+            data-astro-prefetch
+            data-dispatch={logs && i === 0 ? "" : undefined}
+            data-note={lead ? key : undefined}
+            draggable="false"
+          >
+            <div class="entry-image">
+              <JournalCover
+                entry={entry}
+                priority={i === 0}
+                sizes={logs
+                  ? i === 0 ? "(max-width: 680px) 91vw, (max-width: 1120px) 43vw, 510px" : "auto, 210px"
+                  : i === 0 ? "(max-width: 760px) 91vw, (max-width: 1340px) 46vw, 610px" : "auto, 45vw"}
+              />
+            </div>
+            <div class="entry-summary">
+              <div class="byline">
+                <time datetime={d.date.toISOString()}>{formatDate(lang, d.date)}</time>
+                <span>{d.category}</span>
+              </div>
+              <h2><TitleText lang={lang} text={d.title} />{logs && <Icon name="arrow" size={20} class="log-arrow" />}</h2>
+              <p>{logs && i !== 0 ? d.description : <TitleText lang={lang} text={d.description} />}</p>
+            </div>
+            {logs && <div class="log-trace" aria-hidden="true"><span><Icon name="star" size={11} /></span></div>}
+          </a>
+          {lead && entries.length > 1 && (
+            <div class="folio-controls enhanced" role="group" aria-label={t("Research in focus", "研究选读", "ピックアップ")}>
+              <button type="button" class="icon-button" data-turn="-1" aria-label={t("Previous note", "上一篇笔记", "前のノート")}>
+                <Icon name="arrow" class="reverse" size={19} />
+              </button>
+              <span aria-hidden="true"><b data-note-position>1</b> / <span data-note-total>{entries.length}</span></span>
+              <button type="button" class="icon-button" data-turn="1" aria-label={t("Next note", "下一篇笔记", "次のノート")}>
+                <Icon name="arrow" size={19} />
+              </button>
+            </div>
+          )}
+        </>
+      );
+    })}
   </div>
-</section>
-
-{featured && (
-  <section class="cinematic-section article-feature-section">
-    <div class="section-shell">
-      <a class="article-feature" href={articleHref(lang, featured)}>
-        <span>{copy.ui.featured} · {featured.data.category} · {formatDate(lang, featured.data.date)}</span>
-        <h2>{featured.data.title}</h2>
-        <p>{featured.data.description}</p>
-        <small>{featured.data.readingMinutes} {copy.ui.readingTime}</small>
-      </a>
-    </div>
-  </section>
-)}
-
-<section class="cinematic-section">
-  <div class="section-shell">
-    <form class="article-filters" data-article-filters>
-      <label>
-        <span>{copy.ui.search}</span>
-        <input type="search" name="query" placeholder={copy.ui.search} />
-      </label>
-      <label>
-        <span>{labels.category}</span>
-        <select name="category">
-          <option value="">{copy.ui.allCategories}</option>
-          {categories.map((category) => <option value={category}>{category}</option>)}
-        </select>
-      </label>
-      <label>
-        <span>{labels.year}</span>
-        <select name="year">
-          <option value="">{copy.ui.allYears}</option>
-          {years.map((year) => <option value={year}>{year}</option>)}
-        </select>
-      </label>
-      <label>
-        <span>{lang === "en" ? "Sort" : lang === "zh" ? "排序" : "並び替え"}</span>
-        <select name="sort">
-          <option value="latest">{copy.ui.latest}</option>
-          <option value="oldest">{copy.ui.oldest}</option>
-        </select>
-      </label>
-    </form>
-
-    <div class="article-magazine" data-article-list>
-      {[featured, ...rest].filter(Boolean).map((entry) => (
-        <a
-          class="article-card"
-          href={articleHref(lang, entry)}
-          data-title={entry.data.title.toLowerCase()}
-          data-description={entry.data.description.toLowerCase()}
-          data-category={entry.data.category}
-          data-year={articleYear(entry)}
-          data-date={entry.data.date.valueOf()}
-        >
-          <span>{entry.data.category} · {formatDate(lang, entry.data.date)}</span>
-          <h2>{entry.data.title}</h2>
-          <p>{entry.data.description}</p>
-          <div class="article-card__meta">
-            <small>{entry.data.readingMinutes} {copy.ui.readingTime}</small>
-            {entry.data.series && <small>{labels.series}: {entry.data.series}</small>}
-          </div>
-          <div class="article-card__tags">
-            {entry.data.tags.map((tag: string) => <em>{tag}</em>)}
-          </div>
-        </a>
-      ))}
-    </div>
-    <p class="article-empty" data-article-empty hidden>{copy.ui.noResults}</p>
+  <div class="empty" data-empty hidden={entries.length > 0}>
+    <p>{entries.length ? copy.ui.noResults : t("No entries yet.", "暂时还没有文章。", "まだ記事はありません。")}</p>
+    {entries.length > 0 && <button type="button" class="inline-link enhanced" data-reset>{ui.reset}</button>}
   </div>
-</section>
-
-<script is:inline>
-  (() => {
-    const form = document.querySelector("[data-article-filters]");
-    const list = document.querySelector("[data-article-list]");
-    const empty = document.querySelector("[data-article-empty]");
-    if (!form || !list || !empty) return;
-    const cards = Array.from(list.querySelectorAll(".article-card"));
-    const apply = () => {
-      const formData = new FormData(form);
-      const query = String(formData.get("query") || "").trim().toLowerCase();
-      const category = String(formData.get("category") || "");
-      const year = String(formData.get("year") || "");
-      const sort = String(formData.get("sort") || "latest");
-      let visible = 0;
-      cards
-        .sort((a, b) => {
-          const ad = Number(a.getAttribute("data-date"));
-          const bd = Number(b.getAttribute("data-date"));
-          return sort === "oldest" ? ad - bd : bd - ad;
-        })
-        .forEach((card) => {
-          list.append(card);
-          const haystack = `${card.getAttribute("data-title")} ${card.getAttribute("data-description")}`;
-          const match =
-            (!query || haystack.includes(query)) &&
-            (!category || card.getAttribute("data-category") === category) &&
-            (!year || card.getAttribute("data-year") === year);
-          card.hidden = !match;
-          if (match) visible += 1;
-        });
-      empty.hidden = visible !== 0;
-    };
-    form.addEventListener("input", apply);
-    form.addEventListener("change", apply);
-    apply();
-  })();
+</div>
+<script>
+  import "@/scripts/journal";
 </script>

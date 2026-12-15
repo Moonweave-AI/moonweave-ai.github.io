@@ -1,0 +1,110 @@
+/* The wordmark gives way to a named return link on detail pages. */
+.identity,
+.return-link {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.identity {
+  gap: 0.9rem;
+}
+.identity .brand {
+  flex: none;
+  min-height: 44px;
+}
+.identity:has(.return-link:not([hidden])) .brand span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.return-link {
+  gap: 0.48rem;
+  min-height: 44px;
+  max-width: clamp(8rem, 12vw, 13rem);
+  font-size: var(--small);
+  color: var(--muted);
+}
+.return-link::before {
+  content: "";
+  height: 1.05rem;
+  border-left: 1px solid var(--line);
+  margin-right: 0.4rem;
+}
+.return-link span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.return-link:hover {
+  color: var(--text);
+}
+.return-link:hover .icon {
+  translate: -3px 0;
+}
+@media (min-width: 1061px) {
+  .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .tools {
+    justify-self: end;
+  }
+}
+@media (max-width: 760px) {
+  .identity {
+    gap: 0.5rem;
+  }
+  .return-link {
+    gap: 0.25rem;
+    font-size: 0.84rem;
+  }
+  .return-link::before {
+    margin-right: 0.1rem;
+  }
+  .identity:has(.return-link:not([hidden])) .brand {
+    justify-content: center;
+    width: 44px;
+    margin-left: -0.4rem;
+  }
+}
+@media (max-width: 359px) {
+  .identity {
+    gap: 0.2rem;
+  }
+  .return-link::before {
+    display: none;
+  }
+}
+.agreements h3 {
+  margin: 1.8rem 0 0.5rem;
+  font-size: 1.13rem;
+}
+.agreements .detail-section .inline-link {
+  margin-top: 1rem;
+}
+[data-policy]:target h2 {
+  color: var(--accent);
+}
+.experiment .example {
+  margin-top: 1rem;
+  font-size: var(--small);
+  line-height: 1.85;
+  color: var(--muted);
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid var(--signal);
+}
+.experiment .inline-actions {
+  margin-top: 0.75rem;
+  gap: 0.35rem 1.6rem;
+}
+.experiment .inline-actions .inline-link {
+  margin: 0;
+}
+.explorer:has(.experiment) {
+  padding-bottom: clamp(1.5rem, 3.6vw, 3.5rem);
+}
+.experiment .inline-actions a {
+  font-weight: 580;
+}

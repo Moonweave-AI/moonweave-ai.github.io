@@ -1,0 +1,86 @@
+---
+/** A section-specific family of Bézier curves, rendered before hydration. */
+const route = Astro.url.pathname.split("/")[2];
+const bend =
+  (
+    {
+      research: 0.55,
+      moonlog: -0.7,
+      governance: -0.4,
+      repositories: 1.3,
+      architecture: 0.9,
+      roadmap: -0.85,
+      project: -0.55
+    } as Record<string, number>
+  )[route] ?? 0.6;
+const paths = Array.from({ length: 52 }, (_, i) => {
+  const u = i / 51;
+  const wave = Math.sin(u * 3.14159);
+  const center = 200 + Math.cos(u * 3.14159) * 71;
+  const ridge = 185 - bend * 80 + u * 90;
+  const valley = 158 + bend * 186 - wave * 230;
+  return `M -24 ${center} C 135 ${valley}, 190 ${ridge - 120 * u}, 310 ${ridge} S 550 ${valley + 80}, 800 ${180 - bend * 285 + wave * 175}`;
+});
+---
+
+<svg class="threads" viewBox="0 0 760 400" fill="none" stroke-width=".85" aria-hidden="true">
+  <defs>
+    <linearGradient id="ribbon">
+      <stop stop-color="var(--thread)" stop-opacity="0" />
+      <stop offset=".52" stop-color="var(--accent)" stop-opacity=".52" />
+      <stop offset="1" stop-color="var(--tint)" stop-opacity=".16" />
+    </linearGradient>
+  </defs>
+  <g stroke="url(#ribbon)">
+    {paths.map((d, i) => (
+      <path d={d} stroke-dasharray={i % 7 === 0 ? "1 6" : undefined} />
+    ))}
+  </g>
+  {paths
+    .filter((_, i) => i % 11 === 0)
+    .map((d, i) => (
+      <path
+        class="shimmer"
+        d={d}
+        pathLength="1000"
+        stroke="var(--accent)"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        stroke-dasharray={`1 ${130 + i * 23}`}
+      />
+    ))}
+</svg>
+<style>
+  .threads {
+    position: absolute;
+    width: min(49vw, 900px);
+    right: 0;
+    top: 56%;
+    translate: 0 -50%;
+    z-index: -1;
+    opacity: 0.86;
+    mask-image: linear-gradient(90deg, transparent, black 50%);
+  }
+  .shimmer {
+    animation: thread-entry 4s var(--ease) both;
+  }
+  @keyframes thread-entry {
+    from {
+      stroke-dashoffset: 100;
+      opacity: 0;
+    }
+  }
+  @media (max-width: 1000px) {
+    .threads {
+      right: -8%;
+      opacity: 0.5;
+    }
+  }
+  @media (max-width: 760px) {
+    .threads {
+      width: 64vw;
+      top: calc(var(--bar) + 2.4rem);
+      opacity: 0.32;
+    }
+  }
+</style>

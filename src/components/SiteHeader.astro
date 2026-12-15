@@ -1,77 +1,214 @@
 ---
-import { localeNames, locales, localizedPath, siteCopy, type Locale } from "@/i18n/site";
-
+import { localizedPath, locales, localeNames, siteCopy, type Locale } from "@/i18n/site";
+import { labels, words } from "@/i18n/atlas";
+import { navigation, topSection } from "@/lib/navigation";
+import { organization, projects } from "@/lib/projects";
+import { articleHref, getArticles, type ArticleTranslations } from "@/lib/articles";
+import Brand from "./Brand.astro";
+import Icon from "./Icon.astro";
 interface Props {
   lang: Locale;
   slug: string;
+  translations?: ArticleTranslations;
 }
-
-const { lang, slug } = Astro.props;
+const { lang, slug, translations } = Astro.props;
 const copy = siteCopy[lang];
-const routeSlug = slug;
-const activeRoot = routeSlug.split("/")[0] || "home";
-const isActiveNav = (itemSlug: string) => {
-  const itemRoot = itemSlug.split("/")[0] || "home";
-  return activeRoot === itemRoot;
-};
-const localeShort: Record<Locale, string> = {
-  en: "EN",
-  zh: "中",
-  ja: "日"
-};
-const themeShort = {
-  en: { light: "Light", dark: "Dark", system: "Auto" },
-  zh: { light: "明", dark: "暗", system: "自动" },
-  ja: { light: "明", dark: "暗", system: "自動" }
-}[lang];
+const ui = labels(lang);
+const current = topSection(slug);
+const languageCode = { zh: "中", en: "EN", ja: "JA" }[lang];
+const { main: mainLinks, groups, link, trail } = navigation(lang);
+const branches = (slug: string) => groups.find((g) => g[0].slug === slug && slug !== "research")?.slice(1);
+const themes = [
+  ["dark", "moon", copy.ui.themeDark],
+  ["light", "sun", copy.ui.themeLight],
+  ["system", "monitor", copy.ui.themeSystem]
+] as const;
+const articles = (await Promise.all([getArticles(lang, "research"), getArticles(lang, "moonlog")])).flat();
+const index = [
+  ...projects(lang).map((p) => ({
+    title: p.name,
+    group: link("projects").label,
+    url: localizedPath(lang, p.slug),
+    terms: [p.repo?.name, p.question, p.domain].join(" ")
+  })),
+  ...Object.entries(copy.pages).map(([path, page]) => ({
+    title: path === "home" ? "Moonweave AI" : page.title,
+    group: path.includes("/") ? link(path.split("/")[0]).label : page.eyebrow,
+    url: localizedPath(lang, path),
+    terms: [
+      page.eyebrow,
+      path.startsWith("kaguya") ? "Kaguya 辉夜 かぐや" : "",
+      path === "moonlog" ? "Moonlog" : "",
+      path === "repositories" ? "GitHub code 源码" : ""
+    ].join(" ")
+  })),
+  ...copy.architectureModules.map((l) => ({
+    title: l.title,
+    group: link("kaguya/architecture").label,
+    url: localizedPath(lang, l.slug),
+    terms: [l.shortTitle, l.layer, l.id, "Kaguya"].join(" ")
+  })),
+  ...copy.governanceControls.map((p) => ({
+    title: p.title,
+    group: link("governance").label,
+    url: localizedPath(lang, "governance#" + p.id),
+    terms: p.eyebrow
+  })),
+  ...articles.map((a) => ({
+    title: a.data.title,
+    group: link(a.data.contentType).label,
+    url: articleHref(lang, a),
+    terms: [a.data.category, a.data.description, ...a.data.tags].join(" ")
+  }))
+];
+const t = words(lang);
+const parents = slug && slug !== "home" ? trail(slug) : [];
+const parent = parents.at(-1);
+const name = link(slug).label ?? index.find((item) => item.url === localizedPath(lang, slug))?.title;
+const detail = parents.length > 1;
+const backPrefix = t("Back to ", "返回", "戻る · ");
+const marker = (path: string) => (slug === path ? "page" : current === path ? "location" : undefined);
 ---
 
-<header class="site-header" aria-label="Moonweave AI">
-  <div class="site-header__inner">
-    <a class="brand" href={localizedPath(lang, "")} aria-label="Moonweave AI home">
-      <span class="brand__mark" aria-hidden="true">
-        <span></span>
-      </span>
-      <span class="brand__text">Moonweave AI</span>
-    </a>
-    <nav class="site-nav" aria-label="Primary navigation">
-      {copy.nav.map((item) => (
+<header class="site-header" data-header data-label={name}>
+  <div class="header-inner">
+    <div class="identity">
+      <Brand lang={lang} />
+      {parent && (
         <a
-          class:list={{ "is-active": isActiveNav(item.slug) }}
-          href={localizedPath(lang, item.slug)}
-          aria-current={isActiveNav(item.slug) ? "page" : undefined}
+          class="return-link"
+          data-return
+          hidden={!detail}
+          href={parent.url}
+          data-prefix={backPrefix}
+          title={backPrefix + parent.label}
+          aria-label={backPrefix + parent.label}
         >
-          {item.label}
+          <Icon name="arrow" class="reverse" size={18} />
+          <span>{parent.label}</span>
         </a>
+      )}
+    </div>
+    <nav class="desktop-nav" aria-label={ui.main}>
+      {mainLinks.map((item) => (
+        <div class="nav-branch">
+          <a href={item.url} data-astro-prefetch data-parent={parent?.slug === item.slug ? item.slug : undefined} aria-current={marker(item.slug)}>
+            {item.label}
+          </a>
+          {branches(item.slug) && (
+            <details class="dropdown" data-menu>
+              <summary aria-label={item.label + " · " + ui.menu}>
+                <Icon name="chevron" size={14} />
+              </summary>
+              <div class="choices">
+                {branches(item.slug)?.map((l) => (
+                  <a href={l.url} data-parent={parent?.slug === l.slug ? l.slug : undefined} aria-current={marker(l.slug)}>
+                    {l.label}
+                    <Icon name="arrow" size={16} />
+                  </a>
+                ))}
+              </div>
+            </details>
+          )}
+        </div>
       ))}
     </nav>
-    <div class="site-actions">
-      <div class="language-switcher" aria-label={copy.ui.language}>
-        {locales.map((target) => (
-          <a
-            class:list={["chip-link", { "is-active": target === lang }]}
-            href={localizedPath(target, routeSlug)}
-            lang={target}
-          >
-            <span class="label-full">{localeNames[target]}</span>
-            <span class="label-short">{localeShort[target]}</span>
+    <div class="tools">
+      <button
+        type="button"
+        class="icon-button search-toggle enhanced"
+        data-search-open
+        aria-label={ui.search}
+        title={ui.search + " (Ctrl + K)"}
+        aria-haspopup="dialog"
+      >
+        <Icon name="search" size={19} />
+      </button>
+      <details class="dropdown" data-menu>
+        <summary aria-label={copy.ui.language + " " + languageCode} class="language icon-button" title={copy.ui.language}>
+          <Icon name="globe" size={18} />
+
+        </summary>
+        <div class="choices">
+          {locales.map((target) => (
+            <a
+              href={localizedPath(target, translations ? translations[target] || current : slug)}
+              data-index-fallback={translations && !translations[target] ? current : undefined}
+              data-language={target}
+              lang={target}
+              hreflang={target}
+              aria-current={lang === target ? "true" : undefined}
+            >
+              {localeNames[target]}
+              {translations && !translations[target] && <small>· {navigation(target).link(current).label}</small>}
+              {lang === target && <Icon name="check" size={16} />}
+            </a>
+          ))}
+        </div>
+      </details>
+      <details class="dropdown enhanced" data-menu>
+        <summary class="icon-button" aria-label={copy.ui.theme} title={copy.ui.theme}>
+          {themes.map(([theme, icon]) => (
+            <Icon name={icon} size={19} class={"when-" + theme} />
+          ))}
+        </summary>
+        <div class="choices">
+          {themes.map(([theme, icon, name]) => (
+            <button type="button" data-theme-set={theme}>
+              <Icon name={icon} size={17} />
+              {name}
+              <Icon class="active-check" name="check" size={16} />
+            </button>
+          ))}
+        </div>
+      </details>
+      <a class="icon-button github" href={organization} aria-label="GitHub" title="GitHub">
+        <Icon name="github" size={19} />
+      </a>
+      <details class="mobile-nav" data-menu>
+        <summary class="icon-button" aria-label={ui.menu}>
+          <Icon class="hamburger" name="menu" />
+          <Icon class="cross" name="close" />
+        </summary>
+        <nav class="choices" aria-label={ui.main}>
+          {groups.map((group, i) => (
+            <div class="menu-family">
+              {group
+                .filter((l) => i !== 1 || l.slug === "projects" || l.slug === "repositories")
+                .map((l) => (
+                  <a href={l.url} data-parent={parent?.slug === l.slug ? l.slug : undefined} aria-current={marker(l.slug)}>
+                    {l.label}
+                    <Icon name="arrow" size={16} />
+                  </a>
+                ))}
+            </div>
+          ))}
+          <a href={organization}>
+            GitHub <Icon name="external" size={16} />
           </a>
-        ))}
-      </div>
-      <div class="theme-switcher" aria-label={copy.ui.theme}>
-        <button type="button" data-theme-set="light" aria-label={copy.ui.themeLight}>
-          <span class="label-full">{copy.ui.themeLight}</span>
-          <span class="label-short">{themeShort.light}</span>
-        </button>
-        <button type="button" data-theme-set="dark" aria-label={copy.ui.themeDark}>
-          <span class="label-full">{copy.ui.themeDark}</span>
-          <span class="label-short">{themeShort.dark}</span>
-        </button>
-        <button type="button" data-theme-set="system" aria-label={copy.ui.themeSystem}>
-          <span class="label-full">{copy.ui.themeSystem}</span>
-          <span class="label-short">{themeShort.system}</span>
-        </button>
-      </div>
+        </nav>
+      </details>
     </div>
   </div>
 </header>
+<dialog class="search-dialog" aria-label={ui.search} data-search>
+  <div class="search-bar">
+    <Icon name="search" />
+    <input type="search" aria-label={ui.search} placeholder={ui.shortcut} autocomplete="off" />
+    <button type="button" class="icon-button" aria-label={ui.close} data-dismiss>
+      <Icon name="close" />
+    </button>
+  </div>
+  <div class="search-results">
+    {index.map(({ title, group, url, terms }) => (
+      <a href={url} data-terms={terms}>
+        <span>{title}</span>
+        <small>{group}</small>
+        <Icon name="arrow" size={17} />
+      </a>
+    ))}
+    <p hidden role="status">
+      {copy.ui.noResults}
+    </p>
+  </div>
+</dialog>

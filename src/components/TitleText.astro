@@ -1,0 +1,27 @@
+---
+import type { Locale } from "@/i18n/site";
+interface Props {
+  lang: Locale;
+  text: string;
+}
+const { lang, text } = Astro.props;
+// Keep a short clause together when it fits. Longer ones can still wrap.
+const words = lang === "zh" ? new Intl.Segmenter("zh", { granularity: "word" }) : undefined;
+const phrases = lang === "zh" ? text.split(/(?<=[，。？！：；])/u) : [];
+---
+
+{words ? phrases.map((part) => (
+  <span>{Array.from(words.segment(part), ({segment, isWordLike, index}) => (
+    <>{index > 0 && isWordLike && <wbr />}{segment}</>
+  ))}</span>
+)) : text}
+<style>
+  span {
+    display: inline-block;
+    max-width: 100%;
+    text-wrap: balance;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+  }
+</style>

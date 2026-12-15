@@ -1,0 +1,65 @@
+---
+import { coordinates, tau } from "@/lib/forms";
+import type { Locale } from "@/i18n/site";
+import { labels } from "@/i18n/atlas";
+import Icon from "./Icon.astro";
+interface Props {
+  lang: Locale;
+  index?: number;
+}
+const { lang, index } = Astro.props;
+const ui = labels(lang);
+const shapes = index === undefined ? [0, 1, 2, 3, 4, 5] : [index];
+function path(layer: number, strand = 0) {
+  return (
+    Array.from({ length: 140 }, (_, j) => {
+      const t = (j / 140) * tau;
+      const [x, y, z] = coordinates(layer, t, (strand * tau) / 3 + (layer === 4 ? 0 : 0.1));
+      return (j ? "L" : "M") + Math.round(130 + x * 102 + z * 14) + " " + Math.round(130 + y * 102 + z * 15);
+    }).join("") + "Z"
+  );
+}
+---
+
+<div class="orb" data-form={index ?? 0}>
+  <svg
+    class="orbits"
+    viewBox="0 0 260 260"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width=".9"
+  >
+    {shapes.map((n, i) => (
+      <g data-shape={n} opacity={i === 0 ? 1 : 0}>
+        <defs>
+          {[0, 1, 2].map((k) => (
+            <path id={`trace-${n}-${k}`} d={path(n, k)} />
+          ))}
+        </defs>
+        {Array.from({ length: 24 }, (_, k) => (
+          <use
+            href={`#trace-${n}-${k % 3}`}
+            transform={`rotate(${(k - 12) * 1.61} 130 130) translate(130 130) scale(${1 - 0.012 * k}) translate(-130 -130)`}
+            opacity=".56"
+          />
+        ))}
+      </g>
+    ))}
+  </svg>
+  <canvas class="layer-sculpture" aria-hidden="true"></canvas>
+</div>
+<button
+  class="icon-button orb-play"
+  hidden
+  aria-label={ui.pause}
+  title={ui.pause}
+  data-play={ui.play}
+  data-pause={ui.pause}
+>
+  <Icon name="pause" size={15} />
+  <Icon name="play" size={15} />
+</button>
+<script>
+  import "@/scripts/sculpture";
+</script>

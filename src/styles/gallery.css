@@ -1,0 +1,271 @@
+/* Project covers. The title, purpose and public status remain readable at rest. */
+.case-grid {
+  --gap: clamp(0.9rem, 1.65vw, 1.9rem);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.project-feature {
+  --margin: clamp(1.4rem, 2.7vw, 3.5rem);
+  --shine: #bba5ff;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  display: grid;
+  grid-column: span 6;
+  overflow: hidden;
+  border-radius: var(--round);
+  background: color-mix(in srgb, var(--shine) 6%, var(--bg));
+  box-shadow: inset 0 0 0 1px var(--line);
+  min-height: clamp(315px, 26vw, 438px);
+}
+.project-feature#orsus {
+  grid-column: span 7;
+}
+.project-feature#virea {
+  grid-column: span 5;
+  --shine: #70eadb;
+}
+.project-feature#cantilune {
+  grid-column: span 4;
+  --shine: #e9aeff;
+}
+.project-feature#agent-ontology {
+  grid-column: span 8;
+  --shine: #7ba9ff;
+}
+.project-feature#ontotect {
+  --shine: #9bead0;
+}
+.project-feature#axiolune {
+  --shine: #ffcb8b;
+}
+.project-feature:nth-child(-n + 2) {
+  min-height: clamp(385px, 34vw, 575px);
+}
+.case-cover {
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  overflow: hidden;
+  transition:
+    inset 0.55s var(--ease),
+    border-radius 0.5s var(--ease);
+  border-radius: calc(var(--round) - 1px);
+}
+.case-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      0deg,
+      var(--sky) 0%,
+      color-mix(in srgb, var(--sky) 80%, transparent) 24%,
+      transparent 63%
+    ),
+    linear-gradient(180deg, color-mix(in srgb, var(--sky) 60%, transparent), transparent 28%);
+}
+.case-cover .project-art img {
+  height: 98%;
+  top: 43%;
+  left: 56%;
+  translate: -67% -50%;
+}
+#virea .case-cover .project-art img {
+  height: 92%;
+  top: 43%;
+  left: 50%;
+}
+.case-cover .project-art svg {
+  right: -6%;
+  width: 68%;
+  height: 108%;
+  top: -9%;
+  opacity: 0.95;
+}
+#agent-ontology .project-art svg {
+  width: 55%;
+}
+.feature-copy {
+  display: flex;
+  flex-direction: column;
+  padding: var(--margin);
+  gap: 0.66rem;
+}
+.feature-copy .meta {
+  line-height: 1.5;
+  max-width: calc(100% - 56px);
+  gap: 0.6rem 0.9rem;
+  letter-spacing: 0.07em;
+  color: var(--text);
+  margin-bottom: auto;
+  align-items: center;
+}
+.feature-copy .meta span {
+  border: 1px solid var(--edge);
+  padding: 0.25rem 0.7rem;
+  backdrop-filter: blur(12px);
+  border-radius: var(--pill);
+  font-size: 0.74rem;
+  background: color-mix(in srgb, var(--sky) 66%, transparent);
+  letter-spacing: 0.05em;
+}
+.feature-copy h2,
+.feature-copy h2:lang(en) {
+  margin-top: clamp(4.5rem, 7vw, 7rem);
+  max-width: 100%;
+  font: 400 clamp(2.7rem, 4.4vw, 5rem)/1.02 var(--display);
+  letter-spacing: -0.025em;
+}
+.project-feature:nth-child(n + 3) h2 {
+  font-size: clamp(2.25rem, 3.6vw, 4.4rem);
+}
+.feature-copy h2 .icon {
+  position: absolute;
+  top: calc(var(--margin) - 5px);
+  right: calc(var(--margin) - 4px);
+  border-radius: 50%;
+  width: 43px;
+  height: 43px;
+  padding: 10px;
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--edge);
+  background: var(--veil);
+  transform: rotate(-38deg);
+  transition:
+    transform 0.25s var(--ease),
+    background-color var(--fast),
+    color var(--fast);
+}
+.case-question {
+  font-size: clamp(0.95rem, 1.15vw, 1.2rem);
+  max-width: 37ch;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.case-connection {
+  display: grid;
+  grid-template-rows: 1fr;
+  color: var(--accent);
+  transition:
+    grid-template-rows 0.42s var(--ease),
+    opacity 0.34s;
+}
+.case-connection > span {
+  display: flex;
+  align-items: center;
+  gap: 0.52rem;
+  min-height: 0;
+  overflow: hidden;
+  font-size: var(--small);
+}
+.project-feature::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--shine), transparent 78%);
+  transition:
+    inset 0.4s var(--ease),
+    border-color 0.35s,
+    box-shadow 0.4s;
+}
+.project-feature:is(:focus-visible, :target),
+.project-feature:hover {
+  box-shadow: inset 0 0 0 1px var(--shine);
+}
+.project-feature:is(:focus-visible, :hover) .case-cover {
+  inset: 8px;
+  border-radius: calc(var(--round) - 6px);
+}
+.project-feature:is(:focus-visible, :hover) .feature-copy h2 .icon {
+  background: var(--button);
+  color: var(--on-button);
+  transform: none;
+}
+.project-feature:is(:focus-visible, :hover)::after {
+  border-color: var(--shine);
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--shine), transparent 86%);
+}
+@media (hover: hover) and (min-width: 901px) {
+  .project-feature:not(:hover, :focus-visible, :target) .case-connection {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  .project-feature:nth-child(n + 3) {
+    min-height: clamp(340px, 27vw, 480px);
+  }
+}
+@media (max-width: 1000px) {
+  .case-grid .project-feature:is(#cantilune, #agent-ontology, #orsus, #virea) {
+    grid-column: span 6;
+  }
+  .feature-copy .meta {
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+  }
+  .feature-copy .meta span {
+    font-size: 0.7rem;
+  }
+}
+@media (max-width: 760px) {
+  .case-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+  .project-feature {
+    --margin: clamp(1.35rem, 5.5vw, 2.1rem);
+  }
+  .case-grid .project-feature:nth-child(-n + 2) {
+    min-height: clamp(345px, 91vw, 460px);
+  }
+  .case-grid .project-feature:nth-child(n + 3) {
+    min-height: 260px;
+  }
+  .feature-copy {
+    gap: 0.52rem;
+  }
+  .feature-copy h2 {
+    margin-top: 3.4rem;
+  }
+  .case-cover .project-art svg {
+    width: 64%;
+    right: -6%;
+    top: -10%;
+    height: 90%;
+  }
+  .feature-copy h2 .icon {
+    height: 38px;
+    width: 38px;
+    padding: 8px;
+  }
+  .case-connection > span {
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 425px) {
+  .case-cover .project-art img {
+    height: 84%;
+    top: 41%;
+  }
+  #virea .case-cover .project-art img {
+    height: 78%;
+    top: 42%;
+  }
+  .feature-copy .meta {
+    gap: 0.4rem;
+  }
+  .case-cover::after {
+    background:
+      linear-gradient(
+        0deg,
+        var(--sky) 0%,
+        color-mix(in srgb, var(--sky) 90%, transparent) 31%,
+        transparent 68%
+      ),
+      linear-gradient(180deg, var(--sky), transparent 30%);
+  }
+}

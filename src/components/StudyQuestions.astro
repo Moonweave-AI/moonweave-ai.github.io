@@ -1,0 +1,203 @@
+---
+import TitleText from "./TitleText.astro";
+import { articleHref, articleSlug, getArticles } from "@/lib/articles";
+import { words } from "@/i18n/atlas";
+import type { Locale } from "@/i18n/site";
+import Icon from "./Icon.astro";
+import JournalCover from "./JournalCover.astro";
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = words(lang);
+const notes = (await getArticles(lang, "research")).slice(0, 3);
+---
+
+{notes.length > 0 && (
+  <section data-reveal class="wrap section study" aria-labelledby="questions-title">
+    <h2 id="questions-title">
+      {t("From our notebook", "我们在想的问题", "研究ノートより")}
+    </h2>
+    <div class="study-folds" data-questions>
+      {notes.map((entry, i) => {
+        const slug = articleSlug(entry);
+        return (
+          <div class="study-part">
+            <h3>
+              <button
+                id={"question-" + slug}
+                data-question
+                aria-expanded={i === 0}
+                aria-controls={"answer-" + slug}
+                type="button"
+              >
+                <strong><TitleText lang={lang} text={entry.data.title} /></strong>
+                <span></span>
+              </button>
+            </h3>
+            <div class="study-part-body" id={"answer-" + slug} hidden={i !== 0}>
+              <div class="study-plate">
+                <JournalCover entry={entry} />
+              </div>
+              <p>{entry.data.description}</p>
+              <a class="inline-link" href={articleHref(lang, entry)}>
+                {t("Read the note", "阅读笔记", "ノートを読む")}
+                <Icon name="arrow" size={16} />
+              </a>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+)}
+<script>
+  const questions = document.querySelector<HTMLElement>("[data-questions]");
+  if (questions) {
+    const buttons = Array.from(questions.querySelectorAll<HTMLButtonElement>("[data-question]"));
+    function expand(question: HTMLButtonElement) {
+      for (const button of buttons) {
+        button.setAttribute("aria-expanded", String(button === question));
+        button.setAttribute("aria-disabled", String(button === question));
+        document.getElementById(button.getAttribute("aria-controls")!)!.hidden = button !== question;
+      }
+    }
+    function update() {
+      expand(buttons.find((b) => "#" + b.id === location.hash) || buttons[0]);
+    }
+    update();
+    for (const button of buttons)
+      button.addEventListener("click", () => {
+        if (button.getAttribute("aria-expanded") === "true") return;
+        const top = button.getBoundingClientRect().top;
+        expand(button);
+        // Keep the active heading under the reader's finger as the previous panel folds.
+        const shift = button.getBoundingClientRect().top - top;
+        if (shift) window.scrollBy({ top: shift, behavior: "instant" });
+        history.replaceState(history.state, "", "#" + button.id);
+        window.dispatchEvent(new Event("selectionchangeurl"));
+      });
+    window.addEventListener("hashchange", update);
+  }
+</script>
+<style>
+  .study h2 {
+    margin-bottom: var(--space);
+  }
+  .study-folds {
+    display: grid;
+    align-content: center;
+    position: relative;
+    padding-left: 58%;
+    min-height: clamp(24rem, 29vw, 32rem);
+  }
+  .study-plate {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 52%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 0.8rem;
+    isolation: isolate;
+  }
+  .study-part {
+    border-top: 1px solid var(--line);
+  }
+  .study-part:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .study-part h3 {
+    font: 500 clamp(1.14rem, 1.45vw, 1.5rem)/1.46 var(--sans);
+  }
+  .study-part button {
+    display: flex;
+    gap: 1.6rem;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    padding: 1.45rem 0;
+    letter-spacing: var(--heading-spacing);
+  }
+  .study-part strong {
+    min-width: 0;
+    font-weight: inherit;
+    overflow-wrap: anywhere;
+  }
+  .study-part button:hover {
+    color: var(--accent);
+  }
+  .study-part button[aria-expanded="true"] {
+    cursor: default;
+  }
+  .study-part button > span {
+    width: 1rem;
+    flex: none;
+    height: 1px;
+    background: currentColor;
+  }
+  .study-part button > span:before {
+    display: block;
+    content: "";
+    height: 1px;
+    background: currentColor;
+    transform: rotate(90deg);
+    transition: transform var(--move) var(--ease);
+  }
+  .study-part button[aria-expanded="true"] > span:before {
+    transform: none;
+  }
+  .study-part-body {
+    padding-bottom: 1.25rem;
+  }
+  .study-part-body p {
+    color: var(--muted);
+  }
+  .study-part-body .inline-link {
+    margin-top: 0.65rem;
+    text-align: left;
+  }
+  .study-part-body:not([hidden]) .study-plate {
+    animation: print-in 0.51s var(--ease);
+  }
+  @keyframes print-in {
+    from {
+      opacity: 0.36;
+      clip-path: inset(3% 0 0 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+  }
+  @media (max-width: 900px) {
+    .study-folds {
+      min-height: 0;
+      padding: 0;
+    }
+    .study-plate {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.85;
+      margin-bottom: 1rem;
+    }
+    .study-part button {
+      padding-block: 1.18rem;
+    }
+  }
+  :global(html:not(.js)) .study-folds {
+    padding: 0;
+    min-height: 0;
+  }
+  :global(html:not(.js)) .study-part-body[hidden] {
+    display: block !important;
+  }
+  :global(html:not(.js)) .study-plate,
+  :global(html:not(.js)) button > span {
+    display: none;
+  }
+  :global(html:not(.js)) .study-part button {
+    pointer-events: none;
+  }
+</style>

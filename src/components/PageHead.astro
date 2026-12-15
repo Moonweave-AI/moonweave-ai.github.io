@@ -1,0 +1,27 @@
+---
+import type { Locale } from "@/i18n/site";
+import Threads from "./Threads.astro";
+import { sources } from "../../.astro/optimized/pictures";
+
+interface Props {
+  label: string;
+  title: string;
+  description: string;
+  lang: Locale;
+
+  art?: "moon" | "orsus" | "virea";
+}
+const { label, title, description, art } = Astro.props;
+---
+
+<header class:list={["page-head", { "has-art": art }]}>
+  {!art && !Astro.slots.has("visual") && <Threads />}
+  <slot name="visual" />
+  {art && <img class="head-art" src={"/media/" + art + ".webp"} srcset={sources["/media/" + art + ".webp"]} sizes="(max-width: 760px) 100vw, 55vw" alt="" width="1672" height="941" />}
+  <div class="wrap">
+    {!Astro.params.slug && <p class="eyebrow">{label}</p>}
+    <h1>{title}</h1>
+    <p class="lead">{description}</p>
+    <slot />
+  </div>
+</header>

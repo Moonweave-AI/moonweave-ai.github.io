@@ -1,5 +1,9 @@
 ---
-import { render } from "astro:content";
+import { render, type RenderResult } from "astro:content";
+import { legacyRoutes } from "@/lib/navigation";
+import { projects } from "@/lib/projects";
+import Redirect from "@/components/Redirect.astro";
+import Engineering from "@/components/Engineering.astro";
 import ArchitectureHubPage from "@/components/ArchitectureHubPage.astro";
 import ArticleDetailPage from "@/components/ArticleDetailPage.astro";
 import ArticleIndexPage from "@/components/ArticleIndexPage.astro";
@@ -8,13 +12,27 @@ import HomePage from "@/components/HomePage.astro";
 import PageContent from "@/components/PageContent.astro";
 import ProjectHubPage from "@/components/ProjectHubPage.astro";
 import RoadmapPage from "@/components/RoadmapPage.astro";
+import AboutPage from "@/components/AboutPage.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { articleSlug, getArticles, type ArticleKind } from "@/lib/articles";
-import { getPage, isLocale, locales, routeSlugs, siteCopy, type Locale, type RouteSlug } from "@/i18n/site";
+import { articleTranslations, articleSlug, getArticles, type ArticleEntry, type ArticleKind } from "@/lib/articles";
+import {
+  getPage,
+  isLocale,
+  localizedPath,
+  locales,
+  routeSlugs,
+  siteCopy,
+  type Locale,
+  type RouteSlug
+} from "@/i18n/site";
 
+interface Props {
+  entry?: ArticleEntry;
+  kind?: ArticleKind;
+}
 export async function getStaticPaths() {
   const staticPaths = locales.flatMap((lang) =>
-    routeSlugs.map((slug) => ({
+    [...routeSlugs, ...Object.keys(legacyRoutes), ...projects(lang).map((p) => p.slug)].map((slug) => ({
       params: { lang, slug }
     }))
   );
@@ -36,22 +54,25 @@ export async function getStaticPaths() {
 const langParam = Astro.params.lang;
 const slugParam = Astro.params.slug ?? "home";
 const lang: Locale = isLocale(langParam) ? langParam : "en";
-const slug = slugParam;
+const target = Object.hasOwn(legacyRoutes, slugParam) ? legacyRoutes[slugParam] : undefined;
+const slug = target?.split("#")[0] ?? slugParam;
+const project = projects(lang).find((p) => p.slug === slug);
 const articleEntry = Astro.props.entry;
 const articleKind = Astro.props.kind as ArticleKind | undefined;
 const copy = siteCopy[lang];
+const translations = articleEntry && articleKind ? await articleTranslations(articleEntry, articleKind) : undefined;
 
 let title = copy.meta.title;
 let description = copy.meta.description;
-let Content: any;
-let headings: Array<{ depth: number; slug: string; text: string }> = [];
-let related: Array<any> = [];
-let indexEntries: Array<any> = [];
+let rendered: RenderResult | undefined;
+let related: ArticleEntry[] = [];
+let indexEntries: ArticleEntry[] = [];
 
-if (articleEntry && articleKind) {
-  const rendered = await render(articleEntry);
-  Content = rendered.Content;
-  headings = rendered.headings ?? [];
+if (project) {
+  title = project.name + " | Moonweave AI";
+  description = project.description;
+} else if (articleEntry && articleKind) {
+  rendered = await render(articleEntry);
   title = `${articleEntry.data.title} | Moonweave AI`;
   description = articleEntry.data.description;
   related = (await getArticles(lang, articleKind)).filter((entry) => entry.id !== articleEntry.id).slice(0, 3);
@@ -67,17 +88,30 @@ if (articleEntry && articleKind) {
 }
 ---
 
-<BaseLayout lang={lang} title={title} description={description} slug={slug}>
-  {
-    articleEntry && articleKind ? (
-      <ArticleDetailPage lang={lang} kind={articleKind} entry={articleEntry} Content={Content} headings={headings} related={related} />
+{target ? (
+  <Redirect lang={lang} target={localizedPath(lang, target)} />
+) : (
+  <BaseLayout lang={lang} title={title} description={description} slug={slug} translations={translations} coverImage={articleEntry?.data.cover}>
+    {articleEntry && articleKind && rendered ? (
+      <ArticleDetailPage
+        lang={lang}
+        kind={articleKind}
+        entry={articleEntry}
+        Content={rendered.Content}
+        headings={rendered.headings}
+        related={related}
+      />
+    ) : slug === "about" ? (
+      <AboutPage lang={lang} />
     ) : slug === "home" ? (
       <HomePage lang={lang} />
-    ) : slug === "project" ? (
+    ) : slug === "projects" || project ? (
+      <Engineering lang={lang} project={project} />
+    ) : slug === "kaguya" ? (
       <ProjectHubPage lang={lang} />
-    ) : slug === "architecture" ? (
+    ) : slug === "kaguya/architecture" ? (
       <ArchitectureHubPage lang={lang} />
-    ) : slug === "roadmap" ? (
+    ) : slug === "kaguya/roadmap" ? (
       <RoadmapPage lang={lang} />
     ) : slug === "research" || slug === "moonlog" ? (
       <ArticleIndexPage lang={lang} kind={slug} entries={indexEntries} />
@@ -85,6 +119,6 @@ if (articleEntry && articleKind) {
       <GovernanceHubPage lang={lang} />
     ) : (
       <PageContent lang={lang} slug={slug as RouteSlug} />
-    )
-  }
-</BaseLayout>
+    )}
+  </BaseLayout>
+)}

@@ -1,83 +1,85 @@
 :root {
-  color-scheme: dark light;
-  --font-display: "Iowan Old Style", "Palatino Linotype", "Yu Mincho", "Songti SC", serif;
-  --font-body: "Aptos", "Segoe UI", "Noto Sans SC", "Noto Sans JP", system-ui, sans-serif;
-  --font-mono: "Cascadia Code", "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
-
-  --step--1: clamp(0.86rem, 0.82rem + 0.16vw, 0.96rem);
-  --step-0: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
-  --step-1: clamp(1.18rem, 1.08rem + 0.48vw, 1.5rem);
-  --step-2: clamp(1.44rem, 1.24rem + 0.95vw, 2rem);
-  --step-3: clamp(1.8rem, 1.42rem + 1.75vw, 3rem);
-  --step-4: clamp(2.28rem, 1.56rem + 3.2vw, 4.8rem);
-  --step-5: clamp(3rem, 1.84rem + 5.2vw, 7rem);
-
-  --space-3xs: clamp(0.25rem, 0.21rem + 0.2vw, 0.4rem);
-  --space-2xs: clamp(0.5rem, 0.43rem + 0.35vw, 0.75rem);
-  --space-xs: clamp(0.75rem, 0.64rem + 0.54vw, 1.05rem);
-  --space-s: clamp(1rem, 0.84rem + 0.8vw, 1.5rem);
-  --space-m: clamp(1.45rem, 1.08rem + 1.8vw, 2.6rem);
-  --space-l: clamp(2rem, 1.25rem + 3.6vw, 4.7rem);
-  --space-xl: clamp(3rem, 1.65rem + 6.4vw, 7.4rem);
-  --space-2xl: clamp(4.5rem, 2rem + 10vw, 12rem);
-
-  --radius-xs: 0.25rem;
-  --radius-sm: 0.45rem;
-  --radius-md: 0.65rem;
-  --radius-lg: 0.9rem;
-  --radius-full: 999rem;
-
-  --shadow-soft: 0 1.5rem 4rem oklch(0% 0 0 / 0.18);
-  --shadow-lunar: 0 0 4rem oklch(86% 0.1 287 / 0.26);
-  --duration-fast: 160ms;
-  --duration-base: 260ms;
-  --duration-slow: 900ms;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
+  --bg: #040711;
+  --sky: #01040d;
+  --surface: #0c1120;
+  --panel: #101727;
+  --text: #f6f8ff;
+  --muted: #b2bdd1;
+  --soft: #95a5c0;
+  --accent: #aecbff;
+  --tint: #c5c7ff;
+  --thread: #7aaaff;
+  --line: rgb(170 197 247 / 17%);
+  --edge: rgb(193 212 255 / 32%);
+  --veil: rgb(160 188 244 / 8%);
+  --focus: #87dbff;
+  --shadow: 0 18px 58px rgb(0 0 0 / 28%);
+  --button: #f4f7ff;
+  --on-button: #081125;
+  --sans:
+    "DM Sans Variable", "PingFang SC", "Microsoft YaHei", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --display: "Instrument Serif", "Songti SC", "Noto Serif CJK SC", "Yu Mincho", "SimSun", Georgia, serif;
+  --heading-spacing: -0.03em;
+  --editorial: var(--display);
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --title: clamp(3.6rem, 6.7vw, 7.6rem);
+  --h2: clamp(2.8rem, 4.8vw, 5.4rem);
+  --h3: clamp(1.35rem, 2vw, 2rem);
+  --lead: clamp(1rem, 1.13vw, 1.14rem);
+  --small: 0.875rem;
+  --caption: 0.72rem;
+  --gutter: clamp(1.25rem, 7vw, 9rem);
+  --frame: 1440px;
+  --bar: clamp(68px, 5.3vw, 80px);
+  --section: clamp(4.25rem, 8vw, 9rem);
+  --space: clamp(1.5rem, 3vw, 3rem);
+  --round: 1.4rem;
+  --pill: 100rem;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.2, 0.88, 0.28, 1.18);
+  --fast: 170ms;
+  --move: 380ms;
+  --enter: 780ms;
 }
-
-:root,
-:root[data-theme="dark"] {
-  --color-bg: oklch(8% 0.035 268);
-  --color-bg-elevated: oklch(13% 0.046 268 / 0.86);
-  --color-bg-soft: oklch(18% 0.055 268 / 0.62);
-  --color-text: oklch(96% 0.018 78);
-  --color-text-muted: oklch(75% 0.04 270);
-  --color-text-soft: oklch(66% 0.055 270);
-  --color-border: oklch(62% 0.09 275 / 0.22);
-  --color-border-strong: oklch(82% 0.12 285 / 0.42);
-  --color-lilac: oklch(84% 0.13 292);
-  --color-cyan: oklch(88% 0.12 208);
-  --color-thread: oklch(89% 0.1 220);
-  --color-blush: oklch(90% 0.1 350);
-  --color-mint: oklch(88% 0.13 152);
-  --color-ink: oklch(13% 0.044 268);
-  --color-glass: oklch(17% 0.05 268 / 0.72);
-  --color-glass-strong: oklch(18% 0.055 268 / 0.9);
-  --gradient-lunar: radial-gradient(circle at 50% 36%, oklch(90% 0.08 290 / 0.28), transparent 24rem),
-    radial-gradient(circle at 18% 64%, oklch(85% 0.12 208 / 0.16), transparent 20rem),
-    linear-gradient(145deg, oklch(7% 0.035 268), oklch(16% 0.06 280) 54%, oklch(8% 0.03 245));
-}
-
 :root[data-theme="light"] {
-  --color-bg: oklch(96% 0.018 260);
-  --color-bg-elevated: oklch(99% 0.012 260 / 0.9);
-  --color-bg-soft: oklch(93% 0.03 270 / 0.74);
-  --color-text: oklch(18% 0.055 268);
-  --color-text-muted: oklch(42% 0.05 270);
-  --color-text-soft: oklch(50% 0.05 270);
-  --color-border: oklch(60% 0.08 275 / 0.22);
-  --color-border-strong: oklch(48% 0.1 282 / 0.34);
-  --color-lilac: oklch(62% 0.18 292);
-  --color-cyan: oklch(60% 0.16 210);
-  --color-thread: oklch(63% 0.14 218);
-  --color-blush: oklch(70% 0.16 350);
-  --color-mint: oklch(64% 0.15 152);
-  --color-ink: oklch(16% 0.054 268);
-  --color-glass: oklch(99% 0.012 260 / 0.72);
-  --color-glass-strong: oklch(99% 0.014 260 / 0.92);
-  --gradient-lunar: radial-gradient(circle at 48% 30%, oklch(74% 0.15 292 / 0.22), transparent 24rem),
-    radial-gradient(circle at 18% 64%, oklch(70% 0.16 208 / 0.16), transparent 20rem),
-    linear-gradient(145deg, oklch(98% 0.012 260), oklch(91% 0.04 277) 54%, oklch(96% 0.02 230));
-  --shadow-soft: 0 1.4rem 3.4rem oklch(20% 0.08 268 / 0.12);
-  --shadow-lunar: 0 0 4rem oklch(56% 0.16 287 / 0.2);
+  color-scheme: light;
+  --bg: #f8faff;
+  --sky: #fcfcff;
+  --surface: #eff4ff;
+  --panel: #fff;
+  --text: #101b32;
+  --muted: #465570;
+  --soft: #526581;
+  --accent: #294f9f;
+  --tint: #5447a0;
+  --thread: #4366ad;
+  --line: rgb(34 62 110 / 17%);
+  --edge: rgb(34 62 110 / 32%);
+  --veil: rgb(58 92 160 / 7%);
+  --focus: #0049be;
+  --button: #142849;
+  --on-button: #fff;
+  --shadow: 0 18px 58px rgb(37 57 103 / 12%);
+}
+:root:lang(zh) {
+  --sans:
+    "DM Sans Variable", "Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --editorial: "Noto Serif SC", "Songti SC", serif;
+}
+:root:lang(ja) {
+  --editorial: "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+:root:not(:lang(en)) {
+  --heading-spacing: 0.018em;
+  --title: clamp(2rem, 3.6vw, 3.75rem);
+  --h2: clamp(1.7rem, 2.6vw, 2.87rem);
+  --h3: clamp(1.25rem, 1.75vw, 1.75rem);
+}
+@media (max-width: 760px) {
+  :root {
+    --bar: 62px;
+    --gutter: clamp(1.125rem, 5vw, 2rem);
+    --round: 1rem;
+  }
 }

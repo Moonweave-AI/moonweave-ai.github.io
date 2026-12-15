@@ -1,20 +1,21 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { siteCopy } from "@/i18n/site";
-
+import PageHead from "@/components/PageHead.astro";
+import Icon from "@/components/Icon.astro";
+import { siteCopy, locales, localeNames, localizedPath } from "@/i18n/site";
 const lang = "en";
 const copy = siteCopy[lang];
 ---
 
-<BaseLayout lang={lang} title={`${copy.ui.notFoundTitle} | Moonweave AI`} description={copy.ui.notFoundBody}>
-  <section class="page-hero page-hero--empty">
-    <div class="page-hero__inner">
-      <div class="page-title">
-        <p class="eyebrow">404</p>
-        <h1>{copy.ui.notFoundTitle}</h1>
-        <p>{copy.ui.notFoundBody}</p>
-        <a class="button button--primary" href="/en/">{copy.ui.home}</a>
-      </div>
+<BaseLayout lang={lang} title={copy.ui.notFoundTitle + " | Moonweave AI"} description={copy.ui.notFoundBody}>
+  <PageHead lang={lang} label="404" art="moon" title={copy.ui.notFoundTitle} description={copy.ui.notFoundBody}>
+    <div class="actions">
+      {locales.map((l) => (
+        <a class="button" href={localizedPath(l, "home")} lang={l}>
+          {localeNames[l]}
+          <Icon name="arrow" size={16} />
+        </a>
+      ))}
     </div>
-  </section>
+  </PageHead>
 </BaseLayout>

@@ -12,13 +12,17 @@ import { locales } from "@/i18n/site";
     <meta http-equiv="refresh" content="0; url=/en/home/" />
     <script is:inline>
       (() => {
-        const language = (navigator.language || "en").toLowerCase();
-        const target = language.startsWith("zh")
-          ? "zh"
-          : language.startsWith("ja")
-            ? "ja"
-            : "en";
-        location.replace(`/${target}/home/`);
+        let chosen;
+        try {
+          chosen = localStorage.getItem("moonweave-language");
+        } catch {}
+        const language = (
+          (["zh", "en", "ja"].includes(chosen) && chosen) ||
+          navigator.language ||
+          "en"
+        ).toLowerCase();
+        const target = language.startsWith("zh") ? "zh" : language.startsWith("ja") ? "ja" : "en";
+        location.replace(`/${target}/home/` + location.search + location.hash);
       })();
     </script>
   </head>
@@ -26,7 +30,9 @@ import { locales } from "@/i18n/site";
     <main>
       <h1>Moonweave AI</h1>
       <p>
-        {locales.map((locale) => <a href={`/${locale}/home/`}>{locale}</a>)}
+        {locales.map((locale) => (
+          <a href={`/${locale}/home/`}>{locale}</a>
+        ))}
       </p>
     </main>
   </body>

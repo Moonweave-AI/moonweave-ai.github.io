@@ -1,0 +1,254 @@
+.track-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: stretch;
+}
+.track-map [data-line="0"] {
+  --thread-color: var(--accent);
+}
+.track-map [data-line="1"] {
+  --thread-color: #77e2da;
+}
+.track-map [data-line="2"] {
+  --thread-color: #f7a6cb;
+}
+.track-map [data-line="3"] {
+  --thread-color: #c3a6ff;
+}
+.track-map [data-line="4"] {
+  --thread-color: #87d7ff;
+}
+.track-map [data-line="5"] {
+  --thread-color: #ffd397;
+}
+[data-theme="light"] .track-map [data-line="1"] {
+  --thread-color: #006964;
+}
+[data-theme="light"] .track-map [data-line="2"] {
+  --thread-color: #983560;
+}
+[data-theme="light"] .track-map [data-line="3"] {
+  --thread-color: #6941a1;
+}
+[data-theme="light"] .track-map [data-line="4"] {
+  --thread-color: #126197;
+}
+[data-theme="light"] .track-map [data-line="5"] {
+  --thread-color: #88490b;
+}
+.strand-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 2.6rem auto;
+  column-gap: 1rem;
+  font-size: var(--small);
+  min-width: 0;
+}
+.strand-years {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--soft);
+  align-items: center;
+}
+.strand-years .selected {
+  color: var(--text);
+  font-weight: 700;
+}
+.strand-labels {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  align-items: center;
+  color: var(--muted);
+}
+.strand-labels .selected {
+  color: var(--thread-color);
+  font-weight: 650;
+}
+.strand-field {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(6, minmax(48px, 1fr));
+}
+.strand-field svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.strand-field .time-axis {
+  opacity: 0.21;
+}
+.strand-field g {
+  opacity: 0.62;
+  color: var(--thread-color);
+  transition: opacity 0.25s;
+}
+.strand-field g.selected {
+  opacity: 1;
+  stroke-width: 1.8px;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--thread-color), transparent 54%));
+}
+.tracer {
+  display: none;
+}
+.strand-field .selected .tracer {
+  display: block;
+  stroke-dasharray: 3 97;
+  stroke: var(--text);
+  stroke-width: 2px;
+  animation: trace-thread 1.15s var(--ease) forwards;
+}
+@keyframes trace-thread {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+.strand-field [data-cell] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--thread-color);
+}
+[data-cell] span {
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: var(--bg);
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  box-shadow: 0 0 0 4px var(--bg);
+  transition:
+    transform 0.36s var(--spring),
+    background 0.23s,
+    box-shadow 0.29s;
+}
+[data-cell]:is(:hover, :focus-visible) span {
+  transform: scale(1.48);
+  background: currentColor;
+}
+[data-cell][aria-pressed="true"] span {
+  transform: scale(1.62);
+  background: currentColor;
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 4px currentColor,
+    0 0 16px currentColor;
+}
+.track-result {
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      color-mix(in srgb, var(--thread-color) 14%, transparent),
+      transparent 76%
+    ),
+    var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  padding: clamp(1.5rem, 2.7vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.track-time,
+.track-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1.6rem;
+  flex-wrap: wrap;
+}
+.track-time {
+  color: var(--thread-color);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+.track-time span + span {
+  padding-left: 1.3rem;
+  border-left: 1px solid var(--edge);
+}
+.track-result h3 {
+  margin-top: 1.45rem;
+  font-size: clamp(1.42rem, 2.15vw, 2.35rem);
+  font-weight: 500;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.track-result h3:lang(en) {
+  font: 400 clamp(1.9rem, 2.66vw, 3rem)/1.1 var(--display);
+}
+.track-actions .inline-link {
+  font-size: 0.86rem;
+}
+.full-plan {
+  border-block: 1px solid var(--line);
+  margin-top: 2.2rem;
+}
+.full-plan summary {
+  color: var(--accent);
+  font-size: 0.96rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 68px;
+}
+.full-plan[open] summary .icon {
+  rotate: 180deg;
+}
+@media (max-width: 900px) {
+  .track-map {
+    grid-template-columns: 1fr;
+  }
+  .track-result h3,
+  .track-result h3:lang(en) {
+    font-size: 1.38rem;
+    line-height: 1.35;
+    margin-top: 0.65rem;
+  }
+  .track-result {
+    gap: 0.6rem;
+    padding: 1.2rem;
+  }
+  .track-actions {
+    gap: 0.15rem 1rem;
+  }
+  .track-actions .inline-link {
+    font-size: 0.82rem;
+    gap: 0.3rem;
+  }
+  .strand-grid {
+    font-size: 0.77rem;
+    column-gap: 0.42rem;
+  }
+  .strand-field {
+    grid-template-rows: repeat(6, 44px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strand-field .selected .tracer {
+    display: none;
+  }
+}
+
+/* Keep keyboard focus centered on its point even when the hit target is wide. */
+.strand-field [data-cell]:focus-visible {
+  outline: none;
+}
+.strand-field [data-cell]:focus-visible::after {
+  content: "";
+  position: absolute;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  border: 2px dashed var(--focus);
+}

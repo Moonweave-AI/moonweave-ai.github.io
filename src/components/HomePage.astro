@@ -1,79 +1,236 @@
 ---
-import MoonweaveVisual from "@/components/MoonweaveVisual.astro";
-import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
-
+import { localizedPath, type Locale } from "@/i18n/site";
+import { labels, words } from "@/i18n/atlas";
+import { projects } from "@/lib/projects";
+import PublicationShelf from "./PublicationShelf.astro";
+import { getArticles } from "@/lib/articles";
+import Icon from "./Icon.astro";
+import ArchitectureExplorer from "./ArchitectureExplorer.astro";
+import ProjectArt from "./ProjectArt.astro";
+import Coast from "./Coast.astro";
+import "@/styles/home.css";
+import { sources } from "../../.astro/optimized/pictures";
 interface Props {
   lang: Locale;
 }
-
 const { lang } = Astro.props;
-const copy = siteCopy[lang];
-const mapLabel = {
-  en: "Moonweave Map",
-  zh: "Moonweave 地图",
-  ja: "Moonweave マップ"
-}[lang];
+const t = words(lang),
+  ui = labels(lang);
+const path = (slug: string) => localizedPath(lang, slug);
+const work = projects(lang);
+const [logs, notes] = await Promise.all([getArticles(lang, "moonlog"), getArticles(lang, "research")]);
+const publications = [
+  {
+    slug: "research",
+    list: notes.slice(0, 3),
+    title: t("Latest research notes", "最新研究笔记", "最新の研究ノート")
+  },
+  { slug: "moonlog", list: logs.slice(0, 4), title: t("From the development team", "开发日志", "開発日誌") }
+];
 ---
 
-<section class="hero-scene hero-scene--home">
-  <div class="cinema-backdrop" aria-hidden="true">
-    <div class="backdrop-noise"></div>
-    <div class="backdrop-grid"></div>
-    <div class="backdrop-lens"></div>
-  </div>
-  <div class="hero-scene__content">
-    <div class="hero-copy">
-      <p class="eyebrow">{copy.home.hero.eyebrow}</p>
-      <h1>{copy.home.hero.title}</h1>
-      <p class="hero-subtitle">{copy.pages.home.description}</p>
-      <p class="hero-body">{copy.home.hero.body}</p>
-      <div class="cta-row">
-        <a class="button button--primary" href={localizedPath(lang, "project")}>{copy.home.hero.primaryCta}</a>
-        <a class="button button--secondary" href={localizedPath(lang, "architecture")}>{copy.home.hero.secondaryCta}</a>
-      </div>
-      <div class="media-provenance">
-        <span>{copy.ui.mediaBadge}</span>
-        <span>{copy.ui.syntheticBadge}</span>
+<div class="voyage" data-voyage>
+  <div class="panorama">
+    <div class="scenery" aria-hidden="true">
+      <div class="night">
+        <img class="scene-plate" src="/media/moon.webp" srcset={sources["/media/moon.webp"]} sizes="(max-width: 760px) 160vw, 79vw" alt="" width="1672" height="941" fetchpriority="high" />
+        <Coast />
+        <canvas data-sky></canvas>
       </div>
     </div>
-    <MoonweaveVisual lang={lang} labels={copy.home.hero.labels} />
   </div>
-</section>
-
-<section class="origin-scene cinematic-section">
-  <div class="section-orbit" aria-hidden="true"></div>
-  <div class="scene-copy scene-copy--wide">
-    <p class="eyebrow">{copy.home.origin.eyebrow}</p>
-    <h2>{copy.home.origin.title}</h2>
-    <p>{copy.home.origin.body}</p>
-  </div>
-</section>
-
-<section class="home-entry-scene cinematic-section" aria-labelledby="home-entry-title">
-  <div class="scene-copy scene-copy--wide">
-    <p class="eyebrow">{mapLabel}</p>
-    <h2 id="home-entry-title">{copy.home.final.title}</h2>
-    <p>{copy.home.final.body}</p>
-  </div>
-  <div class="home-entry-grid">
-    {copy.home.entries.map((entry) => (
-      <a href={localizedPath(lang, entry.slug)} class="home-entry">
-        <span>{entry.eyebrow}</span>
-        <h3>{entry.title}</h3>
-        <p>{entry.body}</p>
+  <section class="stage wrap" data-stage>
+    <div class="opening">
+      <p class="scene-kicker">
+        <Icon name="star" size={15} />
+        {t("The people behind Project Kaguya", "辉夜计划背后的团队", "かぐや計画の研究チーム")}
+      </p>
+      <h1 class="display">
+        Moonweave <em>AI</em>
+      </h1>
+      <p class="opening-question">
+        {t(
+          "What if we could pick up this conversation years from now?",
+          "多年以后再见，还能接着今天的话聊吗？",
+          "何年たっても、今日の話の続きを話せたら。"
+        )}
+      </p>
+      <div class="actions">
+        <a class="button primary" href={path("kaguya")}>
+          {t("Meet Kaguya", "认识辉夜计划", "かぐや計画へ")}
+          <Icon name="arrow" size={18} />
+        </a>
+        <a class="button" href={path("projects")}>
+          {ui.projects}
+          <Icon name="layers" size={16} />
+        </a>
+      </div>
+    </div>
+    <div class="stage-controls">
+      <a class="scroll-cue" href="#kaguya">
+        <Icon name="down" size={18} />
+        {t("Why we’re here", "故事的起点", "はじまり")}
       </a>
-    ))}
-  </div>
-</section>
-
-<section class="final-scene cinematic-section">
-  <div class="scene-copy scene-copy--center">
-    <p class="eyebrow">{copy.home.final.eyebrow}</p>
-    <h2>{copy.home.final.title}</h2>
-    <p>{copy.home.final.body}</p>
-    <div class="cta-row cta-row--center">
-      <a class="button button--primary" href={localizedPath(lang, "project/manifesto")}>{copy.pages["project/manifesto"].eyebrow}</a>
-      <a class="button button--secondary" href="https://github.com/moonweave-ai">{copy.ui.openGithub}</a>
+      <button
+        type="button"
+        class="icon-button circle motion-toggle"
+        data-motion
+        hidden
+        aria-label={ui.pause}
+        title={ui.pause}
+        data-play={ui.play}
+        data-pause={ui.pause}
+      >
+        <Icon name="pause" size={16} />
+        <Icon name="play" size={16} />
+      </button>
+    </div>
+  </section>
+  <section class="home-kaguya" id="kaguya">
+    <div class="wrap">
+      <div class="prologue" data-reveal>
+        <p class="eyebrow">{t("Our long-term research", "我们的长期研究计划", "私たちの長期研究")}</p>
+        <h2>
+          <a href={path("kaguya")}>
+            {ui.kaguya}
+            <Icon name="arrow" size={29} />
+          </a>
+        </h2>
+        <p class="lead">
+          {t(
+            "Imagine spending a summer writing a song with an AI. Come autumn, you want to change the chorus. We want you to be able to start right there.",
+            "想象一下，你和一个 AI 花了整个夏天写歌。秋天到了，你想接着改副歌。我们希望，你们可以直接从那一句开始。",
+            "AI とひと夏かけて曲を作る。秋になってサビを直したくなったとき、すぐにあの一節から始められたら。"
+          )}
+        </p>
+      </div>
+      <ArchitectureExplorer lang={lang} />
+      <div class="chapter-end">
+        <a class="inline-link" href={path("kaguya/architecture")} data-follow-layer>
+          {ui.atlas}
+          <Icon name="arrow" />
+        </a>
+        <a class="inline-link" href={path("kaguya/roadmap")}>
+          {ui.roadmap}
+          <Icon name="arrow" />
+        </a>
+      </div>
+    </div>
+  </section>
+</div>
+<section class="workshop section" id="projects">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <div>
+        <h2>{ui.projects}</h2>
+      </div>
+      <a class="inline-link" href={path("projects")}>
+        {t("All projects", "全部工程项目", "すべて見る")}
+        <Icon name="arrow" />
+      </a>
+    </div>
+    <div class="showcase" data-showcase>
+      <div class="pictures">
+        {work.map((p, i) => (
+          <div class="sleeve" data-offset={i <= work.length / 2 ? i : i - work.length}>
+            <a
+              class:list={["work-image", { active: i === 0 }]}
+              href={path(p.slug)}
+              aria-label={`${String(i + 1).padStart(2, "0")} · ${p.name}`}
+              aria-hidden={i !== 0}
+              inert={i !== 0}
+              data-plate={p.id}
+            >
+              <ProjectArt project={p} />
+              <span class="cover-number" aria-hidden="true">
+                0{i + 1}
+              </span>
+              <span class="cover-arrow" aria-hidden="true">
+                <Icon name="arrow" size={18} />
+              </span>
+            </a>
+            <button
+              type="button"
+              class="side-pick enhanced"
+              tabindex="-1"
+              aria-hidden="true"
+              title={p.name}
+              data-pick={i}
+            >
+              <span>{p.name}</span>
+            </button>
+          </div>
+        ))}
+      </div>
+      <div class="work-pane">
+        <div class="scene-stack" aria-live="polite">
+          {work.map((p, i) => (
+            <div class:list={["scene-text", { active: i === 0 }]} aria-hidden={i !== 0} inert={i !== 0}>
+              <p class="meta">
+                {p.domain}
+                <span>{p.status}</span>
+              </p>
+              <h3>
+                {p.name}
+              </h3>
+              <p>{p.description}</p>
+              <a href={path(p.slug)} class="inline-link">
+                {ui.project}
+                <Icon name="arrow" />
+              </a>
+            </div>
+          ))}
+        </div>
+        <div class="pagination enhanced">
+          <button type="button" class="icon-button circle" data-step="-1" aria-label={ui.prev}>
+            <Icon name="arrow" class="reverse" />
+          </button>
+          <div class="scene-seek">
+            <span data-count>01</span>
+            {work.map((p, i) => (
+              <button
+                type="button"
+                data-index={i}
+                data-work={p.id}
+                aria-label={p.name}
+                aria-pressed={i === 0}
+              />
+            ))}
+            <span>{String(work.length).padStart(2, "0")}</span>
+          </div>
+          <button type="button" class="icon-button circle" data-step="1" aria-label={ui.next}>
+            <Icon name="arrow" />
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
+<div class="wrap dispatches section">
+  {publications.map(
+    ({ slug, list, title }) =>
+      list.length > 0 && (
+        <section data-reveal>
+          <div class="section-head">
+            <h2>{title}</h2>
+            <a
+              href={path(slug)}
+              class="inline-link"
+              aria-label={
+                slug === "research"
+                  ? t("View all research notes", "查看全部研究笔记", "研究ノートをすべて見る")
+                  : t("View all Moonlog entries", "查看全部开发日志", "開発日誌をすべて見る")
+              }
+            >
+              {t("View all", "查看全部", "すべて見る")}
+              <Icon name="arrow" size={17} />
+            </a>
+          </div>
+          <PublicationShelf lang={lang} articles={list} compact={slug === "moonlog"} />
+        </section>
+      )
+  )}
+</div>
+<script>
+  import "@/scripts/stage";
+</script>

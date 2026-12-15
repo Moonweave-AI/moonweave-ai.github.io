@@ -1,0 +1,11 @@
+---
+import { localizedPath, type Locale } from "@/i18n/site";
+interface Props {
+  lang: Locale;
+}
+---
+
+<a class="brand" href={localizedPath(Astro.props.lang, "home")}>
+  <img src="/favicon.svg" alt="" width="40" height="40" />
+  <span>Moonweave AI</span>
+</a>

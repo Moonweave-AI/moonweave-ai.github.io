@@ -19,7 +19,7 @@ const target = `/${lang}/home/`;
     <meta http-equiv="refresh" content={`0; url=${target}`} />
     <link rel="canonical" href={target} />
     <script is:inline define:vars={{ target }}>
-      location.replace(target);
+      location.replace(target + location.search + location.hash);
     </script>
   </head>
   <body>

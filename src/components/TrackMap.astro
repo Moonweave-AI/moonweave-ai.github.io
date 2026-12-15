@@ -1,0 +1,120 @@
+---
+import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
+import { words } from "@/i18n/atlas";
+import Icon from "./Icon.astro";
+import "@/styles/tracks.css";
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const copy = siteCopy[lang],
+  t = words(lang);
+const { roadmap: phases, roadmapTracks: tracks, architectureModules: topics } = copy;
+// Categorical lanes are fixed. Between years the six strands briefly weave
+// together. Their height, opacity and color encode no invented score.
+function strand(index: number) {
+  const y = index * 50 + 25;
+  let d = "M0 " + y + "H60";
+  for (let i = 0; i < 4; i++) {
+    const x = i * 120 + 60;
+    const knot = 150 + (y - 150) * (i % 2 === 0 ? 0.68 : 0.81) + Math.sin((index + i) * 1.35) * 6;
+    d +=
+      " C" +
+      (x + 28) +
+      " " +
+      y +
+      " " +
+      (x + 30) +
+      " " +
+      knot +
+      " " +
+      (x + 60) +
+      " " +
+      knot +
+      " S" +
+      (x + 92) +
+      " " +
+      y +
+      " " +
+      (x + 120) +
+      " " +
+      y;
+  }
+  return d + "H600";
+}
+---
+
+<div class="track-map enhanced" data-track-map>
+  <div class="strand-grid" role="group" aria-label={copy.roadmapHub.matrixTitle}>
+    <div class="strand-years" aria-hidden="true">
+      {phases.map((phase) => (
+        <span>{phase.year}</span>
+      ))}
+    </div>
+    <div class="strand-labels" aria-hidden="true">
+      {topics.map((topic, i) => (
+        <span data-line={i}>{topic.shortTitle}</span>
+      ))}
+    </div>
+    <div class="strand-field">
+      <svg viewBox="0 0 600 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        {phases.map((_, i) => (
+          <path
+            class="time-axis"
+            d={`M${60 + 120 * i} 0v300`}
+            stroke="currentColor"
+            stroke-dasharray="2 6"
+            vector-effect="non-scaling-stroke"
+          />
+        ))}
+        {tracks.map((_, i) => (
+          <g data-line={i} stroke="currentColor">
+            <path d={strand(i)} vector-effect="non-scaling-stroke" />
+            <path class="tracer" d={strand(i)} pathLength="100" vector-effect="non-scaling-stroke" />
+          </g>
+        ))}
+      </svg>
+      {tracks.map((key, i) =>
+        phases.map((phase, j) => (
+          <button
+            type="button"
+            id={"track-" + key + "-" + phase.year}
+            data-cell
+            data-line={i}
+            data-year={phase.year}
+            data-plan={phase.tracks[key]}
+            data-topic={topics[i].shortTitle}
+            data-path={localizedPath(lang, topics[i].slug)}
+            title={phase.tracks[key]}
+            aria-label={[topics[i].shortTitle, phase.year, phase.tracks[key]].join(" · ")}
+            aria-pressed={i + j === 0}
+            tabindex={i + j === 0 ? 0 : -1}
+          >
+            <span></span>
+          </button>
+        ))
+      )}
+    </div>
+  </div>
+  <div class="track-result" data-line="0">
+    <div aria-live="polite" aria-atomic="true">
+      <div class="track-time">
+        <span data-track-year>{phases[0].year}</span>
+        <span data-track-name>{topics[0].shortTitle}</span>
+      </div>
+      <h3 data-track-plan>{phases[0].tracks.persona}</h3>
+    </div>
+    <div class="track-actions">
+      <a class="inline-link" data-track-topic href={localizedPath(lang, topics[0].slug)}>
+        {t("Explore the question", "了解这个问题", "問いを詳しく見る")} <Icon name="arrow" size={16} />
+      </a>
+      <a class="inline-link" data-track-annual href={"#year-" + phases[0].year}>
+        {t("See the annual plan", "查看当年计划", "この年の計画")}{" "}
+        <Icon name="down" class="reverse" size={15} />
+      </a>
+    </div>
+  </div>
+</div>
+<script>
+  import "@/scripts/tracks";
+</script>

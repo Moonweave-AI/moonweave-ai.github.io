@@ -1,0 +1,21 @@
+---
+import type { Locale, ArchitectureModule } from "@/i18n/site";
+import { labels } from "@/i18n/atlas";
+interface Props {
+  lang: Locale;
+  layer: ArchitectureModule;
+}
+const { lang, layer } = Astro.props;
+const ui = labels(lang);
+---
+
+<dl class="facts">
+  <dt>{ui.inputs}</dt>
+  <dd>{layer.inputs.join(" / ")}</dd>
+  <dt>{ui.outputs}</dt>
+  <dd>{layer.outputs.join(" / ")}</dd>
+  <dt>{ui.evaluation}</dt>
+  <dd>{layer.evaluation}</dd>
+  <dt>{ui.risk}</dt>
+  <dd>{layer.risk}</dd>
+</dl>
