@@ -5,6 +5,7 @@ import { projects } from "@/lib/projects";
 import PublicationShelf from "./PublicationShelf.astro";
 import { getArticles } from "@/lib/articles";
 import Icon from "./Icon.astro";
+import Playback from "./Playback.astro";
 import TitleText from "./TitleText.astro";
 import ResearchDirections from "./ResearchDirections.astro";
 import ArchitectureExplorer from "./ArchitectureExplorer.astro";
@@ -31,7 +32,7 @@ const publications = [
 ];
 ---
 
-<div class="voyage" data-voyage>
+<div class="voyage" data-voyage data-lake>
   <div class="panorama">
     <div class="scenery" aria-hidden="true">
       <div class="night">
@@ -43,11 +44,11 @@ const publications = [
           alt=""
           width="1672"
           height="941"
-          fetchpriority="high"
+          loading="lazy"
         />
         <Coast />
-        <canvas data-sky></canvas>
       </div>
+      <div class="lake-graphics"></div>
     </div>
   </div>
   <section class="stage wrap" data-stage>
@@ -97,19 +98,6 @@ const publications = [
         <Icon name="down" size={18} />
         {t("Our wish", "我们的愿望", "私たちの願い")}
       </a>
-      <button
-        type="button"
-        class="icon-button circle motion-toggle"
-        data-motion
-        hidden
-        aria-label={ui.pause}
-        title={ui.pause}
-        data-play={ui.play}
-        data-pause={ui.pause}
-      >
-        <Icon name="pause" size={16} />
-        <Icon name="play" size={16} />
-      </button>
     </div>
   </section>
   <section class="home-kaguya" id="kaguya">
@@ -135,16 +123,6 @@ const publications = [
       </div>
       <ResearchDirections lang={lang} />
       <ArchitectureExplorer lang={lang} />
-      <div class="chapter-end">
-        <a class="inline-link" href={path("kaguya/architecture")} data-follow-layer>
-          {ui.atlas}
-          <Icon name="arrow" />
-        </a>
-        <a class="inline-link" href={path("kaguya/roadmap")}>
-          {ui.roadmap}
-          <Icon name="arrow" />
-        </a>
-      </div>
     </div>
   </section>
 </div>
@@ -193,7 +171,7 @@ const publications = [
         ))}
       </div>
       <div class="work-pane">
-        <div class="scene-stack" aria-live="polite">
+        <div class="scene-stack" aria-live="off">
           {work.map((p, i) => (
             <div
               class:list={["scene-text", { active: i === 0, long: p.name.length > 14 }]}
@@ -214,7 +192,7 @@ const publications = [
           ))}
         </div>
         <div class="pagination enhanced">
-          <button type="button" class="icon-button circle" data-step="-1" aria-label={ui.prev}>
+          <button type="button" class="icon-button" data-step="-1" aria-label={ui.prev}>
             <Icon name="arrow" class="reverse" />
           </button>
           <div class="scene-seek">
@@ -230,9 +208,10 @@ const publications = [
             ))}
             <span>{String(work.length).padStart(2, "0")}</span>
           </div>
-          <button type="button" class="icon-button circle" data-step="1" aria-label={ui.next}>
+          <button type="button" class="icon-button" data-step="1" aria-label={ui.next}>
             <Icon name="arrow" />
           </button>
+          <Playback lang={lang} name="projects" />
         </div>
       </div>
     </div>

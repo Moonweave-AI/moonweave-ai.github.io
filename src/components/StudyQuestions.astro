@@ -52,33 +52,38 @@ const notes = (await getArticles(lang, "research")).slice(0, 3);
   </section>
 )}
 <script>
-  const questions = document.querySelector<HTMLElement>("[data-questions]");
-  if (questions) {
-    const buttons = Array.from(questions.querySelectorAll<HTMLButtonElement>("[data-question]"));
-    function expand(question: HTMLButtonElement) {
-      for (const button of buttons) {
-        button.setAttribute("aria-expanded", String(button === question));
-        button.setAttribute("aria-disabled", String(button === question));
-        document.getElementById(button.getAttribute("aria-controls")!)!.hidden = button !== question;
+  import { onPage } from "@/scripts/lifecycle";
+  import { translation } from "@/scripts/locale-position";
+  onPage("StudyQuestions", (signal) => {
+    const questions = document.querySelector<HTMLElement>("[data-questions]");
+    if (questions) {
+      const buttons = Array.from(questions.querySelectorAll<HTMLButtonElement>("[data-question]"));
+      function expand(question: HTMLButtonElement) {
+        for (const button of buttons) {
+          button.setAttribute("aria-expanded", String(button === question));
+          button.setAttribute("aria-disabled", String(button === question));
+          document.getElementById(button.getAttribute("aria-controls")!)!.hidden = button !== question;
+        }
       }
+      function update() {
+        const id = translation?.questions ?? location.hash.slice(1);
+        expand(buttons.find((b) => b.id === id) || buttons[0]);
+      }
+      update();
+      for (const button of buttons)
+        button.addEventListener("click", () => {
+          if (button.getAttribute("aria-expanded") === "true") return;
+          const top = button.getBoundingClientRect().top;
+          expand(button);
+          // Keep the active heading under the reader's finger as the previous panel folds.
+          const shift = button.getBoundingClientRect().top - top;
+          if (shift) window.scrollBy({ top: shift, behavior: "instant" });
+          history.replaceState(history.state, "", "#" + button.id);
+          window.dispatchEvent(new Event("selectionchangeurl"));
+        });
+      window.addEventListener("hashchange", update, { signal });
     }
-    function update() {
-      expand(buttons.find((b) => "#" + b.id === location.hash) || buttons[0]);
-    }
-    update();
-    for (const button of buttons)
-      button.addEventListener("click", () => {
-        if (button.getAttribute("aria-expanded") === "true") return;
-        const top = button.getBoundingClientRect().top;
-        expand(button);
-        // Keep the active heading under the reader's finger as the previous panel folds.
-        const shift = button.getBoundingClientRect().top - top;
-        if (shift) window.scrollBy({ top: shift, behavior: "instant" });
-        history.replaceState(history.state, "", "#" + button.id);
-        window.dispatchEvent(new Event("selectionchangeurl"));
-      });
-    window.addEventListener("hashchange", update);
-  }
+  });
 </script>
 <style>
   .study h2 {

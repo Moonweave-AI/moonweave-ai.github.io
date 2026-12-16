@@ -1,0 +1,70 @@
+---
+import { labels, words } from "@/i18n/atlas";
+import type { Locale } from "@/i18n/site";
+import Icon from "./Icon.astro";
+import "@/styles/lake.css";
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = words(lang), ui = labels(lang);
+const enter = t("Enter lake view", "沉浸观景", "湖を眺める");
+const exit = t("Exit lake view", "退出观景", "元に戻る");
+const listen = t("Turn sound on", "开启环境声", "環境音をオン");
+const mute = t("Mute sound", "关闭环境声", "環境音をオフ");
+---
+<div class="lake-tools" data-tools hidden>
+  <button class="button lake-enter" data-immerse data-enter={enter} data-exit={exit}
+    aria-label={enter} title={enter} aria-haspopup="dialog" type="button">
+    <Icon name="expand" size={17} /><Icon name="close" size={17} /><span>{enter}</span>
+  </button>
+  <button class="icon-button circle" data-audio data-enable={listen} data-disable={mute}
+    aria-label={listen} title={listen} type="button">
+    <Icon name="mute" size={17} /><Icon name="sound" size={17} />
+  </button>
+  <button class="icon-button circle" data-motion aria-label={ui.pause} title={ui.pause}
+    data-play={ui.play} data-pause={ui.pause} type="button">
+    <Icon name="pause" size={16} /><Icon name="play" size={16} />
+  </button>
+</div>
+<dialog data-lake-view aria-label={t("Across the lake", "月下湖景", "湖の風景")} aria-describedby="lake-guide">
+  <div class="lake-settings">
+  <div class="lake-choice">
+    <Icon name="star" size={14} />
+    <select data-destination aria-label={t("Viewpoint", "观景位置", "眺める場所")}>
+      <option value="0">{t("Moon Bay", "月湾", "月の入り江")}</option>
+      <option value="-1">{t("Sky bridge", "弦桥", "弦の橋")}</option>
+      <option value="-2">{t("Lighthouse", "灯塔", "灯台")}</option>
+      <option value="1">{t("Studio", "湖畔书房", "湖畔の書斎")}</option>
+      <option value="2">{t("Observatory", "天文台", "天文台")}</option>
+    </select>
+    <Icon name="chevron" size={14} />
+  </div>
+  <div class="lake-choice">
+    <Icon name="cloud" size={18} />
+    <select data-weather aria-label={t("Weather", "天气", "天候")}>
+      <option value="auto">{t("Drifting skies", "天气流转", "移ろう空")}</option>
+      <option value="clear">{t("Clear", "晴空", "晴れ")}</option>
+      <option value="mist">{t("Lake mist", "湖雾", "湖霧")}</option>
+      <option value="rain">{t("Rain", "听雨", "雨")}</option>
+      <option value="snow">{t("Snow", "落雪", "雪")}</option>
+      <option value="aurora">{t("Aurora", "极光", "オーロラ")}</option>
+    </select>
+    <Icon name="chevron" size={14} />
+  </div>
+  <label class="lake-time">
+    <Icon name="moon" size={17} />
+    <input type="range" data-daylight min="0" max="100" value="0" aria-label={t("Moonlight to sunrise", "从月夜到晨光", "月夜から朝焼けへ")} />
+    <Icon name="sun" size={18} />
+  </label>
+  <button class="lake-tour" data-tour type="button" aria-pressed="true">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10a9 9 0 0 1 16-4l2 3m0-5v5h-5M21 14a9 9 0 0 1-16 4l-2-3m0 5v-5h5"/>
+    </svg>
+    {t("Auto tour", "自动漫游", "自動ツアー")}
+  </button>
+  </div>
+  <p id="lake-guide">{t("Drag or use arrow keys to look around. Tap the water for ripples.",
+    "拖动或用方向键环顾，轻点湖面泛起涟漪。","ドラッグか矢印キーで見渡す。水面に触れると波紋が広がります。")}</p>
+</dialog>
+<script>
+  import "@/scripts/lake-player";
+</script>

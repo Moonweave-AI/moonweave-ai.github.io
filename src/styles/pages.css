@@ -23,7 +23,7 @@
   mask-image: linear-gradient(90deg, transparent 28%, black 58% 94%, transparent);
 }
 [data-theme="light"] .head-art {
-  filter: invert(1) hue-rotate(180deg);
+  filter: invert(0.79) hue-rotate(180deg) brightness(1.26) saturate(1.38);
 }
 .page-head .wrap {
   position: relative;
@@ -272,9 +272,6 @@ a.repo-status:hover {
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--move);
-}
-[data-theme="light"] .layer-sculpture {
-  filter: invert(1) hue-rotate(180deg) saturate(1.35);
 }
 .layer-sculpture.ready {
   opacity: 1;

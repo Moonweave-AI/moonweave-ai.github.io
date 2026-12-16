@@ -90,8 +90,9 @@ const outline = headings.filter((h) => h.depth <= 3);
         {copy.pages[kind].eyebrow}
       </a>
       <script is:inline>
-        // The links can be clicked before the deferred navigation module runs.
-        if (document.referrer) {
+        // A full document can be read before the client router loads.
+        // Subsequent swaps get their source and query from wayfinding.
+        if (document.readyState === "loading" && document.referrer) {
           const source = new URL(document.referrer);
           const listing = document.querySelector(".return-articles");
           if (source.origin === location.origin && source.pathname === listing.pathname && source.search) {
@@ -115,36 +116,40 @@ const outline = headings.filter((h) => h.depth <= 3);
 </article>
 
 <script>
-  const contents = document.querySelector<HTMLDetailsElement>(".contents");
-  if (contents) {
-    const desktop = matchMedia("(min-width: 761px)");
-    const adjust = () => {
-      contents.open = desktop.matches;
-    };
-    adjust();
-    desktop.addEventListener("change", adjust);
-  }
-  const copyLink = document.querySelector<HTMLButtonElement>("[data-copy-paper]");
-  if (copyLink) {
-    const caption = copyLink.querySelector("span")!;
-    const address = document.querySelector<HTMLInputElement>("[data-paper-address]")!;
-    let timer = 0;
-    copyLink.addEventListener("click", async () => {
-      const permalink = new URL(location.pathname, location.origin).href;
-      try {
-        await navigator.clipboard.writeText(permalink);
-        address.hidden = true;
-        caption.textContent = copyLink.dataset.done!;
-        clearTimeout(timer);
-        timer = window.setTimeout(() => {
-          caption.textContent = copyLink.dataset.copy!;
-        }, 1800);
-      } catch {
-        address.value = permalink;
-        address.hidden = false;
-        address.focus();
-        address.select();
-      }
-    });
-  }
+  import { onPage } from "@/scripts/lifecycle";
+  onPage("ArticleDetailPage", (signal) => {
+    const contents = document.querySelector<HTMLDetailsElement>(".contents");
+    if (contents) {
+      const desktop = matchMedia("(min-width: 761px)");
+      const adjust = () => {
+        contents.open = desktop.matches;
+      };
+      adjust();
+      desktop.addEventListener("change", adjust, { signal });
+    }
+    const copyLink = document.querySelector<HTMLButtonElement>("[data-copy-paper]");
+    if (copyLink) {
+      const caption = copyLink.querySelector("span")!;
+      const address = document.querySelector<HTMLInputElement>("[data-paper-address]")!;
+      let timer = 0;
+      signal.addEventListener("abort", () => clearTimeout(timer));
+      copyLink.addEventListener("click", async () => {
+        const permalink = new URL(location.pathname, location.origin).href;
+        try {
+          await navigator.clipboard.writeText(permalink);
+          address.hidden = true;
+          caption.textContent = copyLink.dataset.done!;
+          clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            caption.textContent = copyLink.dataset.copy!;
+          }, 1800);
+        } catch {
+          address.value = permalink;
+          address.hidden = false;
+          address.focus();
+          address.select();
+        }
+      });
+    }
+  });
 </script>

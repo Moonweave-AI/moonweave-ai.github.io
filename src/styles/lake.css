@@ -1,0 +1,694 @@
+/* The illustration is the full replacement for a missing rendering context.
+   Keep lazy poster images out of layout on the live path. */
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.lake-fallback, [data-live]) [data-lake] .lake-graphics {
+    background:
+      radial-gradient(
+        ellipse 54% 35% at 50% 52%,
+        color-mix(in srgb, var(--thread) 36%, transparent),
+        transparent
+      ),
+      var(--sky);
+  }
+  .js:not(.lake-fallback) [data-lake] :is(.night, .head-art, .concept-caption),
+  .js:not(.lake-fallback) .lakeside > img {
+    display: none;
+  }
+}
+.lake-graphics {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+[data-world] {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 450ms var(--ease);
+}
+[data-live] [data-world] {
+  opacity: 1;
+}
+[data-sky] {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+html[data-live] .lake-graphics::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, color-mix(in srgb, var(--sky) 66%, transparent), transparent 14%),
+    radial-gradient(
+      ellipse 58% 62% at 16% 44%,
+      color-mix(in srgb, var(--sky) 84%, transparent),
+      transparent 78%
+    );
+}
+html[data-theme="light"][data-live] .lake-graphics::after {
+  background:
+    linear-gradient(0deg, #f2f6ffca, transparent 15%),
+    radial-gradient(ellipse 63% 72% at 15% 39%, #f5f9ffee, #eef6ffb8 54%, transparent 86%);
+}
+.lakeside .lake-graphics,
+.has-art .lake-graphics {
+  top: var(--bar);
+  z-index: -2;
+}
+html[data-live] .lakeside .lake-graphics::after {
+  background: none;
+}
+html[data-live] .lakeside::after {
+  background: radial-gradient(ellipse 48% 74% at 22% 45%, #030817db, transparent 97%);
+  mask-image: linear-gradient(transparent, #000 16% 70%, transparent);
+}
+.lake-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  pointer-events: auto;
+}
+.lake-tools .button {
+  padding: 0 1rem;
+  min-height: 44px;
+  font-size: 0.84rem;
+  gap: 0.54rem;
+}
+.lake-tools button {
+  color: var(--text);
+  background: color-mix(in srgb, var(--sky) 64%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 23%, transparent);
+  backdrop-filter: blur(10px);
+}
+[data-lake-view] {
+  --text: #f6f8ff;
+  --sky: #050c1e;
+  --accent: #cee6ff;
+  --veil: #223854cc;
+  --focus: #87dbff;
+}
+.lake-tools button:hover,
+.lake-tools .audible {
+  color: var(--accent);
+  border-color: currentColor;
+  background: var(--veil);
+}
+.lake-tools button:not(.audible, .paused, .leaving) svg:nth-child(2),
+.lake-tools :is(.audible, .paused, .leaving) svg:first-child {
+  display: none;
+}
+body > .lake-tools,
+[data-lake-view] .lake-tools {
+  position: fixed;
+  bottom: 1.25rem;
+  right: var(--gutter);
+  z-index: 12;
+}
+[data-lake-view] {
+  position: fixed;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  inset: 0;
+  background: var(--sky);
+  border: 0;
+  color: var(--text);
+  overflow: hidden;
+  user-select: none;
+}
+[data-lake-view] canvas {
+  touch-action: none;
+  cursor: grab;
+}
+[data-lake-view] canvas:active {
+  cursor: grabbing;
+}
+html:has([data-lake-view][open]) {
+  overflow: hidden;
+}
+.lake-settings {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  left: var(--gutter);
+  right: var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.lake-time,
+.lake-tour,
+.lake-choice {
+  display: flex;
+  align-items: center;
+  padding-inline: 1rem;
+  gap: 0.75rem;
+  background: color-mix(in srgb, var(--sky) 68%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  backdrop-filter: blur(10px);
+  border-radius: var(--pill);
+}
+.lake-tour {
+  min-height: 46px;
+  font-size: 0.86rem;
+  gap: 0.52rem;
+}
+.lake-tour[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+}
+.lake-tour[aria-pressed="true"]:not(:disabled) svg {
+  animation: lake-turn 18s linear infinite;
+}
+@keyframes lake-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.lake-time input {
+  appearance: none;
+  background: linear-gradient(90deg, var(--accent), #ffca8e) no-repeat center / 100% 2px;
+  width: clamp(7rem, 14vw, 12rem);
+  height: 44px;
+  margin: 0;
+  cursor: ew-resize;
+  accent-color: var(--text);
+}
+.lake-time input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--text);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--accent);
+}
+#lake-guide {
+  position: absolute;
+  bottom: 1.25rem;
+  left: var(--gutter);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.84rem;
+  pointer-events: none;
+  text-shadow:
+    0 1px 6px var(--sky),
+    0 0 12px var(--sky);
+  animation: guide 7s both;
+}
+@keyframes guide {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 1;
+  }
+}
+@media (max-width: 760px), (max-width: 999px) and (orientation: portrait) {
+  html[data-live] .scenery .lake-graphics::after {
+    background: linear-gradient(
+      transparent 34%,
+      color-mix(in srgb, var(--sky) 95%, transparent) 51% 69%,
+      transparent 85%,
+      color-mix(in srgb, var(--sky) 64%, transparent)
+    );
+  }
+  .lake-tools {
+    gap: 0.32rem;
+  }
+  .lake-tools .lake-enter {
+    width: 44px;
+    padding: 0;
+  }
+  .lake-enter span {
+    display: none;
+  }
+  #lake-guide {
+    inset: auto 8% 5.25rem;
+    text-align: center;
+    justify-content: center;
+  }
+  .has-art .lake-graphics {
+    height: min(84vw, 380px);
+  }
+  html[data-live] .has-art .lake-graphics::after {
+    background: linear-gradient(transparent 70%, var(--sky));
+  }
+}
+@media (max-width: 680px) {
+  .lakeside .lake-graphics {
+    height: var(--painting);
+  }
+  html[data-live] .lakeside::after {
+    background: linear-gradient(transparent 75%, var(--lakeshore, #081325));
+    mask-image: none;
+  }
+}
+
+.lake-choice {
+  position: relative;
+  gap: 0.42rem;
+  padding-inline: 0.86rem;
+}
+.lake-choice select {
+  font: inherit;
+  font-size: 0.86rem;
+  color: inherit;
+  border: none;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+  height: 44px;
+  padding: 0 1.4rem 0 2.4rem;
+  margin: 0 -0.9rem;
+  width: 100%;
+}
+.lake-choice .icon {
+  position: absolute;
+  pointer-events: none;
+}
+.lake-choice .icon:last-child {
+  right: 0.62rem;
+}
+.lake-choice option {
+  color: #f6f8ff;
+  background: #101a2d;
+}
+.lake-choice:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.lake-choice select:focus {
+  outline: none;
+}
+body > .lake-tools {
+  right: max(1.1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  view-transition-name: lake-controls;
+}
+:is(body > .lake-tools:not(.wide), .tools .lake-tools) .lake-enter {
+  width: 44px;
+  padding: 0;
+}
+:is(body > .lake-tools:not(.wide), .tools .lake-tools) span {
+  display: none;
+}
+body > .lake-tools:not(.wide) {
+  flex-direction: column-reverse;
+  gap: 0;
+  border-radius: var(--pill);
+  clip-path: inset(calc(100% - 46px) -1px -1px -1px round 24px);
+  transition: clip-path 220ms var(--ease) 160ms;
+  background: color-mix(in srgb, var(--sky) 82%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 16%, transparent);
+  backdrop-filter: blur(12px);
+}
+body > .lake-tools:not(.wide):is(:hover, :focus-within) {
+  clip-path: inset(-1px round 24px);
+  transition-delay: 0s;
+}
+/* Keyboard focus expands the group too. The immersive view always exposes
+   all three actions on touch screens. */
+body > .lake-tools:not(.wide):not(:hover, :focus-within) :is([data-motion], [data-audio]) {
+  visibility: hidden;
+  transition: visibility 0s 380ms;
+}
+body > .lake-tools:not(.wide) button:not(:hover, :focus-visible) {
+  backdrop-filter: none;
+  background: transparent;
+  border-color: transparent;
+}
+body.is-home > .lake-tools.wide {
+  right: max(var(--gutter), (100% - var(--frame)) / 2);
+  bottom: clamp(22px, 4svh, 56px);
+}
+[data-live]
+  body
+  :is(
+    .voyage,
+    .page-head,
+    .lakeside,
+    .workshop,
+    .architecture-strip,
+    .lake-graphics,
+    .home-kaguya,
+    .work-field
+  ) {
+  background: transparent;
+}
+[data-live] .scenery::after {
+  display: none;
+}
+[data-live] .page-head .threads {
+  display: none;
+}
+[data-world]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--shade, 1);
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 61% 92% at 50% 50%,
+      color-mix(in srgb, var(--bg) 83%, transparent),
+      color-mix(in srgb, var(--bg) 65%, transparent) 58%,
+      transparent
+    ),
+    color-mix(in srgb, var(--bg) 31%, transparent);
+  transition: opacity 0.48s var(--ease);
+}
+[data-lake-view] [data-world] {
+  position: absolute;
+  z-index: 0;
+  pointer-events: auto;
+}
+[data-lake-view] [data-world]::after {
+  opacity: 0;
+}
+.lake-settings,
+#lake-guide {
+  z-index: 1;
+}
+[data-live] .site-footer {
+  padding-bottom: 5.4rem;
+}
+@media (max-width: 760px), (max-width: 999px) and (orientation: portrait) {
+  .lake-settings {
+    gap: 0.45rem;
+  }
+  .lake-time,
+  .lake-tour {
+    padding-inline: 0.8rem;
+  }
+  .lake-time input {
+    width: clamp(4rem, calc(100vw - 17rem), 8.5rem);
+  }
+  .lake-choice select {
+    font-size: 0.81rem;
+  }
+  body > .lake-tools,
+  body.is-home > .lake-tools.wide {
+    right: var(--gutter);
+    bottom: max(1.05rem, env(safe-area-inset-bottom));
+  }
+  html[data-live] body:has(main) [data-world]::after {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--bg) 56%, transparent),
+      color-mix(in srgb, var(--bg) 89%, transparent) 35% 78%,
+      color-mix(in srgb, var(--bg) 64%, transparent)
+    );
+  }
+  [data-live] body .lakeside {
+    background: linear-gradient(
+      transparent calc(var(--bar) + var(--painting) - 5rem),
+      var(--lakeshore, #081325) calc(var(--bar) + var(--painting) - 1.8rem)
+    );
+  }
+  [data-live] body .has-art[data-lake] {
+    background: linear-gradient(
+      transparent calc(var(--bar) + min(84vw, 380px) - 5.6rem),
+      var(--sky) calc(var(--bar) + min(84vw, 380px) - 1rem)
+    );
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* On detail pages, leave the live lake exposed behind the linked artwork. */
+  :root:is([data-live], [data-crossing])::view-transition-old(root) {
+    animation: none;
+    opacity: 0;
+  }
+  :root:is([data-live], [data-crossing])::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root[data-live][data-pass] main {
+    animation: enter-page 300ms var(--ease) both;
+  }
+  /* The old page recedes during the fetch. The navigation and the
+     permanent backdrop never inherit the document's opacity. */
+  :root body[data-departing] > :is(main, .site-footer, .lake-tools.wide) {
+    animation: shore-out 320ms cubic-bezier(0.4, 0, 0.35, 1) both;
+    pointer-events: none;
+  }
+  :root body[data-departing] [data-world]::after {
+    opacity: 0;
+    transition: opacity 320ms ease-in-out;
+    animation: none;
+  }
+  /* The camera sets --land from its actual position along the shore.
+     Without a running lake, bring the next page in immediately. */
+  :root[data-crossing] {
+    --land: 35ms;
+  }
+  body[data-landing] > [data-world]::after {
+    animation: shore-shade 350ms ease-in-out calc(var(--land) - 70ms) backwards;
+  }
+  :root[data-crossing] body:not([data-departing]) > :is(main, .site-footer) {
+    animation: shore-in 415ms cubic-bezier(0.28, 0.07, 0.3, 1) var(--land) backwards;
+  }
+  :root[data-crossing] :is(.opening, .lake-copy, .page-head .wrap, .journal-intro) > * {
+    animation: shore-line 450ms cubic-bezier(0.19, 0.72, 0.25, 1) var(--land) backwards;
+  }
+  :root[data-crossing]
+    main
+    :is(.opening, .lake-copy, .page-head .wrap, .journal-intro)
+    > :is(.lead, .opening-wish, .filter-toggle) {
+    animation-delay: calc(var(--land) + 90ms);
+  }
+  :root[data-crossing] :is(.opening, .lake-copy, .page-head .wrap) > :is(.actions, .inline-actions) {
+    animation-delay: calc(var(--land) + 150ms);
+  }
+  :root[data-crossing] :is(.case-grid, [data-article-list], .page-head + section, .lakeside + section) {
+    animation: shore-line 500ms cubic-bezier(0.19, 0.72, 0.25, 1) calc(var(--land) + 140ms) backwards;
+  }
+  @keyframes shore-out {
+    from {
+      opacity: var(--departure-opacity, 1);
+    }
+    to {
+      opacity: 0;
+      translate: 0 -12px;
+    }
+  }
+  @keyframes shore-shade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes shore-in {
+    from {
+      opacity: 0;
+      visibility: hidden;
+    }
+    1% {
+      visibility: visible;
+    }
+  }
+  @keyframes shore-line {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+    }
+  }
+  :root[data-localized] {
+    --distance: 0px;
+    --from-page: 0px;
+    --out-page: 0px;
+  }
+  :root[data-localized] main {
+    animation: translated-copy 180ms ease-out;
+  }
+  @keyframes translated-copy {
+    from {
+      opacity: 0.87;
+    }
+  }
+  :root[data-live]::view-transition-group(lake-controls) {
+    z-index: 9;
+  }
+}
+
+/* On small screens keep the view control within the existing toolbar. */
+.tools .lake-tools {
+  gap: 0;
+}
+.tools .lake-tools button {
+  backdrop-filter: none;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text);
+}
+.tools .lake-tools button:hover {
+  background: var(--veil);
+}
+@media (max-width: 580px) {
+  .tools .lake-tools:has([data-immerse]:not([hidden])) :is([data-audio], [data-motion]:not(.paused)),
+  .tools .lake-tools:has([data-motion].paused) [data-immerse] {
+    display: none;
+  }
+  .tools .lake-tools:has(.audible) .lake-enter {
+    color: var(--accent);
+    background: var(--veil);
+  }
+}
+@media (max-width: 414px) {
+  .header-inner:has(.tools .lake-tools:not([hidden])) .brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .header-inner:has(.tools .lake-tools:not([hidden])) .identity {
+    gap: 0.2rem;
+  }
+  .header-inner:has(.tools .lake-tools:not([hidden])) .return-link::before {
+    display: none;
+  }
+}
+/* Feather the bottom of shorter openings over the first reading section. */
+[data-live] header[data-lake] .lake-graphics::after {
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+[data-live] header[data-lake] {
+  overflow: visible;
+}
+[data-live] header[data-lake] ~ * {
+  position: relative;
+}
+[data-live] header[data-lake]::before {
+  animation: none;
+  rotate: none;
+  width: auto;
+  opacity: 1;
+  display: block;
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 -45vh;
+  height: 62vh;
+  pointer-events: none;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 84%, transparent) 46%, transparent);
+}
+@media (max-width: 760px) {
+  [data-live] header[data-lake]::before {
+    height: 45vh;
+    background: linear-gradient(var(--sky), color-mix(in srgb, var(--bg) 77%, transparent), transparent);
+  }
+  html[data-live] .lakeside[data-lake]::before {
+    display: block;
+    background: linear-gradient(
+      var(--lakeshore, #081325),
+      color-mix(in srgb, var(--bg) 81%, transparent),
+      transparent
+    );
+  }
+}
+
+/* The opening is composed around the same vertical axis as the crescent.
+   Limit contrast treatment to the type rather than darkening half the lake. */
+@media (min-width: 761px) and (orientation: landscape), (min-width: 1000px) {
+  html[data-live] .scenery .lake-graphics::after {
+    background: radial-gradient(
+      ellipse 42% 31% at 50% 59%,
+      color-mix(in srgb, var(--sky) 79%, transparent) 12%,
+      color-mix(in srgb, var(--sky) 50%, transparent) 48%,
+      transparent
+    );
+  }
+}
+html[data-theme="light"][data-live] .lakeside {
+  --lakeshore: var(--sky);
+  --text: #101b32;
+  --accent: #335da5;
+  --button: #1e3964;
+  --on-button: #fff;
+  --focus: #0049be;
+}
+html[data-theme="light"][data-live] .lakeside::after {
+  background: radial-gradient(ellipse 51% 86% at 23% 45%, #f8fbffeb, #f5f9ffab 56%, transparent);
+}
+html[data-theme="light"][data-live] .lake-copy .lead {
+  color: var(--muted, #354566);
+}
+html[data-theme="light"][data-live] .lake-copy {
+  --muted: #354566;
+}
+html[data-theme="light"][data-live] .lake-copy :is(.inline-link, em) {
+  color: var(--accent);
+}
+@media (max-width: 760px), (max-width: 999px) and (orientation: portrait) {
+  html[data-theme="light"][data-live] .lakeside::after {
+    background: linear-gradient(transparent 75%, var(--sky));
+    mask-image: none;
+  }
+}
+
+html[data-theme="light"][data-live] .scroll-cue {
+  padding: 0 0.95rem;
+  background: color-mix(in srgb, var(--sky) 74%, transparent);
+  backdrop-filter: blur(12px);
+  border-radius: var(--pill);
+  border: 1px solid var(--line);
+}
+@media (max-width: 370px), (max-width: 760px) and (max-height: 730px) {
+  body.is-home > .lake-tools.wide {
+    bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  html[data-theme="light"][data-live] .scroll-cue {
+    padding: 0 0.64rem;
+    gap: 0.48rem;
+  }
+}
+
+[data-lake-view][data-sunlit] {
+  --text: #10284a;
+  --sky: #f8fbff;
+  --veil: #e2eeffd9;
+  --accent: #284d90;
+  --focus: #2350b1;
+}
+[data-lake-view][data-sunlit] .lake-time input {
+  background-image: linear-gradient(90deg, var(--accent), #cc8137);
+}
+[data-lake-view][data-sunlit] .lake-time input::-webkit-slider-thumb {
+  background: var(--accent);
+}
+[data-lake-view] :is(.lake-choice, .lake-time, .lake-tour, .lake-tools button) {
+  transition:
+    background-color 0.33s,
+    color 0.27s,
+    border-color 0.25s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tools .lake-tools:not([hidden]),
+  body > .lake-tools:not([hidden]) {
+    animation: float-in 0.32s var(--ease) both;
+  }
+  body.is-home > .lake-tools.wide:not([hidden]) {
+    animation-name: dock-in;
+  }
+  @keyframes float-in {
+    from {
+      transform: translateY(5px);
+      opacity: 0;
+    }
+  }
+  @keyframes dock-in {
+    from {
+      transform: translateY(7px);
+      opacity: 0;
+    }
+  }
+}

@@ -1,4 +1,6 @@
 ---
+import { ClientRouter } from "astro:transitions";
+import LakeControls from "@/components/LakeControls.astro";
 import SiteIcons from "@/components/SiteIcons.astro";
 import type { ArticleTranslations } from "@/lib/articles";
 import SiteHeader from "@/components/SiteHeader.astro";
@@ -15,6 +17,7 @@ import "@/styles/global.css";
 import "@/styles/pages.css";
 import "@/styles/journey.css";
 import "@/styles/location.css";
+import "@/styles/pickers.css";
 
 interface Props {
   lang: Locale;
@@ -44,14 +47,7 @@ const canonical = new URL(localizedPath(lang, slug), Astro.site);
     <SiteIcons />
     <link rel="preload" href={interfaceFont} as="font" type="font/woff2" crossorigin="anonymous" />
     {slug === "home" && <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin="anonymous" />}
-    <!-- Keep the first transition frame from capturing just the header. -->
-    <link rel="expect" href="#content" blocking="render" media="(prefers-reduced-motion: no-preference)" />
-    <!-- Opt in before external CSS arrives, even on a cold deep link. -->
-    <style is:inline>
-      @view-transition {
-        navigation: auto;
-      }
-    </style>
+    <ClientRouter fallback="swap" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -72,24 +68,15 @@ const canonical = new URL(localizedPath(lang, slug), Astro.site);
       (() => {
         const root = document.documentElement;
         root.classList.add("js");
-        // Install before first paint so the incoming and outgoing snapshots agree.
-        const transition = (event, destination) => {
-          const vt = event.viewTransition;
-          if (!vt) return;
-          // A second navigation can cancel the capture before it is ready.
-          // The browser will still complete the navigation without animation.
-          vt.ready.catch((error) => {
-            if (!["AbortError", "InvalidStateError"].includes(error.name)) console.error(error);
-          });
-          if (matchMedia("(prefers-reduced-motion:reduce)").matches) {
-            vt.skipTransition();
-            return;
-          }
-          const paths =
-            destination?.url && new URL(destination.url).pathname.split("/").filter(Boolean).slice(1);
-          if (!paths) return;
-          const incoming = event.type === "pagereveal";
-          const here = location.pathname.split("/").filter(Boolean).slice(1);
+        const parts = (url) => url.pathname.split("/").filter(Boolean).slice(1);
+        const sections = new Set(["home", "kaguya", "projects", "research", "moonlog", "about"]);
+        const chapterChange = (e) => {
+          const to = parts(e.to);
+          return to.length === 1 && sections.has(to[0]) && parts(e.from)[0] !== to[0];
+        };
+        const still = () => matchMedia("(prefers-reduced-motion:reduce)").matches || root.hasAttribute("data-frozen");
+        const transition = (here, paths, incoming, cleanup) => {
+          if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
           const depth = (parts) =>
             parts[0] === "home"
               ? 0
@@ -143,13 +130,80 @@ const canonical = new URL(localizedPath(lang, slug), Astro.site);
             if (name === "sculpture" && paths[0] !== "kaguya" && paths[0] !== "home") return;
             el.style.viewTransitionName = name;
             const clear = () => el.style.removeProperty("view-transition-name");
-            vt.finished.then(clear, clear);
+            cleanup(clear);
           });
         };
-        addEventListener("pagereveal", (e) =>
-          transition(e, Reflect.get(window, "navigation")?.activation?.from)
-        );
-        addEventListener("pageswap", (e) => transition(e, e.activation?.entry));
+        let leaving;
+        document.addEventListener("astro:before-preparation", (e) => {
+          if (e.sourceElement?.closest("[data-language]:not([data-index-fallback])") || still()) return;
+          const load = e.loader;
+          // Dissolve only the live foreground while the destination loads.
+          // A snapshot of the entire viewport would freeze the waves and
+          // produce two moons when the camera starts to move.
+          if (chapterChange(e)) {
+            e.loader = async () => {
+              const body = document.body;
+              const main = document.querySelector("main");
+              // A second navigation can take over a half-faded page. Don't
+              // flash it back to full opacity or make the reader wait twice.
+              leaving = e.signal;
+              const restore = () => {
+                if (leaving === e.signal) delete body.dataset.departing;
+              };
+              e.signal.addEventListener("abort", () => queueMicrotask(restore), { once: true });
+              body.querySelectorAll("[data-menu][open]").forEach((menu) => (menu.open = false));
+              body.querySelector("[data-search][open]")?.close();
+              if (!body.hasAttribute("data-departing")) {
+                const opacity = getComputedStyle(main).opacity;
+                body.style.setProperty("--departure-opacity", opacity);
+                body.dataset.departing = "";
+              }
+              const fade = main.getAnimations().find((a) => a.animationName === "shore-out");
+              if (document.hidden || body.style.getPropertyValue("--departure-opacity") === "0") fade?.finish();
+              try {
+                await Promise.all([load(), fade?.finished.catch(() => {})]);
+                if (e.defaultPrevented || e.signal.aborted) restore();
+              } catch (error) {
+                restore();
+                throw error;
+              }
+            };
+            return;
+          }
+          e.loader = async () => {
+            await load();
+            if (e.signal.aborted || e.defaultPrevented) return;
+            transition(parts(e.from), parts(e.to), false, (fn) =>
+              e.signal.addEventListener("abort", fn, { once: true })
+            );
+          };
+        });
+        document.addEventListener("astro:before-swap", (e) => {
+          const next = e.newDocument.documentElement;
+          next.classList.add("js");
+          for (const key of ["theme", "themeChoice", "live"]) {
+            if (root.dataset[key] !== undefined) next.dataset[key] = root.dataset[key];
+          }
+          const vt = e.viewTransition;
+          vt.ready.catch(() => {});
+          if (still()) {
+            vt.skipTransition();
+            return;
+          }
+          // A translation is the same page. Moving the whole document here
+          // would also add the entry animation's offset to the reading anchor.
+          if (e.sourceElement?.closest("[data-language]:not([data-index-fallback])")) {
+            next.dataset.localized = "";
+            return;
+          }
+          if (chapterChange(e)) {
+            next.dataset.crossing = "";
+            return;
+          }
+          document.addEventListener("astro:after-swap", () => {
+            transition(parts(e.to), parts(e.from), true, (fn) => vt.finished.then(fn, fn));
+          }, { once: true });
+        });
         try {
           const choice = localStorage.getItem("moonweave-theme");
           if (choice === "system" || choice === "light") {
@@ -165,6 +219,10 @@ const canonical = new URL(localizedPath(lang, slug), Astro.site);
     <a class="skip-link" href="#content">
       {copy.ui.skip}
     </a>
+    <div data-world transition:persist="moonweave-lake" aria-hidden="true">
+      <canvas data-sky aria-hidden="true"></canvas>
+    </div>
+    <LakeControls lang={lang} />
     <SiteHeader lang={lang} slug={slug} translations={translations} />
     <main id="content" tabindex="-1">
       <slot />

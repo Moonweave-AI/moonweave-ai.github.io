@@ -258,10 +258,13 @@
   letter-spacing: 0.08em;
 }
 .folio-controls b {
+  display: inline-block;
+  min-width: 1.5ch;
+  text-align: right;
   color: var(--text);
   font-weight: 500;
 }
-.folio-controls button:hover .icon {
+.folio-controls [data-turn]:hover .icon {
   translate: 3px 0;
 }
 .folio-controls button:hover .reverse {
@@ -340,7 +343,7 @@
     .js .research-shelf:has(.folio-controls:not([hidden])) [data-note] .byline {
       min-height: 1.45rem;
       gap: 0.1rem 0.75rem;
-      padding-right: 8.2rem;
+      padding-right: 10.9rem;
     }
     .entry-row[data-note]:lang(en) .byline span,
     .entry-row[data-note]:lang(ja) .byline span {

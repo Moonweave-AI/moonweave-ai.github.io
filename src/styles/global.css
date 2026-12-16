@@ -314,37 +314,45 @@ details[open] > summary {
   z-index: 20;
   inset: 0 0 auto;
   height: var(--bar);
-  border-bottom: 1px solid transparent;
-  background: var(--bg);
-  view-transition-name: site-navigation;
-}
-.is-home .site-header:not(.scrolled):not(:has(details[open])) {
   background: transparent;
 }
-.site-header.scrolled,
-.site-header:has(details[open]) {
-  backdrop-filter: blur(9px);
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  border-color: var(--line);
-}
-.site-header::after {
+/* Let the lake continue behind navigation. Feather the blur beyond the
+   controls so text crossing underneath never forms a hard horizontal seam. */
+.site-header::before {
   content: "";
   position: absolute;
-  bottom: -1px;
-  height: 2px;
-  width: 100%;
-  background: var(--accent);
-  transform-origin: left;
-  transform: scaleX(var(--progress, 0));
+  pointer-events: none;
+  inset: 0 0 -1.9rem;
+  z-index: -1;
+  background: color-mix(in srgb, var(--bg) 21%, transparent);
+  backdrop-filter: blur(15px);
+  mask-image: linear-gradient(#000 calc(var(--bar) - 1.2rem), transparent);
+  opacity: var(--underlay, 0);
 }
+html:not(.js) .site-header { --underlay: 1; }
 .header-inner {
-  width: min(1660px, 92%);
+  /* Keep the backdrop outside the navigation snapshot's stacking context. */
+  view-transition-name: site-navigation;
+  text-shadow: 0 1px 6px color-mix(in srgb, var(--bg) 57%, transparent);
+  width: min(var(--frame), 100% - 2 * var(--gutter));
   margin: auto;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+}
+.choices { text-shadow: none; }
+.site-header::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0 0 auto;
+  height: 2px;
+  opacity: .72;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
 }
 .brand {
   display: inline-flex;
@@ -522,6 +530,9 @@ html:has(.search-dialog[open]) {
   .arrived {
     animation: appear 0.36s var(--ease);
   }
+}
+@media (min-width: 1061px) and (max-width: 1199px) {
+  .header-inner { width: 92%; }
 }
 @media (max-width: 1220px) {
   .desktop-nav {

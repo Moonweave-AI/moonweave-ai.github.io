@@ -203,12 +203,18 @@ test("WebGL scene renders, responds to motion controls and honors preference cha
   await page.locator(".system-map").evaluate((node) =>
     node.scrollIntoView({ block: "center", behavior: "instant" })
   );
-  await expect(page.locator("[data-voyage]")).toHaveClass(/still/);
   const drawCount = () => page.evaluate(() => Reflect.get(window, "skyFrames"));
+  const moving = await drawCount();
+  await expect.poll(drawCount).toBeGreaterThan(moving);
+  await page.locator("[data-immerse]").hover();
+  await expect(page.locator("[data-motion]")).toBeVisible();
+  await page.locator("[data-motion]").click();
+  await expect(page.locator("[data-voyage]")).toHaveClass(/still/);
   const frozen = await drawCount();
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   expect(await drawCount()).toBe(frozen);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.locator("[data-motion]").click();
   await expect.poll(drawCount).toBeGreaterThan(frozen);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator("[data-motion]")).toBeHidden();

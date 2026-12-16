@@ -55,17 +55,21 @@ const months = Array.from({ length }, (_, i) => {
   </div>
 </figure>
 <script>
-  const chart = document.querySelector<HTMLElement>(".repo-months")!;
-  const markers = chart.querySelectorAll("a");
-  const name = chart.querySelector<HTMLElement>(".month-readout")!;
-  for (const marker of markers) {
-    function highlight() {
-      markers.forEach((a) => a.classList.toggle("lit", marker === a));
-      name.textContent = marker.getAttribute("aria-label");
+  import { onPage } from "@/scripts/lifecycle";
+  onPage("RepositoryMonths", () => {
+    const chart = document.querySelector<HTMLElement>(".repo-months")!;
+    if (!chart) return;
+    const markers = chart.querySelectorAll("a");
+    const name = chart.querySelector<HTMLElement>(".month-readout")!;
+    for (const marker of markers) {
+      function highlight() {
+        markers.forEach((a) => a.classList.toggle("lit", marker === a));
+        name.textContent = marker.getAttribute("aria-label");
+      }
+      marker.addEventListener("pointerenter", highlight);
+      marker.addEventListener("focus", highlight);
     }
-    marker.addEventListener("pointerenter", highlight);
-    marker.addEventListener("focus", highlight);
-  }
+  });
 </script>
 <style>
   :global(.page-head:has(.repo-months) .threads) {

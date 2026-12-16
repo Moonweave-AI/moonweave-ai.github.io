@@ -14,10 +14,11 @@ interface Props {
 const { label, title, description, art } = Astro.props;
 ---
 
-<header class:list={["page-head", { "has-art": art }]}>
+<header data-lake={art === "moon" ? "" : undefined} class:list={["page-head", { "has-art": art }]}>
   {!art && !Astro.slots.has("visual") && <Threads />}
   <slot name="visual" />
-  {art && <img class="head-art" src={"/media/" + art + ".webp"} srcset={sources["/media/" + art + ".webp"]} sizes="(max-width: 760px) 100vw, 55vw" alt="" width="1672" height="941" />}
+  {art && <img loading="lazy" class="head-art" src={"/media/" + art + ".webp"} srcset={sources["/media/" + art + ".webp"]} sizes="(max-width: 760px) 100vw, 55vw" alt="" width="1672" height="941" />}
+  {art === "moon" && <div class="lake-graphics"></div>}
   <div class="wrap">
     {!Astro.params.slug && <p class="eyebrow">{label}</p>}
     <h1>{title}</h1>

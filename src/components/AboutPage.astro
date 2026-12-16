@@ -5,6 +5,7 @@ import { words, labels } from "@/i18n/atlas";
 import { projects } from "@/lib/projects";
 import StudyQuestions from "./StudyQuestions.astro";
 import Icon from "./Icon.astro";
+import Playback from "./Playback.astro";
 import { sources } from "../../.astro/optimized/pictures";
 import "@/styles/about.css";
 interface Props {
@@ -21,14 +22,15 @@ const midpoint = work.length * 30;
 const colors = ["#c3a1ff", "#67e2dd", "#87baff", "#97e8cb", "#ffd391"];
 ---
 
-<header class="lakeside">
+<header class="lakeside" data-lake data-stage>
+  <div class="lake-graphics"></div>
   <img
     src="/media/lakeside.webp"
     srcset={sources["/media/lakeside.webp"]}
     sizes="100vw"
     width="1672"
     height="941"
-    fetchpriority="high"
+    loading="lazy"
     alt=""
   />
   <div class="wrap lake-copy">
@@ -163,7 +165,8 @@ const colors = ["#c3a1ff", "#67e2dd", "#87baff", "#97e8cb", "#ffd391"];
           </span>
         </a>
       </div>
-      <div class="exp-notes enhanced" aria-live="polite">
+      <div class="exp-notes enhanced" aria-live="off">
+        <Playback lang={lang} name="ideas" />
         {work.map((p, i) => (
           <section id={"idea-" + p.id} data-idea={p.id} inert={i !== 0} aria-hidden={i !== 0}>
             <p class="meta">
@@ -202,55 +205,69 @@ const colors = ["#c3a1ff", "#67e2dd", "#87baff", "#97e8cb", "#ffd391"];
   </div>
 </section>
 <script>
-  const constellation = document.querySelector<HTMLElement>("[data-constellation]")!;
-  const options = Array.from(constellation.querySelectorAll<HTMLButtonElement>("[data-example]"));
-  const notes = constellation.querySelectorAll<HTMLElement>("[data-idea]");
-  const wires = constellation.querySelectorAll<SVGGElement>("[data-wire]");
-  function choose(i: number, manual = false) {
-    const button = options[i];
-    if (!button) return;
-    if (button.getAttribute("aria-pressed") !== "true") {
-      options.forEach((option, k) => option.setAttribute("aria-pressed", String(k === i)));
-      notes.forEach((note, k) => {
-        note.inert = k !== i;
-        note.setAttribute("aria-hidden", String(k !== i));
+  import { onPage } from "@/scripts/lifecycle";
+  import { restoringHistory, translation } from "@/scripts/locale-position";
+  import { cadence } from "@/scripts/cadence";
+  onPage("AboutPage", (signal) => {
+    const constellation = document.querySelector<HTMLElement>("[data-constellation]")!;
+    if (!constellation) return;
+    const options = Array.from(constellation.querySelectorAll<HTMLButtonElement>("[data-example]"));
+    const notes = constellation.querySelectorAll<HTMLElement>("[data-idea]");
+    const wires = constellation.querySelectorAll<SVGGElement>("[data-wire]");
+    let active = 0;
+    function choose(i: number, manual = false) {
+      const button = options[i];
+      if (!button) return;
+      active = i;
+      notes[i].parentElement!.setAttribute("aria-live", manual ? "polite" : "off");
+      if (button.getAttribute("aria-pressed") !== "true") {
+        options.forEach((option, k) => option.setAttribute("aria-pressed", String(k === i)));
+        notes.forEach((note, k) => {
+          note.inert = k !== i;
+          note.setAttribute("aria-hidden", String(k !== i));
+        });
+        wires.forEach((wire, k) => wire.classList.toggle("active", k === i));
+        constellation.dispatchEvent(new Event("slidechange"));
+      }
+      if (manual) {
+        history.replaceState(history.state, "", "#" + button.id);
+        window.dispatchEvent(new Event("selectionchangeurl"));
+      }
+    }
+    options.forEach((button, i) => {
+      button.addEventListener("click", (e) => {
+        constellation.dataset.trigger = e.detail ? "pointer" : "keys";
+        choose(i, true);
       });
-      wires.forEach((wire, k) => wire.classList.toggle("active", k === i));
-    }
-    if (manual) {
-      history.replaceState(history.state, "", "#" + button.id);
-      window.dispatchEvent(new Event("selectionchangeurl"));
-    }
-  }
-  options.forEach((button, i) => {
-    button.addEventListener("click", (e) => {
-      constellation.dataset.trigger = e.detail ? "pointer" : "keys";
-      choose(i, true);
+      button.addEventListener("keydown", (e) => {
+        if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+        e.preventDefault();
+        constellation.dataset.trigger = "keys";
+        const next =
+          e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? options.length - 1
+              : (i + (e.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
+        options[next].focus({ preventScroll: true });
+        choose(next, true);
+      });
     });
-    button.addEventListener("keydown", (e) => {
-      if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
-      e.preventDefault();
-      constellation.dataset.trigger = "keys";
-      const next =
-        e.key === "Home"
-          ? 0
-          : e.key === "End"
-            ? options.length - 1
-            : (i + (e.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
-      options[next].focus({ preventScroll: true });
-      choose(next, true);
+    function sync() {
+      const i = options.findIndex((button) => "#" + button.id === location.hash);
+      if (i >= 0) choose(i);
+    }
+    if (translation?.idea) choose(options.findIndex(option => option.dataset.example === translation?.idea));
+    else sync();
+    window.addEventListener("hashchange", sync, { signal });
+    cadence(constellation, signal, () => notes[active], () => {
+      constellation.dataset.trigger = "auto";
+      choose((active + 1) % options.length);
     });
+    if (!translation && !restoringHistory && location.hash.startsWith("#explore-")) {
+      const center = () => constellation.scrollIntoView({ block: "center", behavior: "instant" });
+      if (document.readyState === "complete") center();
+      else window.addEventListener("load", center, { once: true, signal });
+    }
   });
-  function sync() {
-    const i = options.findIndex((button) => "#" + button.id === location.hash);
-    if (i >= 0) choose(i);
-  }
-  sync();
-  window.addEventListener("hashchange", sync);
-  if (location.hash.startsWith("#explore-"))
-    window.addEventListener(
-      "load",
-      () => constellation.scrollIntoView({ block: "center", behavior: "instant" }),
-      { once: true }
-    );
 </script>

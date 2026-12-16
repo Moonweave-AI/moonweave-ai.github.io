@@ -1,0 +1,255 @@
+/* One surface for site navigation and the select-only comboboxes. */
+.site-header .choices,
+.picker-list {
+  --wash: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--text);
+  background:
+    linear-gradient(150deg, var(--veil), transparent 62%), color-mix(in srgb, var(--panel) 93%, transparent);
+  border: 1px solid var(--line);
+  padding: 0.4rem;
+  border-radius: 1.15rem;
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 6%),
+    var(--shadow);
+  backdrop-filter: blur(22px) saturate(1.24);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
+}
+.site-header .dropdown .choices {
+  min-width: 11.25rem;
+  width: max-content;
+  max-width: min(20rem, 68vw);
+  max-height: calc(100dvh - var(--bar) - 1.5rem);
+  overflow: auto;
+}
+.site-header .nav-branch .choices {
+  min-width: 13.5rem;
+  left: 50%;
+  translate: -50% 0;
+  transform-origin: top center;
+}
+.site-header .dropdown[open] > summary {
+  background: var(--veil);
+  color: var(--accent);
+}
+.site-header .dropdown .choices :is(a, button),
+.picker-list [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 44px;
+  border-radius: 0.77rem;
+  padding: 0.6rem 0.8rem;
+  font-size: inherit;
+  font-weight: 480;
+  color: var(--text);
+  transition:
+    color 0.16s,
+    background-color 0.16s;
+}
+.site-header .dropdown .choices :is(a, button):is(:hover, :focus-visible),
+.picker-list [data-active] {
+  background: var(--veil);
+}
+.site-header .dropdown .choices :is(a[aria-current], button[aria-pressed="true"]),
+.picker-list [role="option"][aria-selected="true"] {
+  background: var(--wash);
+  color: var(--accent);
+}
+.site-header .dropdown .choices :focus-visible {
+  outline-offset: -2px;
+}
+.site-header .nav-branch .choices a {
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.site-header .nav-branch .choices a[aria-current] .icon {
+  opacity: 1;
+  translate: none;
+}
+.site-header .nav-branch .choices a .icon {
+  color: var(--accent);
+}
+.site-header .choices [data-theme-set] > svg:first-child {
+  color: var(--accent);
+}
+.picker-list {
+  position: fixed;
+  z-index: 50;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  min-width: 11.5rem;
+  overflow: auto;
+  transform-origin: top center;
+  cursor: pointer;
+  user-select: none;
+}
+.picker-list[data-up] {
+  transform-origin: bottom center;
+}
+.picker-list [role="option"] {
+  min-width: min(10.8rem, 80vw);
+  gap: 0.76rem;
+}
+.picker-list [role="option"] + [role="option"] {
+  margin-top: 0.1rem;
+}
+.picker-list [aria-selected="true"][data-active] {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.picker-list [data-glyph="check"] {
+  margin-left: auto;
+  color: var(--accent);
+  width: 16px;
+}
+.picker-list [aria-selected="false"] [data-glyph="check"] {
+  visibility: hidden;
+}
+.picker-list [data-glyph]:first-child {
+  color: var(--accent);
+}
+.picker-list [data-glyph="check"]:first-child {
+  margin-left: auto;
+}
+.picker,
+.picker-list {
+  font-family: var(--sans);
+}
+.picker {
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0 0.73rem;
+  height: 44px;
+  border-radius: var(--pill);
+  white-space: nowrap;
+  color: inherit;
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+.picker[aria-expanded="true"],
+.picker:hover {
+  background: var(--veil);
+  color: var(--accent);
+}
+.picker svg,
+.picker-list svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.65;
+  fill: none;
+  flex: none;
+  pointer-events: none;
+  transition: transform 0.22s var(--ease);
+}
+.picker [data-glyph="down"] {
+  width: 15px;
+  margin-left: 0.3rem;
+}
+.picker[aria-expanded="true"] [data-glyph="down"] {
+  transform: rotate(180deg);
+}
+.picker-list [data-active] svg:first-child:not([data-glyph="check"]) {
+  transform: translateY(-1px) scale(1.08);
+}
+/* Keep the native value available for form submission and URL restoration. */
+.article-filters select.picker-source,
+.lake-choice select.picker-source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.lake-settings .lake-choice:has(.picker) {
+  padding: 0;
+  gap: 0;
+  outline: none;
+}
+.lake-settings .lake-choice:has(.picker) > .icon {
+  display: none;
+}
+.lake-choice .picker {
+  padding: 0 0.96rem;
+  min-width: 7.4rem;
+  font-size: 0.88rem;
+}
+.lake-choice:has(.picker[aria-expanded="true"]) {
+  border-color: var(--accent);
+}
+[data-lake-view] .picker-list {
+  --panel: #0e1a30;
+  --line: rgb(196 222 255 / 19%);
+  --veil: rgb(170 207 253 / 9%);
+  --shadow: 0 12px 38px rgb(0 9 26 / 29%);
+  --accent: #cee4ff;
+  --edge: #597293;
+  --wash: linear-gradient(105deg, #91c2ff30, #729fff1c);
+}
+[data-lake-view] .picker-list [data-glyph="clear"] {
+  color: #ffd280;
+}
+[data-lake-view] .picker-list [data-glyph="mist"] {
+  color: #b9c8e3;
+}
+[data-lake-view] .picker-list [data-glyph="rain"] {
+  color: #93c9ff;
+}
+[data-lake-view] .picker-list [data-glyph="snow"] {
+  color: #eefaff;
+}
+[data-lake-view] .picker-list [data-glyph="aurora"] {
+  color: #88efda;
+}
+@media (max-width: 600px) {
+  .lake-choice .picker {
+    font-size: 0.82rem;
+    gap: 0.4rem;
+    padding-inline: 0.74rem;
+    min-width: 6.45rem;
+  }
+  .article-filters .picker {
+    padding-inline: 0.4rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .picker-list:not([hidden]) {
+    animation: menu-reveal 0.18s var(--ease);
+  }
+  @keyframes menu-reveal {
+    from {
+      opacity: 0;
+      transform: scale(0.967);
+    }
+  }
+}
+
+[data-lake-view][data-sunlit] .picker-list {
+  --panel: #f8fbff;
+  --line: rgb(51 90 146 / 18%);
+  --veil: rgb(75 140 243 / 8%);
+  --shadow: 0 14px 38px rgb(32 62 104 / 19%);
+  --accent: #284d90;
+  --edge: #afc5e5;
+  --wash: linear-gradient(105deg, #639df33d, #729fff26);
+}
+[data-lake-view][data-sunlit] .picker-list [data-glyph] {
+  color: var(--accent);
+}
+[data-lake-view][data-sunlit] .picker-list [data-glyph="clear"] {
+  color: #b1680c;
+}
+[data-lake-view][data-sunlit] .picker-list [data-glyph="aurora"] {
+  color: #0b8776;
+}

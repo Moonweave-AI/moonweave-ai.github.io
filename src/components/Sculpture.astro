@@ -3,6 +3,7 @@ import { coordinates, tau } from "@/lib/forms";
 import type { Locale } from "@/i18n/site";
 import { labels } from "@/i18n/atlas";
 import Icon from "./Icon.astro";
+import Playback from "./Playback.astro";
 interface Props {
   lang: Locale;
   index?: number;
@@ -49,7 +50,7 @@ function path(layer: number, strand = 0) {
   </svg>
   <canvas class="layer-sculpture" aria-hidden="true"></canvas>
 </div>
-<button
+{index === undefined ? <Playback lang={lang} name="questions" /> : <button
   class="icon-button orb-play"
   hidden
   aria-label={ui.pause}
@@ -59,7 +60,7 @@ function path(layer: number, strand = 0) {
 >
   <Icon name="pause" size={15} />
   <Icon name="play" size={15} />
-</button>
+</button>}
 <script>
   import "@/scripts/sculpture";
 </script>

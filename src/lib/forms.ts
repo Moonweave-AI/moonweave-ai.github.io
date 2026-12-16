@@ -1,3 +1,5 @@
+export const formColors = ["#94bcff", "#75dedc", "#ef9cbb", "#c3abff", "#85d8ff", "#f6c58a"];
+export const daylightColors = ["#3474db", "#07968f", "#dd5e96", "#895ddd", "#188cd3", "#d47729"];
 export const tau = 2 * Math.PI;
 const { cos, sin } = Math;
 export function coordinates(layer: number, t: number, u: number) {

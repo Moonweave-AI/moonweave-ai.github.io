@@ -436,6 +436,8 @@ test("the research spread preserves its selection in a shared URL, in another la
   await expect(current).toHaveAttribute("data-note", "embodiment-gates");
   await page.locator(".language").click();
   await page.locator("[data-language=en]").click();
+  // The same note is visible on both sides of the in-document swap.
+  await expect(page).toHaveURL(/\/en\/research\/\?note=embodiment-gates$/);
   await expect(current).toHaveAttribute("data-note", "embodiment-gates");
   const from = page.url();
   await current.click();

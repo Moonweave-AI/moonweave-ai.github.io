@@ -2,15 +2,19 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  Color,
+  DoubleSide,
+  Mesh,
+  NormalBlending,
   PerspectiveCamera,
   Points,
   Scene,
   ShaderMaterial,
   Vector2,
-  WebGLRenderer
+  WebGLRenderer,
 } from "three";
 
-import { coordinates, tau } from "@/lib/forms";
+import { coordinates, daylightColors, formColors, tau } from "@/lib/forms";
 const rings = 54,
   samples = 256,
   count = rings * samples;
@@ -22,7 +26,7 @@ function surface(layer: number) {
   for (let i = 0; i < count; i++)
     data.set(
       coordinates(layer, ((i % samples) / samples) * tau, (Math.floor(i / samples) / rings) * tau),
-      i * 3
+      i * 3,
     );
   forms.set(layer, data);
   return data;
@@ -41,17 +45,25 @@ export function createForms(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   const size = { value: 1 },
     morph = { value: 1 },
     time = { value: 0 },
-    hue = { value: 0 };
+    hue = { value: new Color() };
+  const night = formColors.map((hex) => new Color(hex));
+  const day = daylightColors.map((hex) => new Color(hex).convertLinearToSRGB());
+  const paper = { value: 0 };
+  let palette = night;
   const material = new ShaderMaterial({
-    uniforms: { morph, time, hue, size },
+    uniforms: { morph, time, hue, size, paper },
     vertexShader: `
- uniform float morph,time,hue,size;
+ uniform float morph,time,size,paper;
+ uniform vec3 hue;
+ varying vec2 grid;
+ varying vec3 eye;
  attribute vec3 destination;
  varying vec4 tint;
  void main(){
    float id=float(gl_VertexID);
    float u=floor(id/${samples}.)*${tau / rings};
    float t=mod(id,${samples}.)*${tau / samples};
+   grid=vec2(mod(id,${samples}.)/8.,floor(id/${samples}.)/3.);
    float flight=4.*morph*(1.-morph);
    vec3 p=destination;
    if (morph<1.) {
@@ -64,9 +76,12 @@ export function createForms(canvas: HTMLCanvasElement, context: WebGL2RenderingC
    vec4 view=modelViewMatrix*vec4(p,1.);
    float depth=clamp(.5+.55*(view.z+4.),0.,1.);
    float spark=pow(max(0.,cos(t*2.+u*.21-time*1.5)),25.);
-   float shade=hue+.14*sin(u*.45+t);
-   vec3 c=mix(vec3(.46,.44,1.),vec3(.27,.95,1.),.5+.5*sin(shade));
-   tint=vec4(mix(c,vec3(.88,.96,1.),.42*depth+.55*spark),.16+depth*.79+spark*.38);
+   eye=view.xyz;
+   vec3 c=mix(hue,hue.gbr,.10+.09*sin(u*2.+t+time));
+   tint=vec4(mix(c,vec3(.88,.96,1.),.42*depth+.55*spark),.14+depth*.61+spark*.32);
+   if (paper>.5) {
+     tint=vec4(mix(hue,vec3(.86,.94,1.),.06+.3*(1.-depth)+spark*.52),.38+depth*.56);
+   }
    gl_Position=projectionMatrix*view;
    gl_PointSize=(1.55+1.6*depth+1.3*spark)*size;
  }`,
@@ -79,10 +94,53 @@ export function createForms(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     blending: AdditiveBlending,
     transparent: true,
     depthTest: false,
-    depthWrite: false
+    depthWrite: false,
   });
   const cloud = new Points(geometry, material);
   cloud.frustumCulled = false;
+  // Share both morph buffers. The three bands of the embodiment form are
+  // disconnected, so the translucent skin must not bridge their gaps.
+  const skin = new BufferGeometry();
+  skin.setAttribute("position", start);
+  skin.setAttribute("destination", end);
+  const faces: number[] = [];
+  for (let j = 0; j < rings - 1; j++) {
+    if ((j + 1) % (rings / 3) === 0) continue;
+    for (let k = 0; k < samples - 1; k++) {
+      const a = j * samples + k,
+        b = a + samples;
+      faces.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  skin.setIndex(faces);
+  const silk = new ShaderMaterial({
+    uniforms: material.uniforms,
+    vertexShader: material.vertexShader,
+    fragmentShader: `
+      varying vec3 eye;
+      varying vec2 grid;
+      varying vec4 tint;
+      uniform float time;
+      void main(){
+        vec3 normal=normalize(cross(dFdx(eye),dFdy(eye)));
+        float fresnel=pow(1.-abs(dot(normal,normalize(eye))),2.);
+        vec2 d=abs(fract(grid+.5)-.5)/max(fwidth(grid),vec2(.001));
+        float wire=1.-smoothstep(.08,.91,min(d.x,d.y));
+        float pulse=pow(.5+.5*cos(.64*grid.x+grid.y*.36-time*2.),8.);
+        float light=(.055+.22*fresnel+.14*wire+.16*pulse)*tint.a;
+        gl_FragColor=vec4(tint.rgb,light);
+      }
+    `,
+    transparent: true,
+    side: DoubleSide,
+    forceSinglePass: true,
+    blending: AdditiveBlending,
+    depthWrite: false,
+    depthTest: false,
+  });
+  const veil = new Mesh(skin, silk);
+  veil.frustumCulled = false;
+  cloud.add(veil);
   scene.add(cloud);
   let active = -1,
     frame = 0,
@@ -97,7 +155,7 @@ export function createForms(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   function resize() {
     const side = Math.min(
       540,
-      Math.max(270, Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio * 1.2)))
+      Math.max(270, Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio * 1.2))),
     );
     if (canvas.width === side && canvas.height === side) return;
     size.value = side / 450;
@@ -106,6 +164,21 @@ export function createForms(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  // Daylight uses translucent ink. Inverting the additive night highlights
+  // turned overlapping filaments into black knots.
+  function lighting() {
+    const isDay = document.documentElement.dataset.theme === "light";
+    paper.value = Number(isDay);
+    material.blending = silk.blending = isDay ? NormalBlending : AdditiveBlending;
+    palette = isDay ? day : night;
+    if (active >= 0) {
+      hue.value.copy(palette[active]);
+      request();
+    }
+  }
+  const themes = new MutationObserver(lighting);
+  themes.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  lighting();
   resize();
   function request() {
     if (!frame) frame = requestAnimationFrame(draw);
@@ -119,7 +192,7 @@ export function createForms(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     const ease = 1 - Math.exp(-dt * 8);
     elapsed = Math.min(1, elapsed + dt / 0.54);
     morph.value = elapsed * elapsed * (3 - 2 * elapsed);
-    hue.value += (active * 1.33 - hue.value) * ease;
+    hue.value.lerp(palette[active], playing ? ease : 1);
     pointer.lerp(target, ease);
     if (playing && !dragging) {
       time.value += dt;
@@ -129,7 +202,7 @@ export function createForms(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     cloud.rotation.set(
       0.28 + pointer.y * 0.86 + 0.18 * Math.sin(time.value * 0.54),
       -0.32 + pointer.x + angle + 0.46 * Math.sin(time.value * 0.43),
-      0.12 + 0.15 * Math.sin(time.value * 0.36)
+      0.12 + 0.15 * Math.sin(time.value * 0.36),
     );
     renderer.render(scene, camera);
     if (!canvas.classList.contains("ready")) canvas.classList.add("ready");
@@ -145,6 +218,7 @@ export function createForms(canvas: HTMLCanvasElement, context: WebGL2RenderingC
         start.needsUpdate = true;
         end.array.set(surface(layer));
         end.needsUpdate = true;
+        if (active < 0) hue.value.copy(palette[layer]);
         elapsed = active < 0 ? 1 : 0;
         active = layer;
       }
@@ -171,10 +245,13 @@ export function createForms(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     },
     destroy() {
       observer.disconnect();
+      themes.disconnect();
       cancelAnimationFrame(frame);
+      skin.dispose();
+      silk.dispose();
       geometry.dispose();
       material.dispose();
       renderer.dispose();
-    }
+    },
   };
 }

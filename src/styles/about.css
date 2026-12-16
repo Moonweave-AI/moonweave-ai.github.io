@@ -219,7 +219,7 @@
   stroke-dasharray: 12 88;
   stroke-width: 2.7;
 }
-.constellation[data-trigger="pointer"] .routes .active .flow-path {
+.constellation:is([data-trigger="pointer"],[data-trigger="auto"]) .routes .active .flow-path {
   animation: flow-to-kaguya 0.53s var(--ease);
 }
 @keyframes flow-to-kaguya {
@@ -286,7 +286,7 @@
   text-align: center;
 }
 [data-theme="light"] .target-moon img {
-  filter: invert(1) hue-rotate(180deg);
+  filter: invert(0.79) hue-rotate(180deg) brightness(1.26) saturate(1.38);
 }
 [data-theme="light"] .exp-list button[aria-pressed="true"]::after {
   border-color: var(--text);
@@ -311,6 +311,16 @@
 .exp-notes section[aria-hidden="true"] {
   visibility: hidden;
   pointer-events: none;
+}
+.exp-notes .playback {
+  grid-area: 1 / 1;
+  align-self: center;
+  justify-self: end;
+  z-index: 1;
+}
+.exp-notes .meta { padding-inline-end: 3rem; align-self: center; }
+[data-trigger="auto"] .exp-notes section[aria-hidden="false"] {
+  animation: show-example .55s var(--ease);
 }
 [data-trigger="pointer"] .exp-notes section[aria-hidden="false"] {
   animation: show-example 0.23s var(--ease);

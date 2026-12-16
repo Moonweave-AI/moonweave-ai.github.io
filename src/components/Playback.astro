@@ -1,0 +1,42 @@
+---
+import type { Locale } from "@/i18n/site";
+import { words } from "@/i18n/atlas";
+import Icon from "./Icon.astro";
+interface Props { lang: Locale; name: "questions" | "projects" | "ideas" | "notes" }
+const { lang, name } = Astro.props;
+const t = words(lang);
+const pause = t("Pause autoplay", "暂停轮播", "自動再生を停止");
+const play = t("Resume autoplay", "继续轮播", "自動再生を再開");
+---
+<button class:list={["icon-button", "playback", "enhanced", { "orb-play": name === "questions" }]}
+  type="button" data-playback={name} data-pause={pause} data-play={play} title={pause} aria-label={pause}>
+  <svg class="progress" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <circle cx="20" cy="20" r="18.5" stroke="var(--edge)" />
+    <circle cx="20" cy="20" r="18.5" stroke="currentColor" stroke-linecap="round"
+      pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" data-elapsed />
+  </svg>
+  <Icon name="pause" size={14} /><Icon name="play" size={14} />
+</button>
+
+<style>
+  .playback {
+    position: relative;
+    color: var(--muted);
+    border: none;
+    flex: none;
+  }
+  .playback.orb-play { position: absolute; color: var(--signal); }
+  .playback .progress {
+    position: absolute;
+    inset: 5px;
+    width: calc(100% - 10px);
+    height: calc(100% - 10px);
+    transform: rotate(-90deg);
+  }
+  .playback:not(.paused) :global(svg:last-child),
+  .playback.paused :global(svg:nth-child(2)) { display: none; }
+  .playback:disabled { opacity: .55; }
+  @media (prefers-reduced-motion: reduce) {
+    .playback { display: none; }
+  }
+</style>

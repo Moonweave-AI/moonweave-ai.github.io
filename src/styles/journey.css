@@ -112,7 +112,7 @@
   background: radial-gradient(ellipse, #241846, transparent 70%), #030615;
 }
 [data-theme="light"] .project-art {
-  filter: invert(1) hue-rotate(180deg);
+  filter: invert(0.79) hue-rotate(180deg) brightness(1.26) saturate(1.38);
 }
 .engraving {
   transform-origin: center;
@@ -184,7 +184,12 @@ a:hover .engraving {
   --enter-from: 16px;
 }
 [data-theme="light"] .explorer {
-  --signal: color-mix(in srgb, var(--glint) 25%, var(--text));
+  --signal: color-mix(in srgb, var(--sun-ink, #3474db) 76%, var(--text));
+}
+[data-theme="light"] .explorer .node-controls [aria-selected="true"] {
+  background: color-mix(in srgb, var(--sun-ink, #3474db) 19%, white);
+  border-color: var(--sun-ink, #3474db);
+  color: color-mix(in srgb, var(--sun-ink, #3474db) 40%, var(--text));
 }
 .system-map {
   position: relative;
@@ -238,8 +243,8 @@ a:hover .engraving {
   color: var(--muted);
   border: 1px solid var(--line);
 }
-.orb-play:not(.paused) svg:last-child,
-.orb-play.paused svg:first-child {
+.orb-play:not(.playback,.paused) svg:last-child,
+.orb-play.paused:not(.playback) svg:first-child {
   display: none;
 }
 .dial {
@@ -298,14 +303,6 @@ a:hover .engraving {
   margin-top: 1.25rem;
   align-items: center;
 }
-.dial-steps .meta {
-  letter-spacing: 0.05em;
-  font-size: 0.81rem;
-  margin-left: 0.5rem;
-}
-.explorer:not(:has(.ready)) .drag-note {
-  display: none;
-}
 .layer-panel .meta span {
   color: var(--signal);
 }
@@ -317,6 +314,29 @@ a:hover .engraving {
 }
 .layer-panels {
   min-width: 0;
+}
+/* Let the longest translation reserve the row, including during automatic
+   turns. Only the active panel is visible, focusable and exposed to AT. */
+.js .explorer .layer-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+.js .explorer .layer-panel {
+  grid-area: 1 / 1;
+  align-self: center;
+  min-width: 0;
+}
+.js .explorer .layer-panel[hidden] {
+  display: block !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+.explorer[data-trigger="auto"] .layer-panel:not([hidden]) > * {
+  animation: focus-in .54s var(--ease) backwards;
+}
+.explorer[data-trigger="auto"] .layer-panel:not([hidden]) > :nth-child(n+3) {
+  animation-delay: .07s;
 }
 .layer-panels:has(.facts) {
   align-content: center;
@@ -341,7 +361,7 @@ a:hover .engraving {
 [data-trigger="pointer"] :is(.layer-panel, .year-panel) > :nth-child(n + 3) {
   animation-delay: 36ms;
 }
-[data-trigger="keys"] :is(.bearing, .scene-text, .work-image, .phase) {
+[data-trigger="keys"] :is(.bearing, .scene-text, .work-image, .sleeve, .phase) {
   transition: none;
 }
 @keyframes focus-in {
@@ -427,9 +447,6 @@ a:hover .engraving {
   }
 }
 @media (max-width: 390px) {
-  .dial-steps .meta {
-    font-size: 0.7rem;
-  }
   .node-controls a {
     padding: 0.36rem;
     min-width: 3.3rem;
