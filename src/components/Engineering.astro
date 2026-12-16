@@ -42,7 +42,7 @@ const resourceName =
         {p.repo ? (
           <a class="button primary" href={p.repo.url}>
             <Icon name="github" size={17} />
-            {p.id === "cantilune" ? "Cantilune Prelude" : ui.source}
+            {ui.source}
             <Icon name="external" size={16} />
           </a>
         ) : (
@@ -71,7 +71,7 @@ const resourceName =
       </div>
       <div>
         <p class="lead">{p.approach}</p>
-        <h3>{t("What this teaches us about Kaguya", "这和辉夜计划有什么关系？", "かぐや計画とのつながり")}</h3>
+        <h3>{t("How this relates to Project Kaguya", "这和辉夜计划有什么关系？", "かぐや計画とのつながり")}</h3>
         <p>{p.connection}</p>
         <div class="inline-actions">
           <a class="inline-link" href={path(layer.slug)}>

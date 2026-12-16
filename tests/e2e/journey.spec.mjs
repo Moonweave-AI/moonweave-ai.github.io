@@ -1,6 +1,36 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync, readdirSync } from "node:fs";
 
+test("Project Kaguya has three directions, six research questions and a separate project list", async ({ page }) => {
+  await page.goto("/zh/home/");
+  await expect(page.locator(".scene-kicker")).toHaveText("我们是");
+  await expect(page.locator(".opening-wish")).toContainText("彼此");
+  await expect(page.locator(".directions dt")).toHaveText([
+    "Agent · 智能体",
+    "具身智能",
+    "AI Infra · 基础设施"
+  ]);
+  await expect(page.locator("[data-work]")).toHaveCount(5);
+  await expect(page.locator('a[href*="cantilune"]')).toHaveCount(0);
+  await page.goto("/zh/kaguya/architecture/");
+  await expect(page.getByRole("tab")).toHaveText(["自主", "记忆", "算力", "世界", "具身", "安全"]);
+  await page.getByRole("tab", { name: "算力" }).click();
+  const panel = page.getByRole("tabpanel");
+  await expect(panel).toContainText("搭建算力集群");
+  await expect(panel.locator('a[href*="/projects/"]')).toHaveCount(0);
+  await panel.getByRole("link", { name: "查看五年计划" }).click();
+  await expect(page).toHaveURL(/roadmap\/#track-compute-2026$/);
+  await expect(page.locator("[data-track-name]")).toHaveText("算力");
+  await expect(page.locator("#year-2026")).toContainText("AI Infra 研究尚未启动");
+  await page.locator("#track-world-2030").click();
+  await page.locator("[data-track-topic]").click();
+  await expect(page).toHaveURL(/architecture\/#layer-3$/);
+  await expect(page.getByRole("tab", { selected: true })).toHaveText("世界");
+  await page.goto("/zh/projects/cantilune/");
+  await expect(page).toHaveURL(/zh\/projects\/$/);
+  await expect(page.locator(".project-feature")).toHaveCount(5);
+});
+
 test("the organization, research program and engineering projects have different homes", async ({ page }) => {
   await page.goto("/zh/home/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Moonweave\s*AI/);
@@ -14,7 +44,7 @@ test("the organization, research program and engineering projects have different
   await expect(page.locator(".nav-branch>a[aria-current]")).toHaveAttribute("href", "/zh/projects/");
   await page.locator(".case-story a[href$='#layer-4']").click();
   await expect(page.locator(".desktop-nav [data-parent=kaguya]")).toHaveAttribute("href", "/zh/kaguya/");
-  await expect(page.locator("main h1")).toHaveText("辉夜的六个问题");
+  await expect(page.locator("main h1")).toHaveText("关于她的六个问题");
   await expect(page.locator("[data-tab][aria-selected=true]")).toHaveText("具身");
   await expect(page.locator("[data-return]")).toContainText("VIREA");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -54,10 +84,10 @@ test("legacy pages preserve the year or layer, including after reload", async ({
   await page.goto("/ja/project/vision/");
   await expect(page).toHaveURL(/ja\/kaguya\/vision\/$/);
 });
-test("every project leads to an internal case and a specific Kaguya question", async ({ page }) => {
+test("every project leads to an internal case and a specific question in Project Kaguya", async ({ page }) => {
   await page.goto("/en/projects/");
   const targets = await page.locator(".project-feature").evaluateAll((links) => links.map((a) => a.pathname));
-  expect(new Set(targets).size).toBe(6);
+  expect(new Set(targets).size).toBe(5);
   for (const route of targets) {
     expect(route).toMatch(/^\/en\/projects\/[\w-]+\/$/);
     await page.goto(route);
@@ -123,6 +153,30 @@ test("project browsing survives back navigation and locale switch", async ({ pag
   await expect(page.locator(".scene-text.active h3")).toHaveText("VIREA");
 });
 
+test("pages and redirects share versioned tab and touch icons", async ({ page }) => {
+  await page.goto("/zh/about/");
+  const icons = await page.locator('head link[rel="icon"], head link[rel="apple-touch-icon"]')
+    .evaluateAll(links => links.map(link => new URL(link.href).pathname));
+  expect(icons).toEqual([
+    expect.stringMatching(/^\/_astro\/moonweave-tab\.[\w-]+\.png$/),
+    expect.stringMatching(/^\/_astro\/moonweave-tab\.[\w-]+\.svg$/),
+    expect.stringMatching(/^\/_astro\/moonweave-touch\.[\w-]+\.png$/)
+  ]);
+  expect(readFileSync("dist" + icons[1]).equals(readFileSync("public/favicon.svg"))).toBe(true);
+  for (const [file, size] of [[icons[0], 32], [icons[2], 180]]) {
+    const png = readFileSync("dist" + file);
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([size, size]);
+  }
+  const ico = readFileSync("dist/favicon.ico");
+  expect([ico.readUInt16LE(2), ico.readUInt16LE(4)]).toEqual([1, 2]);
+  for (const file of readdirSync("dist", { recursive: true })) {
+    if (!file.endsWith(".html")) continue;
+    const html = readFileSync("dist/" + file, "utf8");
+    const paths = [...html.matchAll(/<link rel="(?:apple-touch-)?icon" [^>]*href="([^"]+)"/g)];
+    expect(paths.map(match => match[1]), file).toEqual(icons);
+  }
+});
+
 test("all generated anchors and paths resolve without internal redirect links", async () => {
   const pages = new Map();
   for (const file of readdirSync("dist", { recursive: true })) {
@@ -169,8 +223,8 @@ test("all generated anchors and paths resolve without internal redirect links", 
         problems.push([url, href, "anchor"]);
     }
   }
-  expect(checked).toBeGreaterThanOrEqual(84);
-  expect(redirects).toBe(63);
+  expect(checked).toBeGreaterThanOrEqual(81);
+  expect(redirects).toBe(66);
   expect(problems.slice(0, 20)).toEqual([]);
 });
 
@@ -178,7 +232,7 @@ test("a shared question and a policy open inline with an explicit parent on mobi
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/zh/architecture/memory-weave/");
   await expect(page).toHaveURL(/zh\/kaguya\/architecture\/#layer-1$/);
-  await expect(page.locator("main h1")).toHaveText("辉夜的六个问题");
+  await expect(page.locator("main h1")).toHaveText("关于她的六个问题");
   await expect(page.locator("[data-tab][aria-selected=true]")).toHaveText("记忆");
   await expect(page.locator("[data-return]")).toHaveAttribute("href", "/zh/kaguya/");
   await page.locator(".mobile-nav summary").click();
@@ -223,12 +277,12 @@ test("side covers select, drags settle, and only the front cover opens a project
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.27, y, { steps: 7 });
   await page.mouse.up();
-  await expect(page.locator(".scene-text.active h3")).toHaveText("Cantilune");
-  await expect(page).toHaveURL(/home\/\?work=cantilune/);
+  await expect(page.locator(".scene-text.active h3")).toHaveText("Moonweave Agent Ontology");
+  await expect(page).toHaveURL(/home\/\?work=agent-ontology/);
   await page.locator(".work-image.active").click();
-  await expect(page).toHaveURL(/projects\/cantilune\/$/);
+  await expect(page).toHaveURL(/projects\/agent-ontology\/$/);
   await page.locator("[data-return]").click();
-  await expect(page.locator(".scene-text.active h3")).toHaveText("Cantilune");
+  await expect(page.locator(".scene-text.active h3")).toHaveText("Moonweave Agent Ontology");
 });
 test("the research matrix links a topic and year, preserving the choice across visits", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -238,14 +292,14 @@ test("the research matrix links a topic and year, preserving the choice across v
   await grid.locator("#track-memory-2027").click();
   await expect(page.locator("[data-track-name]")).toHaveText("记忆");
   await expect(page.locator("[data-track-year]")).toHaveText("2027");
-  await expect(grid.locator("[data-track-plan]")).toContainText("排练时间");
+  await expect(grid.locator("[data-track-plan]")).toContainText("旧摘要");
   await grid.locator("#track-memory-2027").press("ArrowRight");
   await expect(page).toHaveURL(/#track-memory-2028$/);
-  await expect(grid.locator("[data-track-plan]")).toContainText("乐谱");
+  await expect(grid.locator("[data-track-plan]")).toContainText("亲历");
   await page.locator(".language").click();
   await page.locator("[data-language=en]").click();
   await expect(page).toHaveURL(/en\/kaguya\/roadmap\/#track-memory-2028$/);
-  await expect(grid.locator("[data-track-plan]")).toContainText("score");
+  await expect(grid.locator("[data-track-plan]")).toContainText("hearsay");
   await grid.locator("[data-track-topic]").click();
   await expect(page).toHaveURL(/architecture\/#layer-1$/);
   await page.locator("[data-return]").click();
@@ -259,7 +313,7 @@ test("each repository marker identifies a real dated row and opens it even after
 }) => {
   await page.goto("/zh/repositories/");
   const marks = page.locator(".month-marks a");
-  await expect(marks).toHaveCount(9);
+  await expect(marks).toHaveCount(8);
   const data = await marks.evaluateAll((links) =>
     links.map((a) => [
       a.hash,
@@ -321,10 +375,33 @@ test("Moonlog keeps the selected month on return and resets an empty search", as
   await expect(page.locator("[name=query]")).toBeFocused();
 });
 
-test("About connects the six engineering projects to Kaguya without adding a new depth", async ({ page }) => {
+test("an article preserves list filters even before navigation scripts load", async ({ page }) => {
+  let release;
+  const hold = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/*.js", async (route) => {
+    if (page.url().includes("/moonlog/interface-redesign/")) await hold;
+    await route.continue();
+  });
+  await page.goto("/zh/moonlog/?month=2026-12");
+  await page.locator("[name=month]").selectOption("2026-06");
+  const listing = page.url();
+  try {
+    await page.locator('[data-article="interface-redesign"]').click({ noWaitAfter: true });
+    const bottom = page.locator(".return-articles");
+    await expect(bottom).toHaveJSProperty("href", listing);
+    await expect(page.locator("[data-return]")).toHaveJSProperty("href", listing);
+  } finally {
+    release();
+  }
+  await page.waitForLoadState("domcontentloaded");
+});
+
+test("About connects engineering projects to Project Kaguya without adding a new depth", async ({ page }) => {
   await page.goto("/zh/about/");
   const selector = page.locator("[data-example]");
-  await expect(selector).toHaveCount(6);
+  await expect(selector).toHaveCount(5);
   await selector.first().click();
   await selector.first().press("ArrowDown");
   await expect(page.locator("[data-idea]:visible h3")).toHaveText("VIREA");

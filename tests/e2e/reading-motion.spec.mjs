@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("the six About choices keep a fixed hit area, wires and reading column", async ({ page }) => {
+test("the About choices keep a fixed hit area, wires and reading column", async ({ page }) => {
   test.setTimeout(75000);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/zh/about/");
@@ -27,7 +27,7 @@ test("the six About choices keep a fixed hit area, wires and reading column", as
     await page.evaluate(() => document.fonts.ready);
     await field.scrollIntoViewIfNeeded();
     const baseline = await geometry();
-    for (const n of [2, 3, 4, 3, 0, 1, 5]) {
+    for (const n of [1, 2, 3, 2, 0, 1, 4]) {
       const option = buttons.nth(n);
       const box = await option.boundingBox();
       await page.mouse.move(box.x + 12, box.y + 2);

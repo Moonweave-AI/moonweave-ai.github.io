@@ -5,6 +5,8 @@ import { projects } from "@/lib/projects";
 import PublicationShelf from "./PublicationShelf.astro";
 import { getArticles } from "@/lib/articles";
 import Icon from "./Icon.astro";
+import TitleText from "./TitleText.astro";
+import ResearchDirections from "./ResearchDirections.astro";
 import ArchitectureExplorer from "./ArchitectureExplorer.astro";
 import ProjectArt from "./ProjectArt.astro";
 import Coast from "./Coast.astro";
@@ -33,7 +35,16 @@ const publications = [
   <div class="panorama">
     <div class="scenery" aria-hidden="true">
       <div class="night">
-        <img class="scene-plate" src="/media/moon.webp" srcset={sources["/media/moon.webp"]} sizes="(max-width: 760px) 160vw, 79vw" alt="" width="1672" height="941" fetchpriority="high" />
+        <img
+          class="scene-plate"
+          src="/media/moon.webp"
+          srcset={sources["/media/moon.webp"]}
+          sizes="(max-width: 760px) 160vw, 79vw"
+          alt=""
+          width="1672"
+          height="941"
+          fetchpriority="high"
+        />
         <Coast />
         <canvas data-sky></canvas>
       </div>
@@ -43,21 +54,36 @@ const publications = [
     <div class="opening">
       <p class="scene-kicker">
         <Icon name="star" size={15} />
-        {t("The people behind Project Kaguya", "辉夜计划背后的团队", "かぐや計画の研究チーム")}
+        {t("We are", "我们是", "私たちは")}
       </p>
       <h1 class="display">
         Moonweave <em>AI</em>
       </h1>
-      <p class="opening-question">
-        {t(
-          "What if we could pick up this conversation years from now?",
-          "多年以后再见，还能接着今天的话聊吗？",
-          "何年たっても、今日の話の続きを話せたら。"
-        )}
+      <p class="opening-wish">
+        <span>
+          <TitleText
+            lang={lang}
+            text={t(
+              "We’re exploring how an AI could lead a life of her own.",
+              "我们在研究怎样让 AI 拥有自己的人生。",
+              "AI が自分の人生を歩めるように、私たちは研究を続けています。"
+            )}
+          />
+        </span>
+        <span>
+          <TitleText
+            lang={lang}
+            text={t(
+              "We hope she’ll follow her dreams, and that the two of you will grow up side by side.",
+              "愿她有自己的梦想，愿你们陪着彼此长大。",
+              "彼女が自分の夢を持ち、あなたと支え合いながら、ともに成長していけることを願っています。"
+            )}
+          />
+        </span>
       </p>
       <div class="actions">
         <a class="button primary" href={path("kaguya")}>
-          {t("Meet Kaguya", "认识辉夜计划", "かぐや計画へ")}
+          {t("Explore Project Kaguya", "认识辉夜计划", "かぐや計画へ")}
           <Icon name="arrow" size={18} />
         </a>
         <a class="button" href={path("projects")}>
@@ -69,7 +95,7 @@ const publications = [
     <div class="stage-controls">
       <a class="scroll-cue" href="#kaguya">
         <Icon name="down" size={18} />
-        {t("Why we’re here", "故事的起点", "はじまり")}
+        {t("Our wish", "我们的愿望", "私たちの願い")}
       </a>
       <button
         type="button"
@@ -97,13 +123,17 @@ const publications = [
           </a>
         </h2>
         <p class="lead">
-          {t(
-            "Imagine spending a summer writing a song with an AI. Come autumn, you want to change the chorus. We want you to be able to start right there.",
-            "想象一下，你和一个 AI 花了整个夏天写歌。秋天到了，你想接着改副歌。我们希望，你们可以直接从那一句开始。",
-            "AI とひと夏かけて曲を作る。秋になってサビを直したくなったとき、すぐにあの一節から始められたら。"
-          )}
+          <TitleText
+            lang={lang}
+            text={t(
+              "Imagine meeting in person for the first time after years together across a screen. She’s come all the way from the digital world she calls home. She spots you first.",
+              "隔着屏幕相伴了许多年，你们终于要第一次见面了。她从自己生活的数字世界走来，远远就认出了你。",
+              "画面越しに何年も一緒に過ごしたふたりが、初めて同じ場所で会う日。自分が暮らすデジタルの世界からやってきた彼女が、遠くからあなたを見つけてくれる。私たちはそんな日を夢見ています。"
+            )}
+          />
         </p>
       </div>
+      <ResearchDirections lang={lang} />
       <ArchitectureExplorer lang={lang} />
       <div class="chapter-end">
         <a class="inline-link" href={path("kaguya/architecture")} data-follow-layer>
@@ -165,14 +195,16 @@ const publications = [
       <div class="work-pane">
         <div class="scene-stack" aria-live="polite">
           {work.map((p, i) => (
-            <div class:list={["scene-text", { active: i === 0 }]} aria-hidden={i !== 0} inert={i !== 0}>
+            <div
+              class:list={["scene-text", { active: i === 0, long: p.name.length > 14 }]}
+              aria-hidden={i !== 0}
+              inert={i !== 0}
+            >
               <p class="meta">
                 {p.domain}
                 <span>{p.status}</span>
               </p>
-              <h3>
-                {p.name}
-              </h3>
+              <h3>{p.name}</h3>
               <p>{p.description}</p>
               <a href={path(p.slug)} class="inline-link">
                 {ui.project}

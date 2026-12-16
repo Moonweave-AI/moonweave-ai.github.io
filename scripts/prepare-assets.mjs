@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -115,6 +115,35 @@ async function pictures() {
   await writeFile(join(directory, "pictures.ts"), module);
 }
 
+// Let Vite fingerprint the tab icons so cached favicons change with the artwork.
+async function icons() {
+  const svg = await readFile("public/favicon.svg");
+  const raster = (size) => sharp(svg, { density: 288 }).resize(size, size).png().toBuffer();
+  const [small, tab, touch] = await Promise.all([16, 32, 180].map(raster));
+  await Promise.all([
+    writeFile(join(directory, "moonweave-tab.svg"), svg),
+    writeFile(join(directory, "moonweave-tab.png"), tab),
+    writeFile(join(directory, "moonweave-touch.png"), touch)
+  ]);
+
+  // Clients that request /favicon.ico directly can choose a native 16 or 32 px PNG.
+  const images = [small, tab];
+  const header = Buffer.alloc(6 + 16 * images.length);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(images.length, 4);
+  let offset = header.length;
+  for (const [i, png] of images.entries()) {
+    const entry = 6 + 16 * i;
+    header[entry] = header[entry + 1] = png.readUInt32BE(16);
+    header.writeUInt16LE(1, entry + 4);
+    header.writeUInt16LE(32, entry + 6);
+    header.writeUInt32LE(png.length, entry + 8);
+    header.writeUInt32LE(offset, entry + 12);
+    offset += png.length;
+  }
+  await writeFile(join(directory, "favicon.ico"), Buffer.concat([header, ...images]));
+}
+
 export function optimizeAssets() {
   return {
     name: "moonweave-assets",
@@ -122,7 +151,10 @@ export function optimizeAssets() {
       "astro:config:setup": async ({ command }) => {
         if (command === "preview") return;
         await mkdir(directory, { recursive: true });
-        await Promise.all([fonts(command !== "build"), pictures()]);
+        await Promise.all([fonts(command !== "build"), pictures(), icons()]);
+      },
+      "astro:build:done": async ({ dir }) => {
+        await copyFile(join(directory, "favicon.ico"), new URL("favicon.ico", dir));
       }
     }
   };

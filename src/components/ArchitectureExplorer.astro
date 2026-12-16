@@ -32,9 +32,17 @@ const points = layers.map((_, i) => {
       <g class="inner-orbit">
         <circle cx="250" cy="250" r="132" opacity=".18" />
         <g class="bearing">
-          <path d="M194 130.47 A132 132 0 0 1 234 118.97 M266 118.97 A132 132 0 0 1 306 130.47" stroke-width="1.6" stroke-linecap="round" />
+          <path
+            d="M194 130.47 A132 132 0 0 1 234 118.97 M266 118.97 A132 132 0 0 1 306 130.47"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
           <path d="M250 154V133" stroke-dasharray="2 6" stroke-width="2" />
-          <path class="dial-star" d="M250 109 Q251 117 259 118 Q251 119 250 127 Q249 119 241 118 Q249 117 250 109" fill="currentColor" />
+          <path
+            class="dial-star"
+            d="M250 109 Q251 117 259 118 Q251 119 250 127 Q249 119 241 118 Q249 117 250 109"
+            fill="currentColor"
+          />
         </g>
       </g>
     </svg>
@@ -62,17 +70,24 @@ const points = layers.map((_, i) => {
             <LayerFacts layer={layer} lang={lang} />
             <div class="inline-actions">
               {work
-                .filter(
-                  (p) => p.layer === layer.id || (layer.id === "multimodal-interface" && p.id === "virea")
-                )
+                .filter((p) => p.layer === layer.id || (layer.id === "memory-weave" && p.id === "orsus"))
                 .map((p) => (
                   <a href={localizedPath(lang, p.slug)} class="inline-link">
                     {p.name}
                     <Icon name="arrow" size={16} />
                   </a>
                 ))}
-              <a class="inline-link" href={localizedPath(lang, "research/architecture-atlas")}>
-                {t("Design notes", "架构笔记", "設計ノート")}
+              <a
+                class="inline-link"
+                href={
+                  localizedPath(lang, "kaguya/roadmap") +
+                  "#track-" +
+                  copy.roadmapTracks[i] +
+                  "-" +
+                  copy.roadmap[0].year
+                }
+              >
+                {t("Follow this question", "查看五年计划", "この問いの計画へ")}
                 <Icon name="arrow" size={16} />
               </a>
             </div>

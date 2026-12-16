@@ -60,7 +60,11 @@ cells.forEach((cell, i) => {
   });
 });
 function restore() {
-  const index = cells.findIndex((cell) => "#" + cell.id === location.hash);
+  // Old topic links retain the requested year and open the closest continuing question.
+  const hash = location.hash
+    .replace(/^#track-affect-/, "#track-persona-")
+    .replace(/^#track-interface-/, "#track-embodiment-");
+  const index = cells.findIndex((cell) => "#" + cell.id === hash);
   if (index !== -1) show(index);
   else if (location.hash.startsWith("#year-")) {
     const year = years.findIndex((y) => y.textContent === location.hash.slice(6));

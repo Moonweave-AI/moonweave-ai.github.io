@@ -1,4 +1,5 @@
 ---
+import SiteIcons from "@/components/SiteIcons.astro";
 import type { ArticleTranslations } from "@/lib/articles";
 import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
@@ -40,6 +41,7 @@ const canonical = new URL(localizedPath(lang, slug), Astro.site);
 <html lang={lang} data-theme="dark" data-theme-choice="dark">
   <head>
     <meta charset="utf-8" />
+    <SiteIcons />
     <link rel="preload" href={interfaceFont} as="font" type="font/woff2" crossorigin="anonymous" />
     {slug === "home" && <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin="anonymous" />}
     <!-- Keep the first transition frame from capturing just the header. -->
@@ -59,7 +61,6 @@ const canonical = new URL(localizedPath(lang, slug), Astro.site);
         <link rel="alternate" hreflang={l} href={new URL(localizedPath(l, translations?.[l] || slug), Astro.site).href} />
       ))}
     {!slug && <meta name="robots" content="noindex" />}
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={copy.meta.siteName} />
     <meta property="og:title" content={title} />

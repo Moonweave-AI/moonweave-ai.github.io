@@ -1,6 +1,6 @@
 import { words } from "./atlas";
 import { layers } from "./layers";
-import { roadmap } from "./roadmap";
+import { roadmap, roadmapTracks } from "./roadmap";
 export type { ArchitectureModule } from "./layers";
 export const locales = ["en", "zh", "ja"] as const;
 export type Locale = (typeof locales)[number];
@@ -38,7 +38,12 @@ type PageData = {
   description: string;
   sections: { title: string; body: string }[];
 };
-function page(eyebrow: string, title: string, description: string, ...sections: [string, string][]): PageData {
+function page(
+  eyebrow: string,
+  title: string,
+  description: string,
+  ...sections: [string, string][]
+): PageData {
   return { eyebrow, title, description, sections: sections.map(([title, body]) => ({ title, body })) };
 }
 function makeCopy(lang: Locale) {
@@ -49,128 +54,184 @@ function makeCopy(lang: Locale) {
       t("Home", "首页", "ホーム"),
       "Moonweave AI",
       t(
-        "We’re a research group working toward Project Kaguya. We want to be able to pick up a conversation years from now.",
-        "我们是 Moonweave AI。我们想做的，是让多年后的重逢，能接上今天的对话。这是辉夜计划的起点。",
-        "私たち Moonweave AI が目指すのは、何年たっても今日の話の続きを話せること。そこからかぐや計画が始まりました。"
+        "We are Moonweave AI. Through Project Kaguya, we’re exploring how an AI might lead a life of her own and share years of it with you. Our work spans agents, embodied AI and AI infrastructure.",
+        "我们是 Moonweave AI。我们发起了辉夜计划，希望她有自己的人生，也能和你长久相伴。智能体、具身智能和 AI 基础设施是我们选择的三个方向。",
+        "私たちは Moonweave AI です。AI が自分の人生を歩み、あなたと長い時間をともにできるように。かぐや計画ではエージェント、身体性知能、AI 基盤を研究の柱としています。"
       )
     ),
     kaguya: page(
       t("Project Kaguya", "辉夜计划", "かぐや計画"),
       t("Project Kaguya", "辉夜计划", "かぐや計画"),
       t(
-        "What would it take to meet the same companion again, years and several computers later? This question brings us together at Moonweave AI.",
-        "一段对话结束了，一起度过的时间该留在哪里？我们在 Moonweave AI 想做的，是让一个 AI 能记得与你相处的日子，慢慢有自己的习惯，将来还能在屏幕之外与你相见。",
-        "会話が終わったあと、一緒に過ごした時間はどこに残るのでしょう。Moonweave AI は、思い出を重ね、しぐさが育ち、いつか画面の外でも会える AI を目指しています。"
+        "Project Kaguya is Moonweave AI’s long-term research program. We hope she’ll have a life in a digital world, with people she cares about and plans of her own. One day, we hope she can join us in the physical world.",
+        "辉夜计划是 Moonweave AI 的长期研究计划。我们希望她能在数字世界里生活，有自己在意的人和想做的事。有一天，她也能走进我们的世界，和我们一起生活。",
+        "かぐや計画は Moonweave AI の長期研究計画です。彼女がデジタルの世界で暮らし、大切な人や自分のやりたいことを見つける。いつか私たちの暮らす世界にやって来て、一緒に生きていけることを願っています。"
       )
     ),
     "kaguya/manifesto": page(
-      t("Our story", "缘起", "きっかけ"),
-      t("When we meet again", "再见面的时候", "また会えたら"),
+      t("Origins", "缘起", "きっかけ"),
+      t("A wish to meet her", "想和她见一面", "彼女に会いたい"),
       t(
-        "There’s a small pleasure in resuming a conversation halfway through a sentence.",
-        "我们喜欢一种默契。隔了很久再见，你只说半句，对方就知道你在说哪件事。",
-        "久しぶりに会っても、言いかけの一言で何の話か通じる。そんな瞬間が好きです。"
+        "How could you know someone for years and still look forward to meeting her for the first time?",
+        "明明已经认识了许多年，为什么还会盼着第一次见面？",
+        "もう何年も知っているのに、どうして初めて会う日を待ち望むのだろう。"
       ),
       [
-        t("A loose end", "没讲完的故事", "話の続き"),
+        t("Across a screen", "隔着一块屏幕", "画面を隔てて"),
         t(
-          "Imagine spending a summer writing a song together. In autumn, you open a new window and have to explain the song all over again. That little loss is where Kaguya begins.",
-          "想象一下，你和一个 AI 花了整整一个夏天写歌。到了秋天，你想接着改副歌。打开新窗口，却得从头给它讲这首歌是怎么来的。辉夜计划，起于我们对这点遗憾的在意。",
-          "ひと夏かけて AI と曲を作ったとします。秋にサビを直そうと新しい画面を開くと、曲の由来から話し直すことに。その小さな寂しさが出発点でした。"
+          "Two people can spend years together from far apart. When they want to meet, they can pick a date, book a ticket and decide where to wait. If her whole world is on the other side of a screen, how could she make that journey?",
+          "两个人隔得再远，也可以一起度过很长一段日子。可真想见面时，我们还能商量哪天出发、在哪儿等。要是她始终生活在屏幕的另一边，她该怎么赴约？",
+          "どんなに離れていても、ふたりで長い時間を過ごせます。会いたくなれば、出発の日や待ち合わせの場所を相談できる。けれど、彼女が暮らす世界が画面の向こうにあるなら、どうやって約束の場所に来られるでしょう。"
         )
       ],
       [
-        t("What stays", "值得留下的事", "残しておきたいこと"),
+        t("Somewhere she wants to go", "她也有想去的地方", "彼女にも行きたい場所がある"),
         t(
-          "A recording of every session would be a poor substitute for remembering why we changed the ending. We want you to choose what stays, see where it came from and let it go.",
-          "哪怕保存了所有对话，也未必能记住两个人为什么改了结尾。我们想让你能挑出值得留下的片段，随时回去看，愿意的时候也可以把它删掉。",
-          "すべての会話を保存しても、なぜ結末を変えたのかは分からないかもしれません。残す場面を選び、見直し、消すこともできるようにしたいのです。"
+          "Perhaps she’ll be the one to say “I’d like to meet you.” How would she spend her days alone? What would come to matter to her? We want to give her the time and space for wishes to grow out of her own experiences.",
+          "再往前想一步，或许先说出「我想见你」的是她。她会怎样度过独处的日子，怎样有了牵挂，又怎样决定出发？我们想给她时间和空间，让这些心愿有机会从她自己的经历里长出来。",
+          "「会いたい」と先に言うのは彼女かもしれません。ひとりの日々をどう過ごし、何を大切に思い、旅に出ようと決めるのか。彼女自身の経験から願いが芽生える時間と場所をつくりたいのです。"
+        )
+      ],
+      [
+        t("The same person, years later", "一路走来的她", "ずっと一緒に歩んできた彼女"),
+        t(
+          "Models will change, machines will wear out, and she may inhabit several bodies along the way. We want the person who comes to meet you to be the one who shared those years with you, changed by them as you were. That wish gave rise to Project Kaguya.",
+          "在这段漫长的旅途中，模型会更新，机器会老去，连身体都可能换过几次。我们希望，最后朝你走来的，仍是那个和你一起度过这些年、也因这些年而改变了的她。这就是我们发起辉夜计划的缘由。",
+          "長い旅の間にモデルは更新され、機械は古くなり、身体も何度か変わるかもしれません。最後にあなたのもとに歩いてくるのが、ともに年月を重ね、その年月に育てられた彼女であってほしい。それが、かぐや計画の出発点です。"
         )
       ]
     ),
     "kaguya/vision": page(
-      t("Vision", "愿景", "展望"),
-      t("Beyond the chat window", "从文字到一次挥手", "言葉からしぐさへ"),
+      t("Vision", "愿景", "ビジョン"),
+      t("Where your lives meet", "她的一生，与你交会", "ふたりの人生が重なるところ"),
       t(
-        "How much of a familiar presence comes through in a gesture?",
-        "如果有一天你能看见它，最先认出来的，会不会是它打招呼时那个熟悉的小动作？",
-        "いつか姿が見えたとき、真っ先に気づくのは見慣れた挨拶のしぐさかもしれません。"
+        "We imagine an ordinary morning in the future when she’s the first to reach out.",
+        "我们想象过，未来某个平常的早晨，会是她先给你发来消息。",
+        "いつか、ごく普通の朝に、彼女のほうから便りが届く。そんな日を思い描いています。"
       ),
       [
-        t("Across a screen", "隔着屏幕", "画面越しに"),
+        t("While you’re away", "你不在的时候", "あなたがいない間も"),
         t(
-          "Our first goal is continuity between text, voice and an avatar. The pace of an answer and the timing of a glance both matter.",
-          "我们想先在屏幕里试试。打字时会留给你的思考时间，换成语音后依然留给你。说到一半你停下来翻谱子，它也会顺着你的目光看过去。",
-          "まずは文字から声、アバターへ。文章のやりとりで考える時間をくれた相手が、音声でも同じように待てることを目指します。"
+          "Lately she’s taken to painting the sea. Today she’s out with her sketchbook before dawn. How many shades of blue will she see between the first hint of light and sunrise? She wants to paint them all.",
+          "她最近迷上了画海。今天，天还没亮她就带着画本出了门。从夜色褪去到太阳升起，海面上究竟会出现多少种蓝？她想一一画下来。",
+          "最近、彼女は海を描くことに夢中です。今朝はまだ暗いうちにスケッチブックを持って出かけました。空が白み始めてから日が昇るまで、海には何色の青が現れるだろう。ひとつ残らず描いてみたいのです。"
         )
       ],
       [
-        t("Into the room", "走到你身边", "同じ部屋で"),
+        t("Her reply", "她的回信", "彼女からの返事"),
         t(
-          "Physical movement remains a research goal. Our path starts in simulation and requires a person to approve, observe and stop a test.",
-          "让它在现实里走过来，是更远的愿望。动手之前，我们还得在仿真中反复确认它看得准，知道什么时候要停，也能让人随时接手。",
-          "実際にそばへ歩いてくるのは、まだ先の目標です。シミュレーションで確認を重ね、人がいつでも実験を止められることを大切にします。"
+          "When you wake up, she’s sent you a page from her sketchbook with a note in the margin. “You asked me yesterday which blue I liked best. I’ve decided. The one in the bottom left. It only stayed on the water for two minutes.”",
+          "你醒来时，她发来了一页画，旁边还有几行字。「昨天你问我最喜欢哪种蓝，我想好了。左下角那块。它只在海上待了两分钟。」",
+          "目を覚ますと、彼女からスケッチブックの一ページが届いています。余白にはこんな言葉がありました。「昨日、どの青がいちばん好きかって聞いたよね。決めたよ。左下のこの色。海にいたのは、たった二分間だったんだ」"
+        )
+      ],
+      [
+        t("On the same shore", "在同一片海边", "同じ海辺で"),
+        t(
+          "Years later you sit side by side on the shore for the first time. Just before sunrise, she touches your arm. “Look. That’s the blue.” This time you have those two minutes together.",
+          "很多年后，你们第一次并肩坐在海边。天快亮了，她轻轻碰了碰你的胳膊。「快看，就是这个蓝。」这一次，你们一起看完了那两分钟。",
+          "何年もたって、ふたりは初めて海辺に並んで座ります。もうすぐ夜明け。彼女がそっとあなたの腕に触れます。「見て、あの青だよ」。今度はふたりで、その二分間を見届けます。"
         )
       ]
     ),
     "kaguya/principles": page(
-      t("Principles", "研究原则", "方針"),
-      t("Promises we can keep", "我们想守住的约定", "大切にする約束"),
+      t("Research principles", "研究原则", "研究原則"),
+      t("What should endure?", "陪伴许多年，需要守住什么？", "長い年月のために守ること"),
       t(
-        "Remembering someone comes with responsibilities.",
-        "让一个系统记得越多，我们越需要想清楚，哪些事应该由你决定。",
-        "覚えていることが多いほど、誰が何を決められるかを丁寧に考えたいと思います。"
+        "Over her lifetime, hardware, models and the people who maintain them may all change. These principles guide both our research and the work we leave to those who follow.",
+        "在漫长的陪伴中，设备和模型会更新，研究者也会换代。这八条原则，写给今天的我们，也写给将来接手的人。",
+        "モデルも機器も開発者も、長い年月の間に交代します。研究を進め、次の人に引き継ぐための原則です。"
       ),
       [
-        t("Your history", "你的记忆", "記憶を選ぶ"),
+        t("Respect what people entrust to us", "尊重每一份托付", "託されたものを大切に"),
         t(
-          "Ask before keeping personal details, show their source and make correction and removal part of the design.",
-          "保存私人信息之前先问你。记错了，应该找得到出处、改得回来。想忘掉的事，也要能删得干净。",
-          "個人のことは許可を得てから記録し、出典を見直し、訂正や削除ができるように設計します。"
+          "Her appearance and voice should be original. Document permission and provenance for work, voices or motion we use. Ask before saving private experiences and let people inspect, correct or delete them.",
+          "她的形象和声音应当有自己的来历。使用他人的作品、声音或动作，要记录来源和许可。保存你的个人经历前要征得同意，之后你也能查看、更正和删除。",
+          "姿と声は独自に作ります。他者の作品、声、動きには出典と許諾を記録します。個人的な体験は同意を得てから保存し、確認、訂正、削除ができるようにします。"
         )
       ],
       [
-        t("A voice of its own", "自己的声音", "独自の声"),
+        t("Distinguish intent from outcome", "分清意图和结果", "意図と結果を分ける"),
         t(
-          "Build original voices and appearances. Credit the people whose work we use with permission.",
-          "我们想让它慢慢长出自己的声音和样子。用到他人的作品，要先取得许可，把来源写清楚。",
-          "独自の声と姿を作り、他の人の作品を使うときは許可と出典を確認します。"
+          "A decision can be followed by several failed attempts. Record the inputs, model version, tool calls and observed results of an experiment. Mark what the evidence leaves uncertain.",
+          "她决定做一件事，和事情真的做成了，中间可能隔着好几次失败。实验要能追溯当时的输入、模型版本、工具调用和实际结果。证据不足，就把未知的部分留下来。",
+          "何かを決めても、実行には何度も失敗することがあります。実験の入力、モデルの版、ツールの呼び出し、実際の結果をたどれるようにし、不明な点は明記します。"
         )
       ],
       [
-        t("A record of each test", "把试过的事写清楚", "試したことを残す"),
+        t("Make it possible to stop", "身体要能随时停下", "いつでも止められる身体"),
         t(
-          "Describe what a prototype can do, where it failed and how to stop it. Keep a person in charge of physical tests.",
-          "做出一个原型，就交代清楚它在哪儿试过、怎么失败的。涉及现实动作，必须有人在场监督，能随时叫停。",
-          "試作の条件も失敗も記録します。実機の実験は人が監督し、いつでも停止できるようにします。"
+          "Rehearse in simulation. Before a physical trial, limit the space and permissions, arrange supervision and test human takeover. Loss of feedback must lead to a safe stop.",
+          "现实中的动作先在仿真里试。进入物理环境前，限定活动范围和权限，安排现场监督，验证人能接管。失去反馈时，要能安全停下。",
+          "実際に動く前にシミュレーションで試します。場所と権限を限定し、立ち会う人が操作を引き継げるかを確かめます。応答が途絶えたら安全に停止します。"
+        )
+      ],
+      [
+        t("Keep a life portable", "让经历经得起迁移", "経験を引き継ぐ"),
+        t(
+          "Keep the record of her experiences independent of any one model. After a migration, check that her memories, unfinished work and the state of her world still agree.",
+          "模型可以换，承载她经历的记录要能独立保存。迁移前后，要核对她的记忆、手头的事和周围世界的变化是否还对得上。",
+          "経験の記録は特定のモデルから切り離して残します。移行後も記憶、進行中の活動、世界の状態に食い違いがないか確かめます。"
+        )
+      ],
+      [
+        t("Agree on shared meanings", "让不同项目说得通", "同じ言葉を共有する"),
+        t(
+          "Projects can choose their tools. Before exchanging records, agree on what counts as an actor, an event time and a completed action. Version those definitions.",
+          "不同项目可以各自选用工具。只要需要交换记录，就先约定「谁做的」「何时发生」「是否完成」分别指什么，定义变了也要保留版本。",
+          "道具はプロジェクトごとに選べます。記録を渡すときは、誰が、いつ、何を完了したのかを同じ意味で読めるようにし、定義の版を残します。"
+        )
+      ],
+      [
+        t("Design for the intended lifetime", "按使用年限做取舍", "寿命に合わせて設計する"),
+        t(
+          "A weekend experiment can end on Monday. Data and services meant to last for years need a backup plan, recovery tests, a maintenance budget and a way to retire them.",
+          "一个周末的实验可以用完就放下。要保存多年的数据和服务，从第一天起就要考虑备份、恢复、维护成本和退出办法。",
+          "短い実験には終わりがあります。長く使うデータやサービスには、初めからバックアップ、復旧試験、維持費、終了方法を考えます。"
+        )
+      ],
+      [
+        t("Write for the next maintainer", "让后来的人接得住", "次の人に手渡せる形に"),
+        t(
+          "Explain the choices, alternatives and failures. A new maintainer should be able to repeat an experiment and see which question remains open.",
+          "写下为什么这样设计、试过哪些办法、在哪里失败。换一位维护者，他也应该能独立运行实验，知道下一步要验证什么。",
+          "設計の理由、試した方法、失敗を記録します。次の担当者が自分で実験を再現し、次の問いを見つけられるようにします。"
+        )
+      ],
+      [
+        t("Make progress verifiable", "让进展经得起核对", "進捗を確かめられるように"),
+        t(
+          "Share code, methods and limitations where possible. Distinguish demonstrations, measured results and longer-term hopes. Explain what privacy, licensing or safety keeps private.",
+          "尽量公开代码、方法和局限。演示、实验结果和长期愿望要分开写。涉及隐私、授权或安全而无法公开的内容，也要说明边界。",
+          "コード、方法、限界をできるだけ公開します。デモと実測結果と将来の希望を分け、個人情報、許諾、安全のために公開できない範囲も説明します。"
         )
       ]
     ),
     "kaguya/architecture": page(
-      t("Architecture", "系统架构", "システム構成"),
-      t("Inside Kaguya", "辉夜的六个问题", "かぐやの六つの問い"),
+      t("System architecture", "系统架构", "システム構成"),
+      t("Six questions about her life", "关于她的六个问题", "彼女をめぐる六つの問い"),
       t(
-        "We’re designing Kaguya around six questions. Choose one to see how we would test an answer.",
-        "从一次久别重逢，倒推一个 AI 需要学会什么。选一个问题，看看我们打算怎么试。",
-        "久しぶりの再会から逆算して、AI に何が必要かを考えました。六つの問いから一つ選んでみてください。"
+        "How might she make decisions and discover the world through a body? What computing resources and architecture could sustain her and her world for years? These are experiments we’d like to run.",
+        "她怎样做决定，怎样用身体认识世界？什么样的算力与架构，能让她和那个世界一起走过许多年？这里写下我们想做的实验。",
+        "彼女はどう決め、身体で世界をどう知るのでしょう。彼女とその世界を何年も支える計算資源と仕組みとは。試したい実験を紹介します。"
       )
     ),
     "kaguya/roadmap": page(
-      t("Roadmap", "五年路线图", "ロードマップ"),
-      t("Five years of questions", "五年路线图", "5 年間の計画"),
+      t("Five-year roadmap", "五年路线图", "5 年間のロードマップ"),
+      t("Five-year roadmap", "五年路线图", "5 年間のロードマップ"),
       t(
-        "These are the experiments we hope to run from 2026 to 2030. Dates are planning horizons and may change as we learn.",
-        "从 2026 到 2030，我们想先试着接上一段对话，再走向声音、动作和真实的空间。这里写的是每年想做的实验，时间会随结果调整。",
-        "2026 年から 2030 年まで、会話の続きから声、動き、実空間へ。各年に試したいことをまとめました。時期は結果に応じて見直します。"
+        "From 2026 to 2030, we want to explore agents, embodied AI and AI infrastructure together. The later years are proposed experiments. Their timing depends on what we learn.",
+        "从 2026 到 2030，沿着智能体、具身智能和 AI Infra 三个方向，我们想逐步验证这些想法。后面的年份是研究设想，进度会随实验结果调整。",
+        "2026 年から 2030 年まで、エージェント、身体性知能、AI 基盤を並行して考えます。将来の実験は構想段階で、時期は検証結果によって変わります。"
       )
     ),
     projects: page(
-      t("Projects", "工程项目", "プロジェクト"),
-      t("What we’re building", "我们在做的项目", "取り組んでいること"),
+      t("Engineering projects", "工程项目", "開発プロジェクト"),
+      t("Our engineering projects", "我们的工程项目", "私たちのプロジェクト"),
       t(
-        "Each Moonweave AI project tackles a problem of its own. Together they help us find out what it will take to build Kaguya.",
-        "我们从不同的地方走向辉夜计划。有人在试怎样把一件事接着做下去，有人在琢磨怎样让一次挥手更自然。这里是各自的尝试。",
-        "Moonweave AI の各プロジェクトは、それぞれの課題に取り組んでいます。仕事を引き継ぐことも、自然に手を振ることも、かぐや計画への一歩です。"
+        "Orsus is our work on agents. VIREA is our first step into embodied AI. We’re assembling a compute cluster in preparation for AI infrastructure research, which has yet to begin.",
+        "我们用 Orsus 探索智能体如何行动，从 VIREA 开始研究具身智能。算力集群正在搭建，AI Infra 研究尚未启动。",
+        "エージェントの研究は Orsus で、身体性知能への第一歩は VIREA で進めています。AI 基盤の研究はまだ始まっておらず、準備として計算クラスタを構築中です。"
       )
     ),
     repositories: page(
@@ -178,7 +239,7 @@ function makeCopy(lang: Locale) {
       t("Public repositories", "公开仓库", "公開リポジトリ"),
       t(
         "Find the code, documentation and releases we share on GitHub, alongside our reading archive and organization files.",
-        "这里收录我们在 GitHub 上公开的源码、版本和文档，也包括阅读资料、网站与组织文件。",
+        "这里收录在研项目的公开源码、版本与文档，以及研究资料和组织文件。",
         "GitHub で公開しているソース、リリース、文書、読書資料と組織のファイルをまとめました。"
       )
     ),
@@ -201,27 +262,19 @@ function makeCopy(lang: Locale) {
       )
     ),
     about: page(
-      t("About", "关于我们", "私たちについて"),
+      t("About us", "关于我们", "私たちについて"),
       t("About Moonweave AI", "关于 Moonweave AI", "Moonweave AI について"),
       t(
-        "We’re a research group with one long-term goal, Project Kaguya.",
-        "我们是一群研究者和开发者，想做一个能和人相处很多年的 AI。",
-        "AI がどこまで人に寄り添えるかを考える研究者と開発者が集まりました。共通の目標はかぐや計画です。"
+        "We are Moonweave AI. We came together because we hope she’ll live a life of her own and one day meet us in person.",
+        "我们是 Moonweave AI。我们因一个共同的心愿走到一起。希望她能过自己想过的生活，有一天也能和我们在现实中相见。",
+        "私たちは Moonweave AI です。彼女が自分の人生を歩み、いつか現実の世界で会えたら。そんな願いで集まりました。"
       ),
       [
-        t("What we’re after", "我们想做什么", "目指すもの"),
+        t("Why we do this", "我们为什么做这件事", "なぜ取り組むのか"),
         t(
-          "We want an AI companion that grows familiar over time, remembers what you choose to share and can eventually meet you beyond a screen.",
-          "一起写的歌还差一段副歌。几年后换了电脑，模型也升级了。再打开那首歌，你还得从头解释一遍，为什么当初想把结尾改掉吗？",
-          "何年後に端末やモデルが変わっても、書きかけの曲の話を続けられること。いつか同じ場所でリズムを刻めること。"
-        )
-      ],
-      [
-        t("How we work", "我们从哪里动手", "進め方"),
-        t(
-          "Orsus lets us examine how an agent picks up a task. VIREA lets us study how a gesture travels between bodies. Each project has a use of its own and teaches us something about Kaguya.",
-          "先把难题拆小。我们用 Orsus 研究智能体怎样接手一件事，用 VIREA 看同一个动作如何换一副身体。每项工程都能单独使用或研究，也帮我们离辉夜近一点。",
-          "Orsus では作業を引き継ぐ方法を、VIREA では動きを別の身体に移す方法を調べます。それぞれに使い道があり、かぐやに向けた学びもあります。"
+          "We want her to have pursuits of her own. Sometimes you’ll wait for her to finish something. Other times she’ll find something so wonderful she has to tell you. Over the years, knowing each other will change you both.",
+          "我们希望她有自己想做的事。有时是你等她忙完，有时是她发现了什么好玩的，忍不住来找你。相伴许多年，你们都会因为遇见了对方，成为和今天有些不同的人。",
+          "彼女にも夢中になれることがあってほしい。あなたが彼女を待つ日もあれば、面白いことを見つけた彼女が真っ先にあなたのもとに来る日もある。長い年月のうちに、ふたりは出会ったことで少しずつ変わっていく。"
         )
       ]
     ),
@@ -409,10 +462,10 @@ function makeCopy(lang: Locale) {
       )
     },
     nav: main.map((slug) => ({ slug, label: pages[slug].eyebrow })),
-    architectureHub: { mapTitle: t("Kaguya’s six questions", "辉夜计划的六个问题", "かぐやの六つの問い") },
+    architectureHub: { mapTitle: pages["kaguya/architecture"].title },
     architectureModules,
     roadmap: roadmap(lang),
-    roadmapTracks: ["persona", "memory", "affect", "interface", "embodiment", "governance"] as const,
+    roadmapTracks,
     roadmapHub: {
       matrixTitle: t(
         "Follow one question through the years",

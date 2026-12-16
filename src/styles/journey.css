@@ -97,10 +97,6 @@
   height: 95%;
   filter: drop-shadow(0 0 8px currentColor);
 }
-.art-cantilune {
-  color: #ecc1ff;
-  background: radial-gradient(ellipse, #351b4b, transparent 70%), #080717;
-}
 .art-ontotect {
   color: #9cf9da;
   background: radial-gradient(ellipse, #0e3e41, transparent 70%), #040a16;

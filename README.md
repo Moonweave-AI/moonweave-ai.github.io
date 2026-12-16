@@ -1,8 +1,8 @@
 # Moonweave AI
 
-这里是 Moonweave AI 的三语官网。实现 **Kaguya Project（辉夜计划）** 是这个组织共同的长期目标。Orsus、VIREA 等工程项目分别由 Moonweave AI 推进。每个项目有自己的问题和进度，网站也说明了这些尝试能为辉夜带来什么。
+这里是 Moonweave AI 的三语官网。实现 **Kaguya Project（辉夜计划）** 是这个组织共同的长期目标。Orsus、VIREA 等工程项目分别由 Moonweave AI 推进。每个项目有自己的问题和进度，网站也说明了这些尝试能为辉夜计划带来什么。
 
-首页从我们想解决的问题讲起。访客可以先认识辉夜计划，再从六个问题找到相关工程，也可以从项目直接查看代码和研究动机。公开仓库、工程项目与研究主题各自维护。
+首页从她自己的生活和彼此陪伴的愿望讲起。「辉夜计划」用作研究计划的正式名称，叙述她的生活时使用「她」。智能体、具身智能和 AI Infra 是并列的研究方向。Orsus 是目前的智能体项目，VIREA 是具身探索的起点。算力集群正在搭建，AI Infra 研究尚未启动。六个研究问题与工程项目分别维护，未来实验与已公开进展分开表述。
 
 ## 当前状态
 
@@ -93,9 +93,9 @@ pnpm preview
 | --- | --- |
 | `/home/` | 组织首页，入口分别通往辉夜计划与工程项目 |
 | `/kaguya/` | `manifesto/`、`vision/`、`principles/`、`architecture/`、`roadmap/` |
-| `/kaguya/architecture/` | 六个研究问题在当前页面切换，`#layer-0` 至 `#layer-5` 分别定位到人格、记忆、情绪、感知、具身和安全 |
+| `/kaguya/architecture/` | 六个研究问题在当前页面切换，`#layer-0` 至 `#layer-5` 分别定位到自主、记忆、算力、世界、具身和安全 |
 | `/kaguya/roadmap/` | 年份通过 `#year-2026` 至 `#year-2030` 定位。研究图使用 `#track-memory-2027` 等地址保存方向和年份 |
-| `/projects/` | `orsus/`、`virea/`、`cantilune/`、`agent-ontology/`、`ontotect/`、`axiolune/`。代码索引保留独立地址 `/repositories/` |
+| `/projects/` | `orsus/`、`virea/`、`agent-ontology/`、`ontotect/`、`axiolune/`。代码索引保留独立地址 `/repositories/` |
 | `/research/` | 图文画廊和紧凑列表，文章链接为 `{slug}/`。用 `?view=list` 分享列表，`?note=media-provenance` 分享选读。手机可以横滑切换选读。跨年时可按年份筛选。 |
 | `/moonlog/` | 按月回顾开发日志，文章链接为 `{slug}/`。用 `?month=2026-06` 分享一个月的记录。 |
 | `/about/` | 用 `#explore-virea` 等锚点选中工程，查看其研究方向。用 `#question-media-provenance` 等锚点分享正在讨论的问题。组织信息包括 `/governance/`、`/accessibility/`、`/contact/`。治理说明在同页展示署名、数据、实验安全及插图来源 |

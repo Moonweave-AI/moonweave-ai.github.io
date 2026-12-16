@@ -133,7 +133,7 @@
 }
 .exp-list {
   display: grid;
-  grid-template-rows: repeat(6, minmax(60px, 1fr));
+  grid-template-rows: repeat(var(--projects), minmax(60px, 1fr));
 }
 .exp-list button {
   display: flex;
@@ -300,7 +300,7 @@
   grid-template-rows: repeat(4, auto);
   align-content: center;
 }
-/* Let all six translations size the same tracks, even when inactive. */
+/* Let all project descriptions size the same tracks, even when inactive. */
 .exp-notes section {
   display: grid;
   grid-area: 1 / 1 / -1 / -1;
@@ -431,7 +431,7 @@
     grid-template-columns: minmax(114px, 42%) 1fr 34%;
   }
   .exp-list {
-    grid-template-rows: repeat(6, minmax(49px, 1fr));
+    grid-template-rows: repeat(var(--projects), minmax(49px, 1fr));
   }
   .exp-list button {
     font-size: clamp(0.84rem, 4vw, 0.96rem);

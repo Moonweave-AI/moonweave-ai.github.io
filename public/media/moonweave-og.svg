@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
-  <title id="title">Kaguya Moonweave Project</title>
+  <title id="title">Moonweave AI · Project Kaguya</title>
   <desc id="desc">Original moonlit AI systems visual with woven threads and architecture nodes.</desc>
   <defs>
     <radialGradient id="moon" cx=".43" cy=".38" r=".45">
@@ -38,8 +38,8 @@
     <circle cx="739" cy="508" r="8"/>
     <circle cx="1010" cy="468" r="7"/>
   </g>
-  <text x="72" y="190" fill="#f7f1e8" font-family="Georgia, 'Times New Roman', serif" font-size="70" font-weight="600">Kaguya</text>
-  <text x="72" y="270" fill="#f7f1e8" font-family="Georgia, 'Times New Roman', serif" font-size="70" font-weight="600">Moonweave Project</text>
-  <text x="76" y="334" fill="#a7adbd" font-family="Segoe UI, sans-serif" font-size="28">Weaving virtual personhood into embodied intelligence.</text>
-  <text x="76" y="522" fill="#aeefff" font-family="Cascadia Code, monospace" font-size="24">Moonweave AI · original systems · labeled media · clear boundaries</text>
+  <text x="72" y="190" fill="#f7f1e8" font-family="Georgia, 'Times New Roman', serif" font-size="70" font-weight="600">Moonweave AI</text>
+  <text x="72" y="270" fill="#f7f1e8" font-family="Georgia, 'Times New Roman', serif" font-size="70" font-weight="600">Project Kaguya</text>
+  <text x="76" y="334" fill="#a7adbd" font-family="Segoe UI, sans-serif" font-size="28">We hope she’ll have a life of her own and share it with you.</text>
+  <text x="76" y="522" fill="#aeefff" font-family="Cascadia Code, monospace" font-size="24">Agents · Embodied AI · AI infrastructure</text>
 </svg>

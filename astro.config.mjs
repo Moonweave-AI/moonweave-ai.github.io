@@ -26,7 +26,7 @@ export default defineConfig({
     mdx(),
     sitemap({
       filter: (url) =>
-        !/^\/(zh|ja|en)\/(project|architecture|roadmap)\/|\/(?:kaguya\/architecture|governance)\/[^/]+\//.test(
+        !/^\/(zh|ja|en)\/(project|projects\/cantilune|architecture|roadmap)\/|\/(?:kaguya\/architecture|governance)\/[^/]+\//.test(
           new URL(url).pathname
         )
     })

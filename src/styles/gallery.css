@@ -26,12 +26,10 @@
   grid-column: span 5;
   --shine: #70eadb;
 }
-.project-feature#cantilune {
+.project-feature:nth-child(n + 3) {
   grid-column: span 4;
-  --shine: #e9aeff;
 }
 .project-feature#agent-ontology {
-  grid-column: span 8;
   --shine: #7ba9ff;
 }
 .project-feature#ontotect {
@@ -199,8 +197,11 @@
   }
 }
 @media (max-width: 1000px) {
-  .case-grid .project-feature:is(#cantilune, #agent-ontology, #orsus, #virea) {
+  .case-grid .project-feature:is(#orsus, #virea, :nth-child(n + 3)) {
     grid-column: span 6;
+  }
+  .case-grid .project-feature:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .feature-copy .meta {
     font-size: 0.78rem;

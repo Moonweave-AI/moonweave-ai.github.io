@@ -1,0 +1,84 @@
+---
+import TitleText from "./TitleText.astro";
+import type { Locale } from "@/i18n/site";
+import { words } from "@/i18n/atlas";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = words(lang);
+---
+
+<dl class="directions">
+  <div>
+    <dt>{t("Agents", "Agent · 智能体", "Agent · エージェント")}</dt>
+    <dd>
+      <TitleText
+        lang={lang}
+        text={t(
+          "How does her personality shape her day? What might make her reach out to you first?",
+          "她的性格怎样影响每天的选择？什么时候，她会主动来找你聊天？",
+          "彼女の性格は日々の選択にどう表れるでしょう。どんなときに自分からあなたに話しかけたくなるのでしょうか。"
+        )}
+      />
+    </dd>
+  </div>
+  <div>
+    <dt>{t("Embodied AI", "具身智能", "身体性知能")}</dt>
+    <dd>
+      <TitleText
+        lang={lang}
+        text={t(
+          "Starting with a virtual body, we study how she might sense her surroundings, express herself and one day share our physical world.",
+          "从虚拟身体到现实中的相遇，她怎样感知周围，又怎样回应你？",
+          "仮想の身体から始めて、周囲を感じ、自分を表現し、いつかあなたと同じ現実の世界で暮らすための研究です。"
+        )}
+      />
+    </dd>
+  </div>
+  <div>
+    <dt>{t("AI Infrastructure", "AI Infra · 基础设施", "AI Infra · 計算基盤")}</dt>
+    <dd>
+      <TitleText
+        lang={lang}
+        text={t(
+          "Both she and her world need computing power. How can we keep them running for years, even as the machines beneath them change?",
+          "怎样调度算力，支撑她和整个世界？设备换了几代，她的生活怎样延续？",
+          "彼女とその世界の両方を動かす計算資源が必要です。機器が入れ替わっても、暮らしが何年も続く仕組みを考えます。"
+        )}
+      />
+    </dd>
+  </div>
+</dl>
+<style>
+  .directions {
+    margin: clamp(2.5rem, 5vw, 5rem) auto clamp(3rem, 6vw, 6rem);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.6rem, 4.5vw, 6rem);
+    max-width: 75rem;
+  }
+  dt {
+    color: var(--text);
+    font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+    font-weight: 550;
+    line-height: 1.4;
+  }
+  dd {
+    margin: 0.75rem 0 0;
+    color: var(--muted);
+    line-height: 1.85;
+    text-wrap: balance;
+  }
+  @media (max-width: 760px) {
+    .directions {
+      grid-template-columns: 1fr;
+      max-width: 31rem;
+    }
+    dd {
+      margin-top: 0.4rem;
+    }
+  }
+</style>

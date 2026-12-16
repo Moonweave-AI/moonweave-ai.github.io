@@ -3,7 +3,7 @@ import { words } from "@/i18n/atlas";
 import type { Locale } from "@/i18n/site";
 
 export const organization = "https://github.com/Moonweave-AI";
-export const snapshotDate = "2026-12-15";
+export const snapshotDate = "2026-12-16";
 
 // Public default branches checked on snapshotDate. A source version is not a release.
 export function repositories(lang: Locale) {
@@ -23,9 +23,9 @@ export function repositories(lang: Locale) {
       status: "v0.1.0-beta.1",
       link: "/releases/tag/v0.1.0-beta.1",
       description: t(
-        "A plugin-based workspace for AI agents. Run tools, delegate tasks and replay sessions on desktop, web or the command line.",
-        "在桌面、网页或命令行里和智能体一起做事。任务中途停下，还能回看它做过的每一步。",
-        "プラグインで構成するエージェントの作業環境。デスクトップ、Web、CLI でツールの実行、タスクの委任、セッションの再生ができます。"
+        "An open-source agent workspace and runtime. Choose a model, connect tools and work with an agent on a task across sessions.",
+        "开源的智能体工作台和运行框架。你可以为智能体选择模型、接入工具，和它一起完成一项跨越多次会话的工作。",
+        "オープンソースのエージェント用ワークスペースと実行基盤です。モデルとツールを選び、複数のセッションにまたがる仕事を一緒に進められます。"
       )
     },
     {
@@ -36,9 +36,9 @@ export function repositories(lang: Locale) {
       status: t("Source 0.4.0", "源码 0.4.0", "ソース 0.4.0"),
       link: "/blob/main/doc/releases/current.en.md",
       description: t(
-        "Give an avatar a voice and movement. Retarget generated motion to VRM and VRChat rigs and inspect the result frame by frame.",
-        "让虚拟形象开口、转身、挥手。把同一段动作交给不同的骨架，逐帧比较哪里变了。",
-        "音声と動きでアバターを表現。生成したモーションを VRM と VRChat の骨格に合わせ、フレームごとに確認できます。"
+        "VIREA brings speech and motion together for virtual characters. A character can wait until she finishes a movement before speaking.",
+        "让虚拟角色说话、转身、走动。VIREA 把语言、声音和身体动作放在同一条时间线上，让一句话能等到动作完成再说出口。",
+        "バーチャルキャラクターのことば、声、動きをひとつの時間軸で扱います。動作が終わってから台詞を話すこともできます。"
       )
     },
     {
@@ -49,9 +49,9 @@ export function repositories(lang: Locale) {
       resource: "https://moonweave-ai.github.io/moonweave-ai-agent-schema/",
       status: t("Graph explorer", "图谱浏览器", "グラフビューア"),
       description: t(
-        "Explore how agents, actions and resources relate. A single YAML hierarchy drives the JSON model and the interactive graph.",
-        "从一个智能体出发，沿着图谱看看它能做什么、要用哪些资源。",
-        "単一の YAML 階層から JSON と対話型グラフを生成し、エージェントと行動、資源の関係をたどります。"
+        "A shared vocabulary for agents, memory, tools and actions, with a graph for readers and structured data for software.",
+        "为智能体、记忆、工具和行动之间的关系建立一套共同的定义，供人阅读，也供程序使用。",
+        "エージェント、記憶、ツール、行動の関係を、人にもプログラムにも読める共通の語彙で表します。"
       )
     },
     {
@@ -62,21 +62,9 @@ export function repositories(lang: Locale) {
       resource: "https://www.npmjs.com/package/@moonweave-ai/ontotect",
       status: t("Preview 0.1.2", "预览版 0.1.2", "プレビュー 0.1.2"),
       description: t(
-        "Twenty skills for coding agents to design, review, repair and validate ontologies using RDF, OWL and SHACL.",
-        "把本体建模、审查和修复拆成 20 项技能，让编程智能体帮人找出定义之间的矛盾。",
-        "RDF、OWL、SHACL の設計からレビュー、修正、検証まで、コーディングエージェント向けの 20 のスキル。"
-      )
-    },
-    {
-      id: "cantilune-prelude",
-      name: "Cantilune Prelude",
-      domain: domains.agents,
-      date: "2026-08-27",
-      status: t("Experiment", "实验原型", "実験段階"),
-      description: t(
-        "An experiment in tracing agent coordination through three kinds of records that capture who acted, what happened and what changed.",
-        "试着用尽量少的记录，还原一次协作里谁做了什么、留下了什么。",
-        "主体、活動、実体の 3 種類の記録から、誰が何を行い、何が変わったかを追跡する実験です。"
+        "A toolkit of 20 ontology engineering skills for coding agents, covering modelling, version comparison and validation.",
+        "给编程智能体用的本体工程工具集，提供从概念建模、版本比较到规则验证的 20 项技能。",
+        "概念の設計、版の比較、規則の検証など、コーディングエージェント向けのオントロジー開発スキルを 20 種類収録しています。"
       )
     },
     {
@@ -107,7 +95,7 @@ export function repositories(lang: Locale) {
       id: "moonweave-ai.github.io",
       name: "moonweave-ai.github.io",
       domain: domains.commons,
-      date: "2026-06-08",
+      date: "2026-12-15",
       status: t("Public site", "公开网站", "公開サイト"),
       description: t(
         "Source for this multilingual site, its five-year research plan, architecture notes, policies and engineering journal.",
@@ -136,7 +124,7 @@ export function repositories(lang: Locale) {
 }
 
 // Product identity and repository identity deliberately stay independent.
-export const projectIds = ["orsus", "virea", "cantilune", "agent-ontology", "ontotect", "axiolune"] as const;
+export const projectIds = ["orsus", "virea", "agent-ontology", "ontotect", "axiolune"] as const;
 export type ProjectId = (typeof projectIds)[number];
 
 export function projects(lang: Locale) {
@@ -164,57 +152,43 @@ export function projects(lang: Locale) {
       repo: "orsus",
       art: "orsus",
       domain: agents,
-      layer: "memory-weave",
-      question: t("Where did we leave off?", "上次，我们做到哪儿了？", "どこまで進んだっけ？"),
+      layer: "persona-kernel",
+      question: t(
+        "How does an agent follow through?",
+        "交给智能体的事，它怎样一步步做完？",
+        "任せた仕事をどうやり遂げるか"
+      ),
       approach: t(
-        "Open a previous session to see which tools ran and what came back. Orsus brings tools, model providers and session storage into a single workspace as plugins. Its first desktop beta is a developer preview.",
-        "想接着昨天的任务做，先打开旧会话，看它调用了哪些工具、拿到了什么结果。Orsus 把模型、工具和会话存储都做成插件。首个桌面测试版已经可以下载，适合开发者试用。",
-        "昨日のセッションを開き、どのツールを使い何が返ったかを振り返ります。モデル、ツール、履歴の保存をプラグインにした作業環境で、デスクトップ版は開発者向けのベータです。"
+        "In Orsus a model chooses a tool, reads the result and decides what to do next. It can delegate part of the task to another agent. Plugins let you swap models, tools and session storage. After an interruption, inspect what ran and resume the saved session.",
+        "在 Orsus 里，模型可以决定下一步调用哪个工具，读到结果后再继续，也可以把一部分工作交给另一个智能体。模型、工具和会话存储都能通过插件替换。任务中断后，可以回看上一步实际做了什么，再从保存的会话继续。",
+        "Orsus ではモデルがツールを選び、結果を見て次の行動を決めます。一部の作業を別のエージェントにも任せられます。モデル、ツール、保存先はプラグインで交換でき、中断時には実行内容を確かめてから再開できます。"
       ),
       connection: t(
-        "A session history gives us a way to trace a decision. Kaguya asks the harder question of which moments should survive between sessions and who gets to edit them.",
-        "Orsus 留下了工作经过，让我们有机会追问一条记忆从哪儿来。到了辉夜，这个问题还得再走一步。哪些事值得带到下一次对话，谁可以改掉它们？",
-        "作業の記録があれば判断の経緯をたどれます。かぐやでは、次の会話に何を残し、誰が直せるかまで考えます。"
+        "Orsus lets us retrace how an agent completes a task. In Project Kaguya we want to go back one step. What might she start on her own, and how would her personality and experiences shape that choice?",
+        "用 Orsus 可以回看智能体完成一件事的过程。辉夜计划还要往前追问一步。没人布置任务时，她会自己去做什么？她的性格和经历又会怎样影响这个选择？",
+        "Orsus ではエージェントが仕事を終えるまでの過程をたどれます。かぐや計画ではその一歩前も考えます。何も頼まれていないとき、自分から何を始めるのか。性格や経験はその選択にどう表れるのでしょう。"
       )
     },
     virea: {
       name: "VIREA",
       repo: "virea",
       art: "virea",
-      domain: t("Embodiment", "具身与动作", "身体と動き"),
+      domain: t("Embodied AI", "具身智能", "身体性知能"),
       layer: "embodiment-bridge",
       question: t(
-        "What makes a wave familiar?",
-        "换一副身体，还能认出那次挥手吗？",
-        "身体が変わっても、同じ手の振り方になる？"
+        "When she says “I’m here,” has she arrived?",
+        "她说「到了」的时候，真的走到了吗？",
+        "「着いた」と言うとき、本当に着いた？"
       ),
       approach: t(
-        "Compare the original motion with its VRM or VRChat playback. Scrub to the moment a foot slips or a hand turns the wrong way. The source is at 0.4.0 and the film release includes the editable project.",
-        "把原始动作和 VRM 或 VRChat 里的动作并排回放。如果脚底打滑、手腕转错了方向，就退回那一帧，找出差异从哪儿开始。源码版本是 0.4.0，演示影片另附可编辑工程。",
-        "元の動きと VRM や VRChat での再生を比べます。足が滑ったり手首が逆に曲がったら、そのコマに戻って原因を探せます。ソースは 0.4.0 で、映像には編集用のプロジェクトもあります。"
+        "A plan to walk somewhere still needs a result from the virtual body. If the motion fails, VIREA holds back any line that depends on it, such as “I’m here.” Developers can also compare playback across skeletons to check foot placement frame by frame.",
+        "在 VIREA 里，写进动作计划的「走过去」，还要等虚拟身体回报执行结果。如果动作失败，依赖它的那句「到了」就会被拦下。开发者也可以对照不同骨架的回放，逐帧检查落脚的位置。",
+        "歩く予定を立てた後、仮想の身体から実行結果が届くのを待ちます。動作が失敗すれば、それを前提にした「着いた」という台詞も止まります。骨格ごとの再生を見比べ、足の着く位置もコマ単位で確認できます。"
       ),
       connection: t(
-        "We recognize people by their gestures as much as their words. VIREA gives us a place to study which parts of a gesture carry across different virtual bodies.",
-        "有些人隔着很远，一看走路的样子就认得出来。我们想借 VIREA 弄清楚，换一副虚拟身体时，怎样留下这些熟悉的小动作。",
-        "歩き方だけで遠くからでも分かる人がいます。別のアバターに移っても、どんなしぐさがその人らしさを伝えるのかを探ります。"
-      )
-    },
-    cantilune: {
-      name: "Cantilune",
-      repo: "cantilune-prelude",
-      domain: agents,
-      layer: "safety-governance",
-      status: t("Prelude · prototype", "Prelude 实验原型", "Prelude・試作"),
-      question: t("Who made that change?", "几个人一起改稿，最后这句是谁改的？", "この一行を直したのは誰？"),
-      approach: t(
-        "Cantilune explores how people, tools and agents coordinate. The public Prelude experiment records who took part, what happened and what each step produced. Follow a draft backwards from the final version to its sources.",
-        "Cantilune 研究人、工具和智能体如何分工。公开的原型叫 Cantilune Prelude。它试着用参与者、发生的过程和留下的东西，把一份稿子从定稿一路追回最初的材料。",
-        "人とツール、エージェントの協働を扱います。公開の試作 Cantilune Prelude では、参加者、出来事、成果物を記録し、原稿を完成版から出発点までたどります。"
-      ),
-      connection: t(
-        "If Kaguya works with other agents, we need to tell a suggestion from an approved change. A record of the handoff helps us ask where permission was given.",
-        "将来辉夜要请别的智能体帮忙，谁提了建议、谁同意动手、谁真正改了稿，都应该能分清。Prelude 让我们尝试把交接的过程留下来。",
-        "かぐやが誰かに仕事を頼むとき、提案と許可と実行を区別するため、引き継ぎの記録を試しています。"
+        "VIREA is our first step into embodied AI. We hope she’ll sense what her body actually did and adapt when something goes wrong. These experiments use virtual bodies. Perception, control and safety in the physical world remain open questions.",
+        "VIREA 是我们研究具身智能的起点。我们希望她能感到自己做了什么，在事情没有如愿发生时改变动作。眼下的实验在虚拟身体上进行，真实环境中的感知、控制和安全仍待验证。",
+        "VIREA は身体性知能への第一歩です。自分の身体がどう動いたかを感じ、思いどおりにいかなければ動きを変えられるように。今は仮想の身体で試し、現実での知覚、制御、安全性は今後の課題です。"
       )
     },
     "agent-ontology": {
@@ -223,19 +197,19 @@ export function projects(lang: Locale) {
       domain: semantics,
       layer: "memory-weave",
       question: t(
-        "Do we mean the same thing?",
-        "说到「任务」，我们指的是同一件事吗？",
-        "同じ「タスク」の話をしている？"
+        "How do we tell a plan from a past action?",
+        "「打算做」和「做过了」怎么区分？",
+        "予定と実行をどう区別するか"
       ),
       approach: t(
-        "Explore how an agent, a task and a tool relate in the graph. A tree of definitions in YAML supplies both the diagram and the JSON other programs can read.",
-        "从图谱里找到一个智能体，沿着连线看看它和任务、工具有什么关系。图谱和程序读取的 JSON 来自同一套 YAML 定义，改一处就有了共同的依据。",
-        "グラフ上でエージェントからタスクやツールへのつながりをたどれます。図とプログラム用の JSON は同じ YAML 定義から作られます。"
+        "We define concepts and their relationships in YAML. A compiler checks parent references and generates JSON for software and an interactive graph from the same definitions.",
+        "我们在 YAML 文件里定义概念和它们的关系。编译工具检查上级概念是否存在，再从同一份定义生成程序读取的 JSON 和供人浏览的图谱。",
+        "概念と関係を YAML に記述し、コンパイラで上位概念への参照を確かめます。同じ定義からプログラム用の JSON と閲覧用グラフを生成します。"
       ),
       connection: t(
-        "A remembered event can lose its meaning if a new tool reads it differently. A shared vocabulary lets us ask what must stay stable when the tools change.",
-        "同一段往事，换个工具来读，意思就可能变了。研究一套共用的词汇，是想让辉夜多年后仍能读懂当初那条记录。",
-        "道具が変わると、過去の出来事の読み方も変わりかねません。何年後も記録を読み取れるよう、共通の語彙を試しています。"
+        "Years from now, a different model may read the same records. We want it to distinguish what she experienced, what someone told her and what she planned to do.",
+        "多年后换了模型，她还能读懂当初留下的记录吗？我们希望不同系统都分得清她亲历的事、别人告诉她的事，还有她打算做的事。",
+        "何年後にモデルが変わっても、彼女が経験したこと、人から聞いたこと、これからしたいことの違いを読み取れるようにしたいのです。"
       )
     },
     ontotect: {
@@ -249,14 +223,14 @@ export function projects(lang: Locale) {
         "定義を変えたら何が変わる？"
       ),
       approach: t(
-        "Ontotect offers 20 skills for coding agents to build and review ontologies. A review can follow a definition through RDF, OWL and SHACL to find a conflict and check a fix.",
-        "写代码的智能体可以用 Ontotect 的 20 项技能来建立、审查和修补本体。例如，修改一个概念后，沿着 RDF、OWL 和 SHACL 中的关系检查有没有矛盾，修好再验证一次。",
-        "開発エージェント用に、オントロジーの構築や点検を行う 20 のスキルを提供します。RDF、OWL、SHACL で定義の矛盾を探し、修正後に確かめます。"
+        "Ontotect can flag a label shared by two concepts, compare the triples added to or removed from an RDF graph and check the result against SHACL constraints. Maintainers decide whether the concepts belong together.",
+        "例如，两种概念用了同一个名称。Ontotect 可以找出重名项，比较两版本的 RDF 图中增删了哪些关系，再按 SHACL 约束检查修改后的数据。哪些概念应该合并，仍由维护者判断。",
+        "同名の概念を検出し、RDF グラフの版ごとに追加や削除を比較して、SHACL の制約で検証できます。概念を統合するかは保守担当者が判断します。"
       ),
       connection: t(
-        "Someone’s usual choice and their decision today can differ. Kaguya needs a way to distinguish those concepts. Ontotect helps us test the rules used to describe them.",
-        "「我平常喜欢」和「我今天决定」有时是两回事。要让辉夜分得清它们，我们得先把概念写准确，再用工具检查规则有没有互相打架。",
-        "普段の好みと今日の決断は違うことがあります。かぐやが両者を区別できるよう、概念を表す規則に矛盾がないかを調べます。"
+        "What she likes and what she chose today deserve separate records. Ontotect helps us examine changes to definitions that could silently alter how a past decision is read.",
+        "「她喜欢什么」和「她今天选了什么」值得分开记录。Ontotect 让我们练习怎样检查定义的变化，避免一次改动悄悄改变旧记录的含义。",
+        "好みと今日の選択は別々に残したい情報です。定義の変更で過去の選択の意味まで変わってしまわないように、差分を確かめる方法を探ります。"
       )
     },
     axiolune: {
@@ -265,9 +239,9 @@ export function projects(lang: Locale) {
       layer: "safety-governance",
       status: t("Pre-alpha", "早期预研", "初期研究"),
       description: t(
-        "A study of how financial research connects data, models and decisions.",
-        "在金融研究中，试着把数据、模型和决策的来龙去脉连起来。",
-        "金融研究で、データとモデル、判断のつながりを調べます。"
+        "A financial research and operations platform exploring how one ontology can connect market data, research, models, portfolios, risk and decisions.",
+        "以本体为核心的金融研究与运营平台，探索如何把市场数据、研究、模型、组合、风险与决策联系起来。",
+        "市場データ、調査、モデル、ポートフォリオ、リスク、意思決定を共通のオントロジーで結ぶ金融研究・運用プラットフォームの構想です。"
       ),
       question: t(
         "Can we retrace a conclusion?",
@@ -275,14 +249,14 @@ export function projects(lang: Locale) {
         "判断の根拠をたどれる？"
       ),
       approach: t(
-        "The project is exploring a common way to describe market data, models, risk and decisions. The public organization profile describes the intended scope. There is no public release linked here.",
-        "同枢尝试用一套共同的定义描述市场数据、模型、风险和决策。目前处在早期预研阶段，组织简介里有公开的方向说明。",
-        "市場データ、モデル、リスクと判断を共通の定義で表す試みです。まだ初期段階で、組織の紹介に研究の方向を掲載しています。"
+        "Axiolune follows a judgement from research to controlled execution. Shared definitions of evidence, models and risk limits help frame two questions. What supports a proposal, and who may act on it?",
+        "同枢关注一项判断从研究到执行的过程。用同一套定义描述证据、模型和风险限制，就能追问一项建议依据了什么，谁有权决定下一步。",
+        "調査から管理された実行までを追います。根拠、モデル、リスク制限を同じ語彙で表し、提案の根拠と、次の判断を下せる人を確かめるための研究です。"
       ),
       connection: t(
-        "When a conclusion changes, a person should be able to ask which evidence changed with it. That question also matters for a companion that learns over years.",
-        "如果今天的判断变了，能不能说清楚是因为多了哪条证据？我们也想把这个问题带给辉夜，让它能解释自己为什么改变看法。",
-        "結論が変わったとき、どの根拠が変わったのか。長く学ぶかぐやにも、自分の判断の変化を説明できてほしいと考えています。"
+        "Axiolune has its own goals. It raises a question about authority that matters to Project Kaguya too. She can form her own judgement, but whose consent should she seek when an action affects someone else?",
+        "同枢有自己的研究目标。我们也想把这里关于权限的问题带回辉夜计划。她可以形成自己的判断，当行动会影响别人时，还需要征得谁的同意？",
+        "同枢には独自の研究目的があります。権限についての問いは、かぐや計画にもつながります。自分で判断しても、行動がほかの人に影響するときには誰の同意が必要でしょう。"
       )
     }
   };

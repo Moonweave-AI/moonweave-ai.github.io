@@ -32,7 +32,9 @@ const outline = headings.filter((h) => h.depth <= 3);
         <span></span>
         <time datetime={d.date.toISOString()}>{formatDate(lang, d.date)}</time>
       </p>
-      <h1><TitleText lang={lang} text={d.title} /></h1>
+      <h1>
+        <TitleText lang={lang} text={d.title} />
+      </h1>
       <div class="paper-byline">
         <span>
           {d.readingMinutes} {copy.ui.readingTime}
@@ -51,7 +53,10 @@ const outline = headings.filter((h) => h.depth <= 3);
     <aside class="article-toc" aria-label={copy.ui.toc}>
       {outline.length > 0 && (
         <details class="contents">
-          <summary>{copy.ui.toc}<Icon name="chevron" size={16} /></summary>
+          <summary>
+            {copy.ui.toc}
+            <Icon name="chevron" size={16} />
+          </summary>
           {outline.map((h, i) => (
             <a href={"#" + h.slug}>
               <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
@@ -60,23 +65,23 @@ const outline = headings.filter((h) => h.depth <= 3);
           ))}
         </details>
       )}
-        <button
-          type="button"
-          class="copy-paper enhanced"
-          data-copy-paper
-          data-done={t("Link copied", "已复制链接", "コピーしました")}
-          data-copy={t("Copy article link", "复制文章链接", "記事のリンクをコピー")}
-        >
-          <Icon name="copy" size={16} />
-          <span role="status">{t("Copy article link", "复制文章链接", "記事のリンクをコピー")}</span>
-        </button>
-        <input
-          type="text"
-          aria-label={t("Article link", "文章链接", "記事のリンク")}
-          readonly
-          hidden
-          data-paper-address
-        />
+      <button
+        type="button"
+        class="copy-paper enhanced"
+        data-copy-paper
+        data-done={t("Link copied", "已复制链接", "コピーしました")}
+        data-copy={t("Copy article link", "复制文章链接", "記事のリンクをコピー")}
+      >
+        <Icon name="copy" size={16} />
+        <span role="status">{t("Copy article link", "复制文章链接", "記事のリンクをコピー")}</span>
+      </button>
+      <input
+        type="text"
+        aria-label={t("Article link", "文章链接", "記事のリンク")}
+        readonly
+        hidden
+        data-paper-address
+      />
     </aside>
     <div class="article-prose" id="read">
       <Content />
@@ -84,6 +89,19 @@ const outline = headings.filter((h) => h.depth <= 3);
         <Icon name="arrow" class="reverse" size={16} />
         {copy.pages[kind].eyebrow}
       </a>
+      <script is:inline>
+        // The links can be clicked before the deferred navigation module runs.
+        if (document.referrer) {
+          const source = new URL(document.referrer);
+          const listing = document.querySelector(".return-articles");
+          if (source.origin === location.origin && source.pathname === listing.pathname && source.search) {
+            for (const link of document.querySelectorAll("a[data-parent], a[data-return]")) {
+              if (link.origin === source.origin && link.pathname === source.pathname)
+                link.search = source.search;
+            }
+          }
+        }
+      </script>
     </div>
   </div>
   {related.length > 0 && (
@@ -100,7 +118,9 @@ const outline = headings.filter((h) => h.depth <= 3);
   const contents = document.querySelector<HTMLDetailsElement>(".contents");
   if (contents) {
     const desktop = matchMedia("(min-width: 761px)");
-    const adjust = () => { contents.open = desktop.matches; };
+    const adjust = () => {
+      contents.open = desktop.matches;
+    };
     adjust();
     desktop.addEventListener("change", adjust);
   }

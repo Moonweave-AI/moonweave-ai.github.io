@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Moonweave AI is the organization. Bringing Project Kaguya to life is its long-term goal. Each engineering project has a specific question, public status and an explanation of what its work might teach us about Kaguya. The connections between them describe research intent. Verify actual integrations independently before claiming them.
+Moonweave AI is the organization. Bringing Project Kaguya to life is its long-term goal. Each engineering project has a specific question, public status and an explanation of what its work might contribute to Project Kaguya. Use the project name for the research program. Refer to her with pronouns when describing her life. The connections between them describe research intent. Verify actual integrations independently before claiming them.
 
 ## Visual idea
 

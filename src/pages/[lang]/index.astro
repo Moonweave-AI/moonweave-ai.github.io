@@ -1,4 +1,5 @@
 ---
+import SiteIcons from "@/components/SiteIcons.astro";
 import { isLocale, locales, type Locale } from "@/i18n/site";
 
 export function getStaticPaths() {
@@ -14,6 +15,7 @@ const target = `/${lang}/home/`;
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
+    <SiteIcons />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Moonweave AI</title>
     <meta http-equiv="refresh" content={`0; url=${target}`} />

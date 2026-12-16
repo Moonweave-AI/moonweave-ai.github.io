@@ -1,17 +1,26 @@
 import { siteCopy, localizedPath, policyIds, type Locale } from "@/i18n/site";
-import { layerIds } from "@/i18n/layers";
 import { projects } from "./projects";
 
-// Only former public URLs belong here. No component links to these routes.
+// Old topic names resolve to the closest current question. New topics use
+// the architecture page directly and never need nested redirect pages.
+const formerTopics = {
+  "persona-kernel": 0,
+  "memory-weave": 1,
+  "affect-runtime": 0,
+  "multimodal-interface": 4,
+  "embodiment-bridge": 4,
+  "safety-governance": 5
+};
 export const legacyRoutes: Record<string, string> = {
   project: "kaguya",
+  "projects/cantilune": "projects",
   "project/manifesto": "kaguya/manifesto",
   "project/vision": "kaguya/vision",
   "project/principles": "kaguya/principles",
   architecture: "kaguya/architecture",
   roadmap: "kaguya/roadmap",
   ...Object.fromEntries(
-    layerIds.flatMap((id, i) =>
+    Object.entries(formerTopics).flatMap(([id, i]) =>
       ["architecture/", "kaguya/architecture/"].map((path) => [path + id, "kaguya/architecture#layer-" + i])
     )
   ),
@@ -25,7 +34,9 @@ export function topSection(slug: string) {
 }
 export function navigation(lang: Locale) {
   const copy = siteCopy[lang];
-  const names = new Map<string, string>(Object.entries(copy.pages).map(([path, page]) => [path, page.eyebrow]));
+  const names = new Map<string, string>(
+    Object.entries(copy.pages).map(([path, page]) => [path, page.eyebrow])
+  );
   const work = projects(lang);
   for (const p of work) names.set(p.slug, p.name);
   const link = (slug: string) => ({ slug, label: names.get(slug), url: localizedPath(lang, slug) });

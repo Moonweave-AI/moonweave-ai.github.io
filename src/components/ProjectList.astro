@@ -79,7 +79,7 @@ const domains = [...new Set(projects.map((p) => p.domain))];
   </div>
   <div class="source-note">
     <p>
-      {t("Public repositories as of", "公开仓库核对日期", "公開リポジトリの確認日")}{" "}
+      {t("Last checked", "最近核对", "最終確認日")}{" "}
       <time datetime={snapshotDate}>{snapshotDate}</time>
     </p>
     <a class="inline-link" href={organization}>

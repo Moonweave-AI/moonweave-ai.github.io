@@ -3,6 +3,7 @@ import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
 import { labels, words } from "@/i18n/atlas";
 import Icon from "./Icon.astro";
 import PageHead from "./PageHead.astro";
+import ResearchDirections from "./ResearchDirections.astro";
 import ArchitectureExplorer from "./ArchitectureExplorer.astro";
 interface Props {
   lang: Locale;
@@ -27,16 +28,14 @@ const path = (slug: string) => localizedPath(lang, slug);
 </PageHead>
 <section class="wrap section letter" data-reveal>
   <div>
-    <h2>
-      {t("Some stories take years to finish.", "有的故事，要用很多年才能讲完。", "何年もかけて紡ぐ物語。")}
-    </h2>
+    <h2>{t("A day of her own", "她会怎样过这一天？", "彼女はどんな一日を過ごす？")}</h2>
   </div>
   <div>
     <p class="lead">
       {t(
-        "We chose the name Kaguya for the hope of meeting again. At Moonweave AI we’re starting small, with a half-written song, a conversation interrupted, a gesture you remember.",
-        "我们把它叫作「辉夜」，因为喜欢那个久别之后，仍然想办法再见一面的愿望。要走到这一步，我们想先从一首没写完的歌、一次中断的对话、一个熟悉的动作开始。",
-        "いつかもう一度会いたい。そんな願いから「かぐや」と名付けました。まずは書きかけの曲、途切れた会話、見慣れたしぐさから始めます。"
+        "We hope she’ll follow her own interests, even on days when no one calls. One evening a message from her might arrive. “Remember that little path we talked about? I followed it all the way today. You were right. It really does lead to the sea.”",
+        "我们希望，即使一整天都没人找她，她也能照自己的性子，做些自己喜欢的事。也许傍晚你会收到她的消息。「还记得上次那条小路吗？我今天沿着它一直走。你猜对了，尽头真的是海。」",
+        "誰からも声がかからない日も、彼女には自分らしく、好きなことをして過ごしてほしい。ある日の夕方、彼女からこんな連絡が届くかもしれません。「この前の小道、覚えてる？　今日、最後まで歩いてみたよ。あなたの言うとおり、ほんとに海に出たよ」"
       )}
     </p>
     <div class="inline-actions">
@@ -58,11 +57,12 @@ const path = (slug: string) => localizedPath(lang, slug);
         <Icon name="arrow" />
       </a>
     </div>
+    <ResearchDirections lang={lang} />
     <ArchitectureExplorer lang={lang} />
   </div>
 </section>
 <section class="wrap section letter" data-reveal>
-  <h2>{t("Where do we start?", "我们从哪儿开始？", "どこから始める？")}</h2>
+  <h2>{t("Where are we now?", "我们走到了哪一步？", "今、どこまで来たのか")}</h2>
   <div>
     <p class="lead">{copy.pages.projects.description}</p>
     <div class="inline-actions">

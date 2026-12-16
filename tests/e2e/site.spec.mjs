@@ -17,7 +17,7 @@ for (const lang of languages) {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const paths = new Set(pages(lang).map((path) => "/" + lang + "/" + path));
-    expect(paths.size).toBeGreaterThanOrEqual(28);
+    expect(paths.size).toBeGreaterThanOrEqual(27);
     for (const path of paths) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(200);
@@ -94,7 +94,7 @@ test("navigation, global search and same-page project filters", async ({ page })
   await page.getByRole("button", { name: "Embodiment", exact: true }).click();
   await expect(page.locator(".repo-row:visible")).toHaveCount(1);
   await page.getByRole("button", { name: "All", exact: true }).click();
-  await expect(page.locator(".repo-row:visible")).toHaveCount(9);
+  await expect(page.locator(".repo-row:visible")).toHaveCount(8);
   await page.keyboard.press("Control+k");
   await search.getByRole("searchbox").fill("qwerty-none");
   await expect(search.getByRole("status")).toBeVisible();
@@ -174,7 +174,7 @@ test("reduced motion avoids engine download and preserves project browsing", asy
   await page.getByRole("button", { name: "Next project" }).click();
   await expect(page.locator(".scene-text.active h3")).toHaveText("VIREA");
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator(".scene-text.active h3")).toHaveText("Cantilune");
+  await expect(page.locator(".scene-text.active h3")).toHaveText("Moonweave Agent Ontology");
   await expect(page.locator("[data-motion]")).toBeHidden();
   expect(downloads).toEqual([]);
 });

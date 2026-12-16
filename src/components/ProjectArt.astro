@@ -5,11 +5,11 @@ interface Props {
   project: Project;
 }
 const { project: p } = Astro.props;
-const kind = ["cantilune", "agent-ontology", "ontotect", "axiolune"].indexOf(p.id);
-const count = kind === 1 ? 18 : 36;
+const kind = p.id;
+const count = kind === "agent-ontology" ? 18 : 36;
 const points = Array.from({ length: count }, (_, i) => {
   const a = (i * Math.PI * 2) / count;
-  const r = kind === 1 ? (i % 3 === 1 ? 72 : 128) : 115;
+  const r = kind === "agent-ontology" ? (i % 3 === 1 ? 72 : 128) : 115;
   return { x: r * Math.cos(a), y: r * Math.sin(a), a: (i * 360) / count, i };
 });
 ---
@@ -22,15 +22,7 @@ const points = Array.from({ length: count }, (_, i) => {
       <g class="engraving">
         {points.map(({ x, y, a, i }) => (
           <>
-            {kind === 0 && (
-              <ellipse
-                rx="124"
-                ry={26 + Math.sin(i * 0.4) * 14}
-                transform={`rotate(${a}) translate(0 20)`}
-                opacity=".7"
-              />
-            )}
-            {kind === 1 && (
+            {kind === "agent-ontology" && (
               <>
                 <path
                   d={`M${x} ${y}L${points[(i + 4) % count].x} ${points[(i + 4) % count].y} L0 0`}
@@ -39,7 +31,7 @@ const points = Array.from({ length: count }, (_, i) => {
                 <circle cx={x} cy={y} r={i % 3 === 1 ? 5 : 2.8} fill="currentColor" />
               </>
             )}
-            {kind === 2 && (
+            {kind === "ontotect" && (
               <rect
                 x="-92"
                 y="-92"
@@ -50,7 +42,7 @@ const points = Array.from({ length: count }, (_, i) => {
                 opacity=".8"
               />
             )}
-            {kind === 3 && (
+            {kind === "axiolune" && (
               <path
                 d={`M-145 ${45 - y * 0.26} Q-100 ${-64 - x * 0.3} -24 ${-32 + y * 0.36} T145 ${-45 + x * 0.35}`}
                 opacity=".65"

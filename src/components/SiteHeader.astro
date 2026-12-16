@@ -24,6 +24,7 @@ const themes = [
   ["system", "monitor", copy.ui.themeSystem]
 ] as const;
 const articles = (await Promise.all([getArticles(lang, "research"), getArticles(lang, "moonlog")])).flat();
+const programTerms = "Project Kaguya 辉夜计划 かぐや計画";
 const index = [
   ...projects(lang).map((p) => ({
     title: p.name,
@@ -37,7 +38,7 @@ const index = [
     url: localizedPath(lang, path),
     terms: [
       page.eyebrow,
-      path.startsWith("kaguya") ? "Kaguya 辉夜 かぐや" : "",
+      path.startsWith("kaguya") ? programTerms : "",
       path === "moonlog" ? "Moonlog" : "",
       path === "repositories" ? "GitHub code 源码" : ""
     ].join(" ")
@@ -46,7 +47,7 @@ const index = [
     title: l.title,
     group: link("kaguya/architecture").label,
     url: localizedPath(lang, l.slug),
-    terms: [l.shortTitle, l.layer, l.id, "Kaguya"].join(" ")
+    terms: [l.shortTitle, l.layer, l.id, programTerms].join(" ")
   })),
   ...copy.governanceControls.map((p) => ({
     title: p.title,
