@@ -6,10 +6,17 @@ import { translation } from "./locale-position";
 
 onPage("site", (signal) => {
   const root = document.documentElement;
-  // Local fragments must fire hashchange for the roadmap, the question
-  // dial and the repository filter. The client router otherwise uses pushState.
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'))
-    link.dataset.astroReload = "";
+  // Keep fragment entries in Astro's history so Back can restore a page
+  // after a language change. For same-page links Astro emits a stateless
+  // popstate with a stored entry instead of the native hashchange.
+  window.addEventListener(
+    "popstate",
+    (event) => {
+      if (event.state === null && history.state !== null && location.hash)
+        window.dispatchEvent(new HashChangeEvent("hashchange", { newURL: location.href }));
+    },
+    { signal },
+  );
   const header = document.querySelector<HTMLElement>("[data-header]")!;
   const menus = Array.from(header.querySelectorAll<HTMLDetailsElement>("[data-menu]"));
   const search = document.querySelector<HTMLDialogElement>("[data-search]")!;

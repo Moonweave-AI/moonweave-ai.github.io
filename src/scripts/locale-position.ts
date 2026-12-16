@@ -91,6 +91,21 @@ document.addEventListener("astro:before-swap", (event) => {
   const language = event.sourceElement?.closest("[data-language]:not([data-index-fallback])");
   translation = language ? selections() : undefined;
   const locate = language && bookmark();
+  // Astro navigates to the fragment immediately after the swap. In WebKit
+  // that scroll can land after our reading position has already been restored.
+  // Keep the deep link in history, without asking the browser to scroll to it.
+  if (language && event.to.hash) {
+    const hash = event.to.hash;
+    event.to.hash = "";
+    document.addEventListener(
+      "astro:after-swap",
+      () => {
+        event.to.hash = hash;
+        history.replaceState(history.state, "", event.to.href);
+      },
+      { capture: true, once: true },
+    );
+  }
   document.addEventListener(
     "astro:after-swap",
     () => {

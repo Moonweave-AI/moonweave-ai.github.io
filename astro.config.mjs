@@ -6,16 +6,26 @@ import { optimizeAssets } from "./scripts/prepare-assets.mjs";
 export default defineConfig({
   site: "https://moonweave-ai.github.io",
   output: "static",
+  // Preserve the spaces between inline elements in multilingual copy.
+  compressHTML: true,
   prefetch: { defaultStrategy: "hover", prefetchAll: false },
   devToolbar: { enabled: false },
   vite: {
-    build: {
-      rollupOptions: {
-        output: {
-          manualChunks(id) {
-            // Keep the rendering engine cacheable between scene revisions.
-            if (id.endsWith("/three/build/three.core.js")) return "three-core";
-            if (id.endsWith("/three/build/three.module.js")) return "three-renderer";
+    // Playwright writes HTML snapshots here while the dev server is running.
+    server: { watch: { ignored: ["**/.verification/**"] } },
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              // Keep the rendering engine cacheable between scene revisions.
+              codeSplitting: {
+                groups: [
+                  { name: "three-core", test: /\/three\/build\/three\.core\.js$/, priority: 2 },
+                  { name: "three-renderer", test: /\/three\/build\/three\.module\.js$/, priority: 1 }
+                ]
+              }
+            }
           }
         }
       }

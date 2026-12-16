@@ -56,11 +56,14 @@ test("one lake survives exploration, time changes, keyboard return and reduced m
   expect(errors).toEqual([]);
 });
 
-test("the soundscape is opt-in, produces a signal, and keeps one playing context across the site until muted", async ({
+test("the soundscape keeps one opt-in signal across the site or stays hidden without Web Audio", async ({
   page,
 }) => {
   test.setTimeout(70000);
   await page.addInitScript(() => {
+    // Probe before site code runs. Some WebKit builds ship without Web Audio.
+    window.hasWebAudio = typeof AudioContext === "function";
+    if (!window.hasWebAudio) return;
     const connect = AudioNode.prototype.connect;
     AudioNode.prototype.connect = function (destination, ...rest) {
       if (destination === this.context.destination) {
@@ -75,29 +78,42 @@ test("the soundscape is opt-in, produces a signal, and keeps one playing context
   await page.goto("/en/home/");
   const audio = page.locator("[data-audio]");
   const state = () => page.evaluate(() => window.lakeMonitor?.context.state);
-  await expect(audio).toBeVisible();
+  const supported = await page.evaluate(() => window.hasWebAudio);
+  expect(typeof supported).toBe("boolean");
+  await expect(page.locator("[data-sky].ready")).toBeVisible();
   expect(await state()).toBeUndefined();
-  await audio.click();
-  await expect.poll(state).toBe("running");
-  await page.mouse.click(760, 606);
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const analyser = window.lakeMonitor;
-        const samples = new Float32Array(analyser.fftSize);
-        analyser.getFloatTimeDomainData(samples);
-        return samples.some((value) => Math.abs(value) > 0.001);
-      }),
-    )
-    .toBe(true);
+  if (supported) {
+    await expect(audio).toBeVisible();
+    await audio.click();
+    await expect.poll(state).toBe("running");
+    await page.mouse.click(760, 606);
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const analyser = window.lakeMonitor;
+          const samples = new Float32Array(analyser.fftSize);
+          analyser.getFloatTimeDomainData(samples);
+          return samples.some((value) => Math.abs(value) > 0.001);
+        }),
+      )
+      .toBe(true);
+  } else {
+    await expect(audio).toBeHidden();
+  }
   await page.evaluate(() => window.scrollTo({ top: innerHeight * 1.8, behavior: "instant" }));
-  const context = await page.evaluateHandle(() => window.lakeMonitor.context);
+  const context = supported ? await page.evaluateHandle(() => window.lakeMonitor.context) : null;
   const original = await page.locator("[data-sky]").elementHandle();
   const check = async () => {
-    await expect.poll(state).toBe("running");
-    expect(await page.evaluate((ref) => ref === window.lakeMonitor.context, context)).toBe(true);
     expect(await page.locator("[data-sky]").evaluate((el, ref) => el === ref, original)).toBe(true);
-    await expect(page.locator("[data-audio]")).toHaveClass(/audible/);
+    if (supported) {
+      await expect.poll(state).toBe("running");
+      expect(await page.evaluate((ref) => ref === window.lakeMonitor.context, context)).toBe(true);
+      await expect(audio).toHaveClass(/audible/);
+    } else {
+      await expect(audio).toHaveAttribute("hidden", "");
+      await expect(audio).toBeHidden();
+      expect(await state()).toBeUndefined();
+    }
   };
   await check();
   const click = async (href) => {
@@ -147,8 +163,10 @@ test("the soundscape is opt-in, produces a signal, and keeps one playing context
   await expect(page.locator("[data-weather]")).toHaveValue("rain");
   await expect(page.locator("[data-destination]")).toHaveValue("-2");
   await page.keyboard.press("Escape");
-  await audio.click();
-  await expect.poll(state).toBe("suspended");
+  if (supported) {
+    await audio.click();
+    await expect.poll(state).toBe("suspended");
+  }
 });
 
 test("mobile studio, program and vision have independent, usable lake views", async ({ page }) => {

@@ -74,6 +74,9 @@ test("language redirect, mobile menu and matching translated article", async ({ 
   await page.locator(".mobile-nav summary").tap();
   await page.locator(".mobile-nav a[href='/zh/moonlog/']").tap();
   await page.locator('[data-article="december-2026"]').tap();
+  // The list has its own language menu until the article replaces it.
+  await expect(page).toHaveURL(/\/zh\/moonlog\/december-2026\/$/);
+  await expect(page.locator(".article-prose h2")).toHaveCount(3);
   await page.locator(".language").tap();
   await page.locator(".choices a[lang=ja]").tap();
   await expect(page).toHaveURL(/\/ja\/moonlog\/december-2026\//);

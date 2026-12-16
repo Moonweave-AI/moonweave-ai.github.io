@@ -88,7 +88,7 @@ async function pictures() {
     if (pages > 1) continue;
     const out = join(directory, "images");
     await mkdir(out, { recursive: true });
-    const key = digest(original, "webp-82");
+    const key = digest(original, sharp.versions.sharp, "webp-82");
     const variants = await Promise.all(
       [256, 512, 896, 1280]
         .filter((w) => width > w)

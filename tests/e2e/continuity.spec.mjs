@@ -69,6 +69,15 @@ test("translation follows the paragraph being read, even with an older link in t
   await expect(paragraph).toBeInViewport();
   expect(Math.abs((await position(paragraph)) - at)).toBeLessThan(0.05);
   await expect(page).toHaveURL(/#read$/);
+  // A native fragment entry without router state can restore the URL
+  // while leaving the translated document on screen.
+  for (const lang of ["zh", "en"]) {
+    if (lang === "zh") await page.goBack();
+    else await page.goForward();
+    await expect(page).toHaveURL(`/${lang}/research/architecture-atlas/#read`);
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await expect.poll(async () => Math.abs((await position(paragraph)) - at)).toBeLessThan(0.05);
+  }
 });
 
 test("the countdown survives passing, hovering, local pause, language changes and scrolling out of view", async ({
@@ -253,16 +262,24 @@ test("changing destination mid-fade uses one exit and reading can start before l
       if (event.target.matches("main") && event.animationName === "shore-out" && ++window.exits === 1)
         document.querySelector('.desktop-nav .nav-branch > a[href="/zh/moonlog/"]').click();
     });
+    // Dispatch on the first frame of the new page. Waiting for a round trip
+    // through the test runner can put the wheel event after the entire flight.
+    document.addEventListener("astro:after-swap", () => {
+      requestAnimationFrame(() => {
+        const delay = () => parseFloat(document.body.style.getPropertyValue("--land"));
+        const initial = delay();
+        document.dispatchEvent(new WheelEvent("wheel", { deltaY: 80 }));
+        window.wheelDelays = [initial, delay()];
+      });
+    }, { once: true });
   });
   await page.locator('.desktop-nav .nav-branch > a[href="/zh/research/"]').click();
   await expect(page.locator("body")).toHaveAttribute("data-route", "moonlog");
   expect(await page.evaluate(() => window.exits)).toBe(1);
-  const [initial, afterScroll] = await page.evaluate(() => {
-    const delay = () => parseFloat(document.body.style.getPropertyValue("--land"));
-    const initial = delay();
-    document.dispatchEvent(new WheelEvent("wheel", { deltaY: 80 }));
-    return [initial, delay()];
-  });
+  await page.waitForFunction(() => window.wheelDelays !== undefined);
+  const [initial, afterScroll] = await page.evaluate(() => window.wheelDelays);
+  expect(initial).toBeGreaterThan(0);
+  expect(afterScroll).toBeGreaterThanOrEqual(0);
   expect(afterScroll).toBeLessThan(initial);
   await expect(page.locator("main")).toHaveCSS("opacity", "1");
   await page.goBack();

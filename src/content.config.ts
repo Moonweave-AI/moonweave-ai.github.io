@@ -1,7 +1,13 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
 
-const localizedDocument = defineCollection({
-  type: "content",
+const localizedDocument = (lang: string) => defineCollection({
+  loader: glob({
+    base: `./src/content/${lang}`,
+    pattern: "**/*.{md,mdx}",
+    generateId: ({ entry }) => entry
+  }),
   schema: z.object({
     contentType: z.enum(["moonlog", "research", "policy"]),
     title: z.string(),
@@ -27,13 +33,13 @@ const localizedDocument = defineCollection({
 });
 
 const media = defineCollection({
-  type: "data",
+  loader: glob({ base: "./src/content/media", pattern: "**/*.json" }),
   schema: z.object({
     title: z.string(),
     kind: z.enum(["original", "licensed", "reference", "restricted"]),
     creator: z.string(),
     license: z.string(),
-    sourceUrl: z.string().url().optional(),
+    sourceUrl: z.url().optional(),
     usageScope: z.string(),
     synthetic: z.boolean().default(false),
     localeAlt: z.object({
@@ -45,17 +51,17 @@ const media = defineCollection({
 });
 
 const repositories = defineCollection({
-  type: "data",
+  loader: glob({ base: "./src/content/repositories", pattern: "**/*.json" }),
   schema: z.object({
     name: z.string(),
     status: z.enum(["planned", "prototype", "active", "archived"]),
     domain: z.enum(["runtime", "memory", "affect", "voice", "avatar", "embodiment", "eval", "site"]),
-    url: z.string().url().optional()
+    url: z.url().optional()
   })
 });
 
 const roadmap = defineCollection({
-  type: "data",
+  loader: glob({ base: "./src/content/roadmap", pattern: "**/*.json" }),
   schema: z.object({
     year: z.number(),
     phase: z.string(),
@@ -68,9 +74,9 @@ const roadmap = defineCollection({
 });
 
 export const collections = {
-  en: localizedDocument,
-  zh: localizedDocument,
-  ja: localizedDocument,
+  en: localizedDocument("en"),
+  zh: localizedDocument("zh"),
+  ja: localizedDocument("ja"),
   media,
   repositories,
   roadmap

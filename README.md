@@ -43,10 +43,10 @@ three
 
 ## 本地开发
 
-需要 Node.js 与 pnpm。建议使用项目锁文件对应的 pnpm 版本。
+Astro 7 要求 Node.js 22.23.4 或更高版本。为与 GitHub Pages 构建环境一致，建议使用 Node.js 24 和 pnpm 10.33.0。
 
 ```powershell
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
@@ -221,9 +221,12 @@ src/content/media/*.json
 本地发布前建议执行：
 
 ```powershell
-pnpm install
+pnpm install --frozen-lockfile
+pnpm audit
 pnpm build
 ```
+
+`pnpm-lock.yaml` 是站点的依赖锁文件。当前 `svgo` 和它依赖的 `css-select` 都会引入旧版 `css-what`，因此 `package.json` 将受影响的版本统一升级到 8.1.0。更新这两个上游包时，用 `pnpm why css-what` 核对两条路径。确认它们都能直接安装修复版后，再移除覆盖并重新审计。
 
 ## 质量门槛
 
