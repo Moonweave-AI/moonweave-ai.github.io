@@ -4,6 +4,7 @@ import { localizedPath, siteCopy, type Locale } from "@/i18n/site";
 import { words, labels } from "@/i18n/atlas";
 import { projects } from "@/lib/projects";
 import StudyQuestions from "./StudyQuestions.astro";
+import Team from "./Team.astro";
 import Icon from "./Icon.astro";
 import Playback from "./Playback.astro";
 import { sources } from "../../.astro/optimized/pictures";
@@ -37,6 +38,7 @@ const colors = ["#c3a1ff", "#67e2dd", "#87baff", "#97e8cb", "#ffd391"];
     <h1 class="display">
       Moonweave <em>AI</em>
     </h1>
+    <Team lang={lang} />
     <p class="lead">{about.description}</p>
     <div class="actions">
       <a class="button primary" href={path("kaguya")}>

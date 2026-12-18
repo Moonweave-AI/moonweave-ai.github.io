@@ -3,6 +3,7 @@ import { localizedPath, locales, localeNames, siteCopy, type Locale } from "@/i1
 import { labels, words } from "@/i18n/atlas";
 import { navigation, topSection } from "@/lib/navigation";
 import { organization, projects } from "@/lib/projects";
+import { members } from "@/lib/team";
 import { articleHref, getArticles, type ArticleTranslations } from "@/lib/articles";
 import Brand from "./Brand.astro";
 import Icon from "./Icon.astro";
@@ -43,6 +44,12 @@ const index = [
       path === "repositories" ? "GitHub code 源码" : ""
     ].join(" ")
   })),
+  {
+    title: link("about#team").label,
+    group: ui.about,
+    url: link("about#team").url,
+    terms: ["Team People 团队 成员 メンバー", ...members.map(({ login, name }) => `@${login} ${name ?? ""}`)].join(" ")
+  },
   ...copy.architectureModules.map((l) => ({
     title: l.title,
     group: link("kaguya/architecture").label,

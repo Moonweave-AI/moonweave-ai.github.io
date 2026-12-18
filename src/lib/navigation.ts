@@ -1,4 +1,5 @@
 import { siteCopy, localizedPath, policyIds, type Locale } from "@/i18n/site";
+import { words } from "@/i18n/atlas";
 import { projects } from "./projects";
 
 // Old topic names resolve to the closest current question. New topics use
@@ -38,6 +39,7 @@ export function navigation(lang: Locale) {
     Object.entries(copy.pages).map(([path, page]) => [path, page.eyebrow])
   );
   const work = projects(lang);
+  names.set("about#team", words(lang)("Team members", "团队成员", "チームメンバー"));
   for (const p of work) names.set(p.slug, p.name);
   const link = (slug: string) => ({ slug, label: names.get(slug), url: localizedPath(lang, slug) });
   const groups = [
@@ -51,7 +53,7 @@ export function navigation(lang: Locale) {
     ],
     ["projects", ...work.map((p) => p.slug), "repositories"],
     ["research", "moonlog"],
-    ["about", "governance", "accessibility", "contact"]
+    ["about", "about#team", "governance", "accessibility", "contact"]
   ].map((group) => group.map(link));
   function trail(slug: string) {
     const result = [link("home")];

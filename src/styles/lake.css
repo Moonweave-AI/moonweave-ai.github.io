@@ -459,6 +459,9 @@ body.is-home > .lake-tools.wide {
   :root[data-crossing] :is(.opening, .lake-copy, .page-head .wrap, .journal-intro) > * {
     animation: shore-line 450ms cubic-bezier(0.19, 0.72, 0.25, 1) var(--land) backwards;
   }
+  :root[data-crossing] .lake-copy > .team-strip {
+    animation-delay: calc(var(--land) + 45ms);
+  }
   :root[data-crossing]
     main
     :is(.opening, .lake-copy, .page-head .wrap, .journal-intro)

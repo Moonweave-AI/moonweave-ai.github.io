@@ -1,0 +1,114 @@
+---
+import { words } from "@/i18n/atlas";
+import type { Locale } from "@/i18n/site";
+import { members, owner } from "@/lib/team";
+import Icon from "./Icon.astro";
+import "@/styles/team.css";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = words(lang);
+---
+
+<div id="team" class="team-strip">
+  <ul role="list" aria-label={t("Our team", "团队成员", "メンバー")}>
+    {members.map(({ login, name, format }) => (
+      <li>
+        <a
+          data-member={login}
+          data-owner={login === owner || undefined}
+          href={`https://github.com/${login}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${name ? name + " · " : ""}@${login}`}
+          aria-describedby="team-destination"
+        >
+          <img
+            src={`/people/${login}.${format ?? "jpg"}`}
+            width="40"
+            height="40"
+            alt=""
+            decoding="async"
+          />
+          <span class="member-preview" aria-hidden="true">
+            <span>
+              <strong>{name ?? login}</strong>
+              <small>{name ? "@" + login : "GitHub"}</small>
+            </span>
+            <Icon name="external" size={15} />
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <span id="team-destination" class="sr-only">
+    {t("GitHub profile, opens in a new tab", "在新标签页打开 GitHub 个人主页", "GitHub のプロフィールを新しいタブで開きます")}
+  </span>
+</div>
+
+<script>
+  import { onPage } from "@/scripts/lifecycle";
+
+  // Sample one order per visit. Astro keeps this module across locale and history swaps.
+  const ranks = new Map<string, number>();
+  onPage("Team", (signal) => {
+    const list = document.querySelector<HTMLElement>(".team-strip ul");
+    if (!list) return;
+    const links = Array.from(list.querySelectorAll<HTMLAnchorElement>("[data-member]"));
+    const rank = (a: HTMLAnchorElement) => {
+      const id = a.dataset.member!;
+      if (!ranks.has(id)) ranks.set(id, a.hasAttribute("data-owner") ? -1 : Math.random());
+      return ranks.get(id)!;
+    };
+    links.sort((a, b) => rank(a) - rank(b));
+    list.append(...links.map((a) => a.parentElement!));
+
+    let active: HTMLAnchorElement | undefined;
+    function close() {
+      active?.removeAttribute("data-preview");
+      active = undefined;
+    }
+    function preview(a: HTMLAnchorElement) {
+      if (a === active) return;
+      close();
+      a.setAttribute("data-preview", "");
+      active = a;
+    }
+
+    for (const a of links) {
+      let touch = false;
+      a.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") preview(a);
+      });
+      a.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "mouse" && active === a) close();
+      });
+      a.addEventListener("focus", () => {
+        if (a.matches(":focus-visible")) preview(a);
+      });
+      a.addEventListener("blur", () => {
+        if (active === a) close();
+      });
+      a.addEventListener("pointerdown", (e) => {
+        touch = e.pointerType !== "mouse";
+      });
+      a.addEventListener("click", (e) => {
+        // Let keyboard and mouse users follow the native link immediately.
+        // Touch users can read a profile first, then tap it to open GitHub.
+        if (touch && e.detail && active !== a) {
+          e.preventDefault();
+          preview(a);
+        } else close();
+      });
+    }
+    document.addEventListener("pointerdown", (e) => {
+      if (!list.contains(e.target as Node)) close();
+    }, { signal });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close();
+    }, { signal });
+  });
+</script>

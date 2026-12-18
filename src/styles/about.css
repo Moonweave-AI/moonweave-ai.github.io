@@ -1,3 +1,8 @@
+/* The still lake is a night scene even when navigation uses the light theme. */
+html[data-theme="light"]:not([data-live]) body[data-route="about"] .site-header::before {
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  opacity: 1;
+}
 .lakeside {
   --text: #fff;
   --muted: #d9e2f4;
@@ -46,7 +51,7 @@
   font-weight: 400;
 }
 .lake-copy .lead {
-  margin-top: 1.6rem;
+  margin-top: 1.125rem;
   max-width: min(46%, 32rem);
   color: #e1e9ff;
 }
@@ -412,6 +417,7 @@
     background: linear-gradient(transparent 55%, #081325);
   }
   .lake-copy {
+    --profile-space: 1.75rem;
     padding-block: 0 1.3rem;
   }
   .lake-copy .eyebrow {
@@ -422,7 +428,7 @@
   }
   .lake-copy .lead {
     max-width: none;
-    margin-top: 1.25rem;
+    margin-top: var(--profile-space);
   }
   .lake-copy .actions {
     margin-top: 1.4rem;

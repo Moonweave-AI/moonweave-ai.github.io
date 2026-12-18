@@ -631,10 +631,15 @@ summary:active {
   .article-title > h1 {
     animation-delay: 30ms;
   }
+  .lake-copy > .team-strip {
+    animation-delay: 70ms;
+  }
   .lake-copy > .lead {
     animation-delay: 0.11s;
   }
-  .lake-copy > .actions,
+  .lake-copy > .actions {
+    animation-delay: 0.15s;
+  }
   .article-title > .paper-byline {
     animation-delay: 0.09s;
   }
