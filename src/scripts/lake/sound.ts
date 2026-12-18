@@ -1,6 +1,24 @@
-// Synthesized at the first explicit sound gesture. No audio assets, autoplay
-// or microphone access. The independent wash and bell tails share a master fade.
-export function soundscape() {
+const preference = "moonweave-sound";
+
+export function soundEnabled() {
+  try {
+    return localStorage.getItem(preference) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+export function rememberSound(enabled: boolean) {
+  try {
+    localStorage.setItem(preference, enabled ? "on" : "off");
+  } catch {
+    // The live player keeps this choice across page swaps even without storage.
+  }
+}
+
+// A single local synthesizer for the entire visit. The independent wash
+// and bell tails share a master fade and the browser's playback permission.
+export function soundscape(changed: () => void) {
   const ctx = new AudioContext();
   const master = ctx.createGain();
   master.gain.value = 0;
@@ -84,12 +102,21 @@ export function soundscape() {
     playing = false,
     cursor = 0;
   function phrase() {
-    if (!playing) return;
+    timer = 0;
+    if (!playing || ctx.state !== "running") return;
     const sequence = [0, 2, 5, 3, 1, 4, 6, 2, 3, 1];
     bell(sequence[cursor++ % sequence.length], 0.53 * Math.sin(cursor * 2.7), true);
     timer = window.setTimeout(phrase, 2400 + Math.random() * 3100);
   }
+  function stateChanged() {
+    if (playing && ctx.state === "running" && !timer) phrase();
+    changed();
+  }
+  ctx.onstatechange = stateChanged;
   return {
+    get running() {
+      return ctx.state === "running";
+    },
     mix(rain: number, snow: number, pier: number, sky: number) {
       if (!playing || ctx.state !== "running") return;
       const now = ctx.currentTime;
@@ -101,8 +128,10 @@ export function soundscape() {
         level.setTargetAtTime(volume * (1 - 0.26 * snow), now, 0.68);
       });
     },
-    async run(on: boolean) {
-      if (on === playing) return;
+    async run(on: boolean, gesture = false) {
+      // Browsers can leave the first resume pending until activation.
+      // Retry inside the gesture itself, without recreating the voices.
+      if (on === playing && !(gesture && on && ctx.state !== "running")) return;
       playing = on;
       clearTimeout(fade);
       clearTimeout(timer);
@@ -110,23 +139,31 @@ export function soundscape() {
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setTargetAtTime(on ? 0.69 : 0, ctx.currentTime, on ? 0.26 : 0.046);
       if (on) {
-        await ctx.resume();
-        if (playing && !timer) phrase();
+        if (ctx.state !== "running") {
+          try {
+            await ctx.resume();
+          } catch (error) {
+            if (error instanceof DOMException && error.name === "NotAllowedError") return;
+            throw error;
+          }
+        }
+        if (playing) stateChanged();
       } else
         fade = window.setTimeout(() => {
-          if (!playing) void ctx.suspend();
+          if (!playing && ctx.state === "running") void ctx.suspend().catch(() => {});
         }, 270);
     },
     tap(x: number, y: number) {
-      if (!playing || ctx.currentTime - last < 0.16) return;
+      if (!playing || ctx.state !== "running" || ctx.currentTime - last < 0.16) return;
       last = ctx.currentTime;
       bell(Math.max(0, Math.min(7, Math.floor((1 - y) * 6 + x * 2))), 2 * x - 1);
     },
     destroy() {
       playing = false;
+      ctx.onstatechange = null;
       clearTimeout(fade);
       clearTimeout(timer);
-      void ctx.close();
+      void ctx.close().catch(() => {});
     },
   };
 }

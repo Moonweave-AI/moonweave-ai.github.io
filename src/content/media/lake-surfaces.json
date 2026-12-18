@@ -1,0 +1,14 @@
+{
+  "title": "Lake surface materials",
+  "kind": "licensed",
+  "creator": "Rob Tuytel, Amal Kumar, Dario Barresi and Rico Cilliers, via Poly Haven",
+  "license": "CC0 1.0",
+  "sourceUrl": "https://polyhaven.com/license",
+  "usageScope": "/lake/surfaces.webp and /lake/relief.webp. Six texture scans used by the realtime lake. Source records in /lake/credits.txt.",
+  "synthetic": false,
+  "localeAlt": {
+    "en": "Wood, paint, metal, leather and rock surfaces for the interactive lake.",
+    "zh": "交互湖景使用的木材、漆面、金属、皮革和岩石材质。",
+    "ja": "湖の風景に使われる木、塗装、金属、革、岩の質感。"
+  }
+}

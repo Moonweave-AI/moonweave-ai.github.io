@@ -181,7 +181,12 @@ onPage("site", (signal) => {
       underlay = amount;
     }
   }
-  onScroll();
+  if (root.hasAttribute("data-crossing") && !reading) {
+    // The incoming header is transparent by default. Read its scroll
+    // position after the player has finished mounting the new controls.
+    const frame = requestAnimationFrame(onScroll);
+    signal.addEventListener("abort", () => cancelAnimationFrame(frame), { once: true });
+  } else onScroll();
   window.addEventListener("scroll", onScroll, { passive: true, signal });
   window.addEventListener(
     "pageshow",

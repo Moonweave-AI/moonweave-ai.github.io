@@ -198,6 +198,9 @@ const canonical = new URL(localizedPath(lang, slug), Astro.site);
           }
           if (chapterChange(e)) {
             next.dataset.crossing = "";
+            // The outgoing content is already transparent. The persistent
+            // canvas and CSS entry animation own the rest of this crossing.
+            if (root.hasAttribute("data-live")) vt.skipTransition();
             return;
           }
           document.addEventListener("astro:after-swap", () => {

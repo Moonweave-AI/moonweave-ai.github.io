@@ -1,4 +1,4 @@
-import { onPage } from "./lifecycle";
+import { afterFirstPaint, onPage } from "./lifecycle";
 
 onPage("sculpture", (signal) => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -8,6 +8,7 @@ onPage("sculpture", (signal) => {
     const toggle = orb.parentElement!.querySelector<HTMLButtonElement>(".orb-play")!;
     let renderer: ReturnType<typeof import("./layer-forms").createForms> | undefined;
     let visible = false,
+      nearby = false,
       pending = false,
       paused = false,
       failed = false,
@@ -24,6 +25,7 @@ onPage("sculpture", (signal) => {
         : Number(orb.dataset.form);
     }
     async function update() {
+      if (disposed) return;
       const index = selected();
       orb.dataset.form = String(index);
       orb
@@ -35,7 +37,7 @@ onPage("sculpture", (signal) => {
       const frozen = document.documentElement.hasAttribute("data-frozen");
       const stopped = frozen || (deck ? toggle.hasAttribute("data-hold") : paused);
       if (calm.matches) canvas.classList.remove("ready");
-      if (disposed || calm.matches || !visible || document.hidden) {
+      if (calm.matches || (!visible && (!nearby || renderer)) || document.hidden) {
         renderer?.stop();
         return;
       }
@@ -43,15 +45,18 @@ onPage("sculpture", (signal) => {
       if (!renderer) {
         pending = true;
         try {
+          const [{ createForms }] = await Promise.all([import("./layer-forms"), afterFirstPaint()]);
+          if (disposed || calm.matches || document.hidden) return;
           const gl = canvas.getContext("webgl2", { alpha: true, powerPreference: "low-power" });
           if (!gl) {
             failed = true;
             return;
           }
-          const { createForms } = await import("./layer-forms");
-          if (disposed) return;
           renderer = createForms(canvas, gl);
+          await renderer.warmup(index);
         } catch {
+          renderer?.destroy();
+          renderer = undefined;
           failed = true;
           return;
         } finally {
@@ -75,6 +80,24 @@ onPage("sculpture", (signal) => {
     deck?.addEventListener("slidechange", update, { signal });
     deck?.addEventListener("playbackchange", update, { signal });
     if (!deck) document.addEventListener("motionchange", update, { signal });
+    // Compile just ahead of the viewport. Only the exact intersection
+    // below may start the second render loop.
+    const preload = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        preload.disconnect();
+        const prepare = () => {
+          nearby = true;
+          if (!renderer && !visible) void update();
+        };
+        if ("requestIdleCallback" in window) {
+          const idle = requestIdleCallback(prepare, { timeout: 1200 });
+          signal.addEventListener("abort", () => cancelIdleCallback(idle), { once: true });
+        } else prepare();
+      },
+      { rootMargin: "640px 0px" },
+    );
+    preload.observe(orb);
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       update();
@@ -82,6 +105,7 @@ onPage("sculpture", (signal) => {
     observer.observe(orb);
     signal.addEventListener("abort", () => {
       disposed = true;
+      preload.disconnect();
       observer.disconnect();
       renderer?.destroy();
     });

@@ -57,43 +57,34 @@ export function itinerary() {
           : ["about", "accessibility", "governance", "contact"].includes(route)
             ? 1
             : 0;
-  const select = (id: string) => document.querySelector<HTMLElement>(id);
-  const section = select("[data-stage]") ?? art;
-  const stops = landing ? [select("#kaguya"), select("#projects"), select(".dispatches")] : [];
   let height = 0,
     length = 0,
     inset = 0,
-    span = 1,
-    waypoints: number[] = [];
+    span = 1;
   function measure() {
     height = Math.max(1, innerHeight);
     length = Math.max(1, document.documentElement.scrollHeight - height);
     inset = art && !landing ? art.offsetTop / height : 0;
     span = art && !landing ? Math.min(1 - inset, art.offsetHeight / height) : 1;
-    waypoints = stops.map((el, i) =>
-      el ? el.getBoundingClientRect().top + scrollY : i === 0 ? section?.offsetHeight || height : length,
-    );
   }
-  measure();
   function frame(y: number): Frame {
+    // The player mounts its controls between creating this route and reading
+    // the first frame. Let those writes share the first layout of the page.
+    if (!height) measure();
     const progress = Math.min(1, Math.max(0, y / length));
-    const part = (i: number) =>
-      Math.min(1, Math.max(0, (y - (waypoints[i] - height * 0.9)) / (height * 0.96)));
     const opening = art ? 1 - Math.min(1, Math.max(0, y / (height * span * 0.86))) : 0;
-    // Follow the boat out of the bay to the bridge and the logbook beacon.
-    // Nested routes glide nearer instead of flying to a different place.
-    const at = landing ? -part(1) - part(2) : pier;
-    const drift = 1.3 * progress + (article ? 0.18 : 0);
+    // A document owns one shore, independent of its length and scroll direction.
+    const drift = 0.54 * progress + (article ? 0.08 : 0);
     const lift = Math.sin(progress * Math.PI) * 0.74 + (article ? 0.24 : 0);
     return {
       home: Number(landing),
-      pier: at,
+      pier,
       drift,
       lift,
       opening,
       inset,
       span,
-      sky: landing ? 0.46 + part(0) * 0.39 - part(1) * 0.45 : route === "kaguya" ? 0.87 : 0.15,
+      sky: landing ? 0.46 + (1 - opening) * 0.19 : route === "kaguya" ? 0.87 : 0.15,
     };
   }
   return { measure, frame };

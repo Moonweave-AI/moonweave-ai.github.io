@@ -1,0 +1,18 @@
+The lake uses surface scans from Poly Haven under CC0 1.0.
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Rough Wood by Rob Tuytel
+https://polyhaven.com/a/rough_wood
+Blue Painted Planks by Rob Tuytel
+https://polyhaven.com/a/blue_painted_planks
+Rusty Painted Metal by Amal Kumar
+https://polyhaven.com/a/rusty_painted_metal
+Brown Leather by Rob Tuytel
+https://polyhaven.com/a/brown_leather
+Rock Face 03 by Dario Barresi, Rico Cilliers
+https://polyhaven.com/a/rock_face_03
+Fine Grained Wood by Rob Tuytel
+https://polyhaven.com/a/fine_grained_wood
+
+Maps have been downsampled and packed. The color atlas incorporates ambient occlusion. The relief atlas stores tangent-space normals in RG and roughness in B.

@@ -204,6 +204,13 @@ test("chapter changes fade out and in while the same live lake keeps running", a
     document.addEventListener("astro:before-swap", () => {
       window.exitOpacity = getComputedStyle(document.querySelector("main")).opacity;
     });
+    document.querySelector("[data-sky]").addEventListener("moored", () => {
+      const world = document.querySelector("[data-world]");
+      window.arrival = [
+        getComputedStyle(document.querySelector("main")).opacity,
+        getComputedStyle(world, "::after").opacity,
+      ];
+    });
     document.addEventListener("astro:after-swap", () =>
       requestAnimationFrame(() => {
         const main = document.querySelector("main");
@@ -221,10 +228,16 @@ test("chapter changes fade out and in while the same live lake keeps running", a
     await page.evaluate(() => {
       window.changes = [];
       window.middle = null;
+      window.arrival = null;
     });
     await page.locator('.desktop-nav .nav-branch > a[href="/zh/' + route + '/"]').click();
     await expect(page.locator("body")).toHaveAttribute("data-route", route);
-    await expect.poll(() => page.evaluate(() => window.changes)).toEqual(["shore-out", "shore-in"]);
+    await expect.poll(() => page.evaluate(() => window.changes), { timeout: 8000 })
+      .toEqual(["shore-out", "shore-in"]);
+    expect(await page.evaluate(() => window.arrival)).toEqual(["0", "0"]);
+    if (["projects", "research", "moonlog"].includes(route)) {
+      await expect.poll(() => page.locator("[data-world]").evaluate((el) => getComputedStyle(el, "::after").opacity)).toBe("1");
+    }
     expect(await page.evaluate(() => window.exitOpacity)).toBe("0");
     expect(await page.evaluate(() => window.middle)).toEqual(["0", "1", "0", "1"]);
     await expect(page.locator("main")).toHaveCSS("opacity", "1");

@@ -9,7 +9,6 @@ export function sky(scene: Scene, state: State, small: boolean) {
       defines: small ? { FAST: 1 } : {},
       uniforms: state,
       depthWrite: false,
-      depthTest: false,
       vertexShader: `
       varying vec2 screen;
       void main(){ screen=uv; gl_Position=vec4(position.xy,1.,1.); }
@@ -23,22 +22,42 @@ export function sky(scene: Scene, state: State, small: boolean) {
         float height=max(0.,screen.y-lake.y);
         float r=length(p)/max(.07,sun.z);
         float light=exp(-1.4*length(p*vec2(.85,1.)));
-        vec3 zenith=mix(vec3(.007,.015,.051),vec3(.37,.60,.88),dawn);
-        vec3 dusk=mix(vec3(.18,.38,.68),vec3(1.,.76,.64),dawn);
+        vec3 zenith=mix(vec3(.009,.018,.068),vec3(.277,.538,.816),dawn);
+        vec3 dusk=mix(vec3(.26,.39,.71),vec3(.96,.8,.66),dawn);
         vec3 col=mix(zenith,dusk,exp(-height*6.)*(.36+.7*light));
         col+=mix(vec3(.024,.062,.16),vec3(.12,.095,.08),dawn)*light;
         vec2 w=vec2((screen.x-.5)*lake.x,screen.y)+wind*.012;
-        w.x+=course*.13;
+        w.x+=course*.13+bearing.x*.75;
         vec2 f=vec2(w.x*.85-w.y*.58,w.y*.85+w.x*.58);
         float veil=mist(f*vec2(3.,7.)-clock*.012);
         float streak=exp(-abs((f.y-.76)+.29*(veil-.5))*7.);
         float cloud=mist(27.*f+veil*2.);
         float dust=pow(max(0.,veil*.62+cloud*.56-.31),2.);
-        col+=streak*dust*mix(vec3(.30,.32,.62),vec3(.58,.42,.33),dawn);
+        // A long dust lane arcs through the valley. Broad extinction and
+        // fine wisps travel together, independent of the faster aurora.
+        float axis=w.y-.56-.37*w.x-.18*w.x*w.x;
+        float band=axis+.17*(veil-.46)+.06*(cloud-.5);
+        float veilLight=exp(-abs(band)*8.)*(.42+.82*cloud);
+        float slit=exp(-abs(band+.023)*35.);
+        float filaments=texture2D(grain,f*vec2(.31,.56)+cloud*.014).r;
+        vec3 nebula=mix(vec3(.18,.4,.78),vec3(.51,.33,.56),smoothstep(.12,.94,veil));
+        float gas=veilLight*(.28+.86*dust+.23*filaments)*(1.-.71*slit);
+        col+=mix(nebula,vec3(.4,.34,.29),dawn)*(streak*dust*.54+gas*.72);
+        col+=vec3(.32,.48,.8)*exp(-abs(band-.057)*28.)*dust*(1.-dawn);
         float low=mist(vec2(w.x*3.2-clock*.019,height*25.+veil*.4));
         col+=mix(vec3(.25,.18,.34),vec3(.38,.28,.33),dawn)*low*low*exp(-abs(height-.12)*10.);
         col+=mix(vec3(.055,.174,.32),vec3(.105,.067,.007),dawn)*exp(-r*r*1.36);
-        col+=vec3(.72,.46,.46)*exp(-height*19.)*light;
+        float blush=exp(-abs(height-.083)*12.)*(.57+.43*low);
+        float west=smoothstep(.2,2.,-course);
+        float east=smoothstep(.2,2.,course);
+        col+=mix(mix(vec3(.52,.261,.17),vec3(.92,.42,.14),west),vec3(.29,.16,.11),dawn)*blush;
+        col+=vec3(.021,.086,.12)*east*exp(-height*2.);
+        col+=vec3(.144,.079,.037)*west*low*exp(-height*2.);
+        col+=vec3(.52,.39,.41)*exp(-height*19.)*light;
+        float daylight=smoothstep(.43,.83,low+.14*veil);
+        col+=dawn*mix(vec3(.26,.25,.22),vec3(.44,.26,.19),blush)*daylight*exp(-height*1.1);
+        // Keep detail in the sky above the snowfields even at midday.
+        col=mix(col,1.-exp(-col*1.86),.59*dawn);
         float rising=4.*dawn*(1.-dawn);
         float distance=length((screen-vec2(sun.x-.07/lake.x,lake.y+.115))*vec2(lake.x,1.));
         col+=rising*(vec3(.58,.18,.06)*exp(-height*3.)+
@@ -48,14 +67,16 @@ export function sky(scene: Scene, state: State, small: boolean) {
         col=mix(col,overcast,(.53*bank+.31*air.y+.18*air.z)*exp(-1.3*height));
         if(air.w>.002){
           // Narrow rays run along the folds of two moving curtains.
-          float u=w.x+.074*clock+.18*sin(w.x*3.+clock*.22)-height*.28;
+          float u=w.x+.045*clock+.18*sin(w.x*3.+clock*.22)-height*.28;
           float rays=noise2(vec2(128.*u,clock*.54))*.42+.61*noise2(vec2(31.*u,clock*.25));
-          float fold=.34+.07*sin(u*4.1)+.046*cos(w.x*9.+clock*.6)+.082*noise2(vec2(5.*u,.2*clock));
+          float fold=.29+.108*sin(u*4.1)+.052*cos(w.x*9.+clock*.34)+.079*noise2(vec2(5.*u,.2*clock));
           float h=height-fold;
           float glow=exp(-max(0.,h)*5.)*smoothstep(-.065,.025,h);
           vec3 silk=mix(vec3(.13,.89,.72),vec3(.54,.18,.9),smoothstep(.025,.29,h));
-          col+=air.w*(1.-.72*dawn)*silk*glow*(.18+.84*rays*rays);
+          float fringe=(.1+.34*rays)*exp(-abs(h-.01)*55.);
+          col+=air.w*(1.-.87*dawn)*silk*.77*(glow*(.12+.91*rays*rays)+.48*fringe);
         }
+        col+=mix(vec3(.17,.41,.84),vec3(.72,.42,.18),dawn)*exp(-abs(r-.94)*4.3)*.18;
         float d=length((screen-flare.xy)*vec2(lake.x,1.));
         float age=clock-flare.z;
         col+=vec3(.13,.36,.56)*exp(-age*1.65-abs(d-age*.48)*23.);
@@ -65,7 +86,9 @@ export function sky(scene: Scene, state: State, small: boolean) {
     `,
     }),
   );
-  curtain.renderOrder = -10;
+  // Draw at the far plane after opaque surfaces. Early depth rejection
+  // keeps the cloud and aurora shader off the water, terrain and interiors.
+  curtain.renderOrder = 10;
   curtain.frustumCulled = false;
   scene.add(curtain);
 
@@ -120,7 +143,7 @@ export function sky(scene: Scene, state: State, small: boolean) {
 
   // A tap releases a fan of trails. The quiet sky has one longer pass every 17 s.
   const stream: number[] = [];
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 124; j++) stream.push(j / 124, i, rand());
+  for (let i = 0; i < 1; i++) for (let j = 0; j < 124; j++) stream.push(j / 124, i, rand());
   const meteors = new Points(
     geometry(stream),
     new ShaderMaterial({
@@ -136,9 +159,9 @@ export function sky(scene: Scene, state: State, small: boolean) {
         float s=position.x;
         float i=position.y;
         float autoAge=mod(clock+12.,17.);
-        float age=i==0.?autoAge:clock-flare.z-i*.047;
-        vec2 centre=i==0.?vec2(.78,lake.y+.62):flare.xy;
-        float angle=i==0.?-.52:.42*i+.44;
+        float age=autoAge;
+        vec2 centre=vec2(.78,lake.y+.62);
+        float angle=-.52;
         float life=clamp(age*.88,0.,1.);
         float distance=(1.-pow(1.-life,1.48))*(.38+.052*i)-s*.23;
         vec2 dir=vec2(-cos(angle),sin(angle));

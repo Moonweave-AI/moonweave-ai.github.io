@@ -1,6 +1,15 @@
 // Read the current slide and its elapsed time before aborting page effects.
 import "./locale-position";
 
+// Give the browser a paint opportunity before a cold graphics driver is
+// initialized. Keep the same gate for the lake and the particle sculpture.
+let firstPaint: Promise<void> | undefined;
+export function afterFirstPaint() {
+  return (firstPaint ??= new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  }));
+}
+
 // Astro evaluates a module once, including modules first reached on a later
 // navigation. Mount immediately and once for every subsequent body swap.
 let lifetime = new AbortController();

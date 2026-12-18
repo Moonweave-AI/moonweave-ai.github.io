@@ -56,7 +56,7 @@ test("one lake survives exploration, time changes, keyboard return and reduced m
   expect(errors).toEqual([]);
 });
 
-test("the soundscape keeps one opt-in signal across the site or stays hidden without Web Audio", async ({
+test("the soundscape defaults on and keeps one signal across the site or stays hidden without Web Audio", async ({
   page,
 }) => {
   test.setTimeout(70000);
@@ -81,12 +81,12 @@ test("the soundscape keeps one opt-in signal across the site or stays hidden wit
   const supported = await page.evaluate(() => window.hasWebAudio);
   expect(typeof supported).toBe("boolean");
   await expect(page.locator("[data-sky].ready")).toBeVisible();
-  expect(await state()).toBeUndefined();
   if (supported) {
     await expect(audio).toBeVisible();
-    await audio.click();
-    await expect.poll(state).toBe("running");
+    await expect(audio).toHaveClass(/audible/);
+    await expect(audio).toHaveAccessibleName("Mute sound");
     await page.mouse.click(760, 606);
+    await expect.poll(state).toBe("running");
     await expect
       .poll(() =>
         page.evaluate(() => {
@@ -166,6 +166,15 @@ test("the soundscape keeps one opt-in signal across the site or stays hidden wit
   if (supported) {
     await audio.click();
     await expect.poll(state).toBe("suspended");
+    await expect(audio).not.toHaveClass(/audible/);
+    await page.reload();
+    await expect(audio).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(audio).not.toHaveClass(/audible/);
+    expect(await state()).toBeUndefined();
+    await audio.click();
+    await expect.poll(state).toBe("running");
+    await expect(audio).toHaveClass(/audible/);
   }
 });
 
@@ -179,12 +188,24 @@ test("mobile studio, program and vision have independent, usable lake views", as
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 375, height: 812 });
   for (const route of ["zh/about", "ja/kaguya", "en/kaguya/vision"]) {
+    if (route.endsWith("vision")) await page.setViewportSize({ width: 320, height: 680 });
     await page.goto("/" + route + "/");
     const button = page.locator("[data-immerse]");
     await expect(page.locator("[data-sky].ready")).toBeVisible();
     const title = await page.locator("h1").boundingBox();
     const controls = await page.locator("[data-tools]").boundingBox();
     expect(controls.y + controls.height <= title.y || controls.y >= title.y + title.height).toBe(true);
+    if (route.endsWith("vision")) {
+      const back = await page.locator("[data-return]").boundingBox();
+      expect(back.width).toBeGreaterThanOrEqual(44);
+      expect(back.x + back.width).toBeLessThanOrEqual(controls.x);
+      if (await page.evaluate(() => typeof AudioContext === "function")) {
+        const mute = page.locator("[data-audio]");
+        await expect(mute).toBeInViewport({ ratio: 1 });
+        await mute.click();
+        await expect(mute).toHaveAccessibleName("Turn sound on");
+      }
+    }
     await button.click();
     await expect(page.locator("[data-lake-view]")).toBeVisible();
     await button.click();
@@ -257,4 +278,42 @@ test("home keeps the masthead transparent and title centered before and after sc
   await expect(header).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await header.locator(".nav-branch summary").first().click();
   await expect(header).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+});
+
+test("only explicit boarding enters a vehicle, with the original reading position preserved", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/zh/projects/");
+  const lake = page.locator("[data-sky]");
+  await expect(lake).toHaveClass(/ready/);
+  const original = await lake.elementHandle();
+  const scroll = await page.evaluate(() => {
+    scrollTo({ top: 420, behavior: "instant" });
+    return scrollY;
+  });
+  await page.locator("[data-immerse]").click();
+  const view = page.locator("[data-lake-view]");
+  await expect(view).not.toHaveAttribute("data-aboard-view", "");
+  await page.locator("[data-aboard]").click();
+  await expect(view).toHaveAttribute("data-aboard-view", "");
+  await expect(page.locator("[data-tour]")).toHaveAttribute("aria-pressed", "false");
+  const carriage = page.locator("[data-carriage]");
+  await carriage.click();
+  await expect(carriage).toHaveText("回驾驶室");
+  await page.keyboard.press("0");
+  await expect(carriage).toBeHidden();
+  await page.mouse.move(530, 370);
+  await page.mouse.wheel(0, -710);
+  await page.keyboard.press("+");
+  await page.keyboard.press("+");
+  await expect(view).not.toHaveAttribute("data-aboard-view", "");
+  await expect(carriage).toBeHidden();
+  await page.locator("[data-aboard]").click();
+  await expect(carriage).toBeVisible();
+  await expect(carriage).toHaveText("走进车厢");
+  await page.keyboard.press("Escape");
+  await expect(view).toBeHidden();
+  expect(await page.evaluate(() => scrollY)).toBe(scroll);
+  expect(await lake.evaluate((el, before) => el === before, original)).toBe(true);
 });

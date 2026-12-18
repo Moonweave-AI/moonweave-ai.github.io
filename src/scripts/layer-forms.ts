@@ -209,6 +209,11 @@ export function createForms(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     if (playing) request();
   }
   return {
+    async warmup(layer: number) {
+      const ready = renderer.compileAsync(scene, camera);
+      surface(layer);
+      await ready;
+    },
     show(layer: number, animate: boolean) {
       playing = animate;
       if (active !== layer) {

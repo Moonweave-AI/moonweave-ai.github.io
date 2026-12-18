@@ -9,15 +9,23 @@ const t = words(lang), ui = labels(lang);
 const enter = t("Enter lake view", "沉浸观景", "湖を眺める");
 const exit = t("Exit lake view", "退出观景", "元に戻る");
 const listen = t("Turn sound on", "开启环境声", "環境音をオン");
+const stations = [
+  [t("Take the watch", "接管灯塔", "灯台に上る"),t("Aim the beam", "转动探照灯", "光を向ける")],
+  [t("Drive the train", "进入驾驶室", "運転席へ"),t("Adjust the throttle", "控制列车速度", "速度を調整")],
+  [t("Take the helm", "登船掌舵", "舵を取る"),t("Steer the boat", "转动船舵", "舵を切る")],
+  [t("Open the notebook", "坐到书桌前", "机に向かう"),t("Dim the lamp · Tap the book to turn a page", "调节灯光 · 轻触手稿翻页", "明かりを調節 · 本をタップしてめくる")],
+  [t("Ride the gondola", "乘上缆车", "ゴンドラに乗る"),t("Look across the peaks", "环顾雪峰", "山々を見渡す")]
+];
 const mute = t("Mute sound", "关闭环境声", "環境音をオフ");
+const waiting = t("Sound starts on interaction. Click to mute.", "互动后播放，点击可静音", "操作すると再生します。クリックで消音");
 ---
 <div class="lake-tools" data-tools hidden>
   <button class="button lake-enter" data-immerse data-enter={enter} data-exit={exit}
     aria-label={enter} title={enter} aria-haspopup="dialog" type="button">
     <Icon name="expand" size={17} /><Icon name="close" size={17} /><span>{enter}</span>
   </button>
-  <button class="icon-button circle" data-audio data-enable={listen} data-disable={mute}
-    aria-label={listen} title={listen} type="button">
+  <button class="icon-button circle audible" data-audio data-enable={listen} data-disable={mute} data-waiting={waiting}
+    aria-label={mute} title={mute} type="button">
     <Icon name="mute" size={17} /><Icon name="sound" size={17} />
   </button>
   <button class="icon-button circle" data-motion aria-label={ui.pause} title={ui.pause}
@@ -62,8 +70,17 @@ const mute = t("Mute sound", "关闭环境声", "環境音をオフ");
     {t("Auto tour", "自动漫游", "自動ツアー")}
   </button>
   </div>
-  <p id="lake-guide">{t("Drag or use arrow keys to look around. Tap the water for ripples.",
-    "拖动或用方向键环顾，轻点湖面泛起涟漪。","ドラッグか矢印キーで見渡す。水面に触れると波紋が広がります。")}</p>
+  <div class="lake-cockpit">
+    <button type="button" data-aboard data-stations={JSON.stringify(stations)}
+      data-wide={t("Panorama", "回到全景", "全景に戻る")}>
+      <Icon name="star" size={14} /><span></span>
+    </button>
+    <button type="button" data-carriage hidden
+       data-aisle={t("Carriage", "走进车厢", "客車へ")}
+       data-driver={t("Driver’s seat", "回驾驶室", "運転席へ")}></button>
+    <p id="lake-guide" data-guide={t("Drag or use ← →", "横拖或按 ← →", "ドラッグ・← →")}
+       data-distant={t("Drag to look around", "拖动环顾四周", "ドラッグで見渡す")}></p>
+  </div>
 </dialog>
 <script>
   import "@/scripts/lake-player";

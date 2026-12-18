@@ -1,58 +1,93 @@
-import { AdditiveBlending, DoubleSide, Group, Mesh, Points, ShaderMaterial, Vector3 } from "three";
-import { timber as cabinLight, shoreline } from "./lighting";
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  DoubleSide,
+  Group,
+  Mesh,
+  Points,
+  ShaderMaterial,
+  Vector3,
+} from "three";
+import { turn, tau, lamp, steel, gilded } from "./foundry";
+import { Branches, spruce, granite } from "./botany";
+import { timber as cabinLight, shoreline, canvas, inspection, upholstery, glazing } from "./lighting";
 import { geometry, random, type State } from "./world";
 
 export type Point = [number, number, number];
 
+const axisX = new Vector3(1, 0, 0),
+  axisZ = new Vector3(0, 0, 1);
+
 // Batch the small structural parts into one mesh per moving object. Hand-set
 // timber, brass and canvas values are graded under the same sky in the shader.
 export class Model {
-  vertices: number[] = [];
-  colors: number[] = [];
+  foliage = new Branches();
+  private vertices: number[] = [];
+  private colors: number[] = [];
+  private faces: number[] = [];
   lamps: number[] = [];
   sizes: number[] = [];
+
+  // Paint is constant across a part. Lighting derives the normal from the
+  // projected face, so a beam can share eight corners without rounding edges.
+  private paint(rgb: number, count: number) {
+    const r = rgb >> 16,
+      g = (rgb >> 8) & 255,
+      b = rgb & 255;
+    for (let i = 0; i < count; i++) this.colors.push(r, g, b, 255);
+  }
   tri(a: Point, b: Point, c: Point, rgb: number) {
+    const i = this.vertices.length / 3;
     this.vertices.push(...a, ...b, ...c);
-    for (let i = 0; i < 3; i++)
-      this.colors.push((rgb >> 16) / 255, ((rgb >> 8) & 255) / 255, (rgb & 255) / 255);
+    this.paint(rgb, 3);
+    this.faces.push(i, i + 1, i + 2);
   }
   quad(a: Point, b: Point, c: Point, d: Point, rgb: number) {
-    this.tri(a, b, c, rgb);
-    this.tri(a, c, d, rgb);
+    const i = this.vertices.length / 3;
+    this.vertices.push(...a, ...b, ...c, ...d);
+    this.paint(rgb, 4);
+    this.faces.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
   beam(a: Point, b: Point, w: number, rgb: number, thickness = w) {
     const dir = new Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
-    const axis = Math.abs(dir.z) > 0.91 ? new Vector3(1, 0, 0) : new Vector3(0, 0, 1);
     const u = new Vector3()
-      .crossVectors(dir, axis)
+      .crossVectors(dir, Math.abs(dir.z) > 0.91 ? axisX : axisZ)
       .normalize()
       .multiplyScalar(w * 0.5);
     const v = new Vector3()
       .crossVectors(dir, u)
       .normalize()
       .multiplyScalar(thickness * 0.5);
-    const edge = (p: Point) =>
-      [0, 1, 2, 3].map(
-        (i) =>
-          new Vector3(...p)
-            .addScaledVector(u, i < 2 ? 1 : -1)
-            .addScaledVector(v, i === 1 || i === 2 ? 1 : -1)
-            .toArray() as Point,
-      );
-    const l = edge(a),
-      r = edge(b);
-    for (let i = 0; i < 4; i++) this.quad(l[i], l[(i + 1) % 4], r[(i + 1) % 4], r[i], rgb);
-    this.quad(l[0], l[1], l[2], l[3], rgb);
-    this.quad(r[0], r[1], r[2], r[3], rgb);
+    const i = this.vertices.length / 3;
+    for (const p of [a, b]) {
+      for (let k = 0; k < 4; k++) {
+        const du = k < 2 ? 1 : -1,
+          dv = k === 1 || k === 2 ? 1 : -1;
+        this.vertices.push(
+          p[0] + du * u.x + dv * v.x,
+          p[1] + du * u.y + dv * v.y,
+          p[2] + du * u.z + dv * v.z,
+        );
+      }
+    }
+    this.paint(rgb, 8);
+    for (let k = 0; k < 4; k++) {
+      const l = i + k,
+        r = i + ((k + 1) % 4);
+      this.faces.push(l, r, r + 4, l, r + 4, l + 4);
+    }
+    this.faces.push(i, i + 1, i + 2, i, i + 2, i + 3, i + 4, i + 5, i + 6, i + 4, i + 6, i + 7);
   }
   light(p: Point, diameter: number, tint = 0.5) {
     this.lamps.push(...p);
     this.sizes.push(diameter, tint, this.lamps.length * 0.31);
   }
-  build(uniforms: State, material: "room" | "sail" | "shore" = "shore") {
+  build(uniforms: State, material: "room" | "sail" | "shore" | "coach" | "glazing" = "shore") {
     const group = new Group();
+    const parts = geometry(this.vertices, undefined, this.faces);
+    parts.setAttribute("detail", new BufferAttribute(new Uint8Array(this.colors), 4, true));
     const mesh = new Mesh(
-      geometry(this.vertices, this.colors),
+      parts,
       new ShaderMaterial({
         uniforms,
         defines: material === "sail" ? { SAIL: 1 } : {},
@@ -61,37 +96,34 @@ export class Model {
         attribute vec3 detail;
         uniform float clock;
         varying vec3 paint, point, local;
+        varying vec4 projected;
         void main(){
           paint=detail;local=position;
           vec3 p=position;
           #ifdef SAIL
-          if(paint.b>.61 && paint.r<paint.b && p.y>.25)
-            p.z+=.044*sin(2.7*clock+5.*p.y)*sin(3.14*clamp(abs(p.x),0.,1.));
+          if(paint.b>.61 && paint.r<paint.b && p.y>.37)
+            p.z+=.027*sin(2.7*clock+5.*p.y)*sin(3.14*clamp(abs(p.x),0.,1.));
+          if(p.y>2.32 && p.x<-.04) p.z+=.18*p.x*sin(clock*5.1+18.*p.x);
+          #else
+          if(paint.g>paint.r*1.48 && paint.g>paint.b*.69)
+            p.x+=.011*max(.0,p.y)*sin(.8*clock+.74*p.z+.58*p.x);
           #endif
           point=(modelMatrix*vec4(p,1.)).xyz;
-          gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);
+          projected=projectionMatrix*viewMatrix*vec4(point,1.);
+          gl_Position=projected;
         }
       `,
         fragmentShader:
-          material === "room"
-            ? cabinLight
-            : material === "shore"
-              ? shoreline
-              : `
-        varying vec3 paint, point;
-        uniform float dawn;
-        void main(){
-          vec3 n=normalize(cross(dFdx(point),dFdy(point)));
-          float sheen=abs(dot(n,normalize(vec3(.53,.7,.45))));
-          vec3 col=paint*(.67+.49*sheen);
-          if(paint.r>paint.b*1.7 && paint.r>.56) col=paint*(1.-.31*dawn);
-          else col+=dawn*(.07+.15*sheen);
-          gl_FragColor=vec4(col,1.);
-        }
-      `,
+          inspection +
+          { room: cabinLight, sail: canvas, shore: shoreline, coach: upholstery, glazing }[material],
+        transparent: material === "glazing",
+        depthWrite: material !== "glazing",
       }),
     );
-    group.add(mesh, lightPoints(this.lamps, this.sizes, uniforms));
+    group.add(mesh);
+    const leaves = this.foliage.build(uniforms);
+    if (leaves) group.add(leaves);
+    if (this.lamps.length) group.add(lightPoints(this.lamps, this.sizes, uniforms));
     return group;
   }
 }
@@ -130,84 +162,21 @@ export function lightPoints(xyz: number[], sizes: number[], uniforms: State) {
   return lights;
 }
 
-export function boat(uniforms: State) {
-  const m = new Model(),
-    timber = 0x382a2c;
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 20; i++) {
-      const edge = (j: number, t: number): Point => {
-        const u = j / 20;
-        return [
-          (u - 0.5) * (1.5 + 0.46 * t),
-          -0.11 + t * (0.29 + 0.13 * (2 * u - 1) ** 2),
-          s * 0.3 * Math.sin(u * Math.PI) * (0.4 + t * 0.6),
-        ];
-      };
-      m.quad(edge(i, 0), edge(i, 1), edge(i + 1, 1), edge(i + 1, 0), s > 0 ? 0x26394b : 0x141f32);
-      m.quad(edge(i, 0.82), edge(i, 0.9), edge(i + 1, 0.9), edge(i + 1, 0.82), 0xb37c47);
-      m.beam(edge(i, 1), edge(i + 1, 1), 0.022, 0xe1c79f);
-    }
-    const sail = (j: number, k: number): Point => {
-      const u = j / 10,
-        v = k / 15;
-      return [
-        s * (0.047 + (s === 1 ? 0.69 : 0.83) * u * (1 - v)),
-        0.42 + v * (s === 1 ? 1.55 : 1.8) + 0.07 * u * (1 - v),
-        (0.13 * Math.sin(u * Math.PI) + s * 0.12 * u) * (1 - v),
-      ];
-    };
-    for (let j = 0; j < 10; j++)
-      for (let k = 0; k < 15; k++) {
-        m.quad(sail(j, k), sail(j + 1, k), sail(j + 1, k + 1), sail(j, k + 1), s === 1 ? 0xa2badb : 0xe3efff);
-      }
-    for (let k = 0; k < 15; k += 3) m.beam(sail(0, k), sail(10, k), 0.012, 0xa2c2dd);
-    m.beam([0, 2.31, 0], [s * 0.94, 0.28, 0], 0.011, 0xb6c9d9);
-  }
-  m.beam([0, 0.1, 0], [0, 2.35, 0], 0.028, 0xb49175);
-  m.tri([0, 2.35, 0], [0, 2.22, 0], [-0.43, 2.24, 0], 0xffaa48);
-  m.beam([-0.48, 0.165, 0], [0.36, 0.165, 0], 0.15, timber, 0.36);
-  m.light([-0.21, 0.29, 0.23], 1.1);
-  m.light([0, 2.33, 0.02], 0.29);
-  return m.build(uniforms, "sail");
-}
-
 export function studio(uniforms: State, small: boolean) {
   const m = new Model(),
     rand = random(979),
     frame = 0x392327,
     oak = 0x976142,
     edge = 0xe19a54;
-  function pine(x: number, z: number, h: number) {
-    m.beam([x, -0.3, z], [x, 0.85 * h, z], 0.013 * h, 0x171725);
-    for (let k = 0; k < 18; k++) {
-      const y = h * (0.12 + (0.86 * k) / 18);
-      const r = (1 - k / 18) * h * (0.21 + rand() * 0.064);
-      for (let b = 0; b < 9; b++) {
-        const a = rand() * Math.PI * 2;
-        const tip: Point = [x + Math.cos(a) * r, y - h * 0.03 * rand(), z + Math.sin(a) * r];
-        const green = rand() > 0.74 ? 0x142638 : 0x091625;
-        m.tri(
-          [x, y + h * 0.12, z],
-          tip,
-          [x + Math.cos(a + 0.7) * r * 0.77, y - 0.05 * h, z + Math.sin(a + 0.7) * r * 0.77],
-          green,
-        );
-        for (let j = 0; j < (small ? 1 : 5); j++) {
-          const u = 0.5 + j * 0.1;
-          const p: Point = [x + (tip[0] - x) * u, y + 0.065 * h * (1 - u), z + (tip[2] - z) * u];
-          m.tri(
-            p,
-            [p[0] - 0.17, y - 0.08 * h * rand(), p[2]],
-            [p[0] + 0.17, y - 0.08 * h * rand(), p[2]],
-            green,
-          );
-        }
-      }
-    }
+  for (let i = 0; i < (small ? 22 : 52); i++) {
+    const x = -6 + rand() * 20,
+      z = -5 - rand() * 5;
+    spruce(m, [x, 0.05, z], 3.2 + rand() * 8, rand, small ? 0 : 1);
   }
-  for (let i = 0; i < (small ? 11 : 30); i++) pine(-6 + rand() * 20, -5 - rand() * 5, 3.2 + rand() * 8);
-  pine(5.93, -1.56, 8.3);
-  pine(7.4, 0.4, 10);
+  for (let i = 0; i < 18; i++)
+    granite(m, [-6.2 + i * 1.12, -0.23, -6.1 + rand()], [1.8, 0.5 + rand() * 0.51, 4.3], rand);
+  spruce(m, [5.93, 0.27, -1.56], 8.3, rand, 2);
+  spruce(m, [7.4, 0.24, 0.4], 10, rand, 2);
   // Deck, moorings and lanterns.
   for (let i = 0; i < 23; i++)
     m.beam(
@@ -220,8 +189,31 @@ export function studio(uniforms: State, small: boolean) {
   for (let i = 0; i < 13; i++) {
     const x = i * 1.12 - 5.9;
     m.beam([x, -0.5, 2.51], [x, 0.68, 2.51], 0.15, frame);
+    if (i < 12 && i !== 1) {
+      for (let j = 0; j < 5; j++) {
+        const p = (v: number): Point => [x + 1.12 * v, 0.651 - 0.121 * Math.sin(v * Math.PI), 2.51];
+        m.beam(p(j / 5), p((j + 1) / 5), 0.018, 0x986f48);
+      }
+    }
     if (i % 4 === 0) {
-      m.beam([x, 0.68, 2.51], [x, 1.02, 2.51], 0.13, 0xffcc72);
+      turn(
+        m,
+        [x, 0.68, 2.51],
+        [0, 1, 0],
+        [
+          [0, 0.133, steel],
+          [0.06, 0.133, gilded],
+          [0.083, 0.096, steel],
+          [0.304, 0.096, lamp],
+          [0.319, 0.16, steel],
+          [0.384, 0.051, gilded],
+          [0.41, 0, steel],
+        ],
+        12,
+      );
+      for (const dx of [-0.074, 0.074])
+        for (const dz of [-0.07, 0.07])
+          m.beam([x + dx, 0.738, 2.51 + dz], [x + dx, 1, 2.51 + dz], 0.017, steel);
       m.light([x, 0.9, 2.64], 2.05);
     }
   }
@@ -282,22 +274,214 @@ export function studio(uniforms: State, small: boolean) {
   m.beam([-2.46, 1.18, 0.72], [0.43, 1.18, 0.72], 0.1, frame, 0.77);
   for (const x of [-2.3, 0.32]) m.beam([x, 0.4, 0.71], [x, 1.22, 0.71], 0.087, frame);
   m.beam([-1.91, 1.2, 0.79], [-1.68, 1.91, 0.78], 0.04, frame);
-  m.tri([-1.68, 2, 0.77], [-2, 1.73, 0.77], [-1.36, 1.73, 0.77], 0xffd589);
-  m.light([-1.68, 1.71, 0.92], 3.4);
-  for (let j = 0; j < 5; j++)
+  turn(
+    m,
+    [-1.68, 1.7, 0.77],
+    [0, 1, 0],
+    [
+      [0, 0.246, edge],
+      [0.062, 0.246, gilded],
+      [0.26, 0.086, lamp],
+      [0.308, 0, gilded],
+    ],
+  );
+  turn(
+    m,
+    [-1.91, 1.235, 0.79],
+    [0, 1, 0],
+    [
+      [0, 0.14, edge],
+      [0.037, 0.14, frame],
+      [0.058, 0, edge],
+    ],
+  );
+  // A lunar clock in the gable, framed by purlins.
+  turn(
+    m,
+    [0, 3.97, 1.873],
+    [0, 0, 1],
+    [
+      [0, 0.52, oak],
+      [0.09, 0.52, frame],
+      [0.114, 0.475, gilded],
+      [0.115, 0, 0x283346],
+    ],
+    48,
+  );
+  for (let i = 0; i < 24; i++) {
+    const a = (tau * i) / 24;
     m.beam(
-      [-0.88, 1.26 + j * 0.057, 0.66],
-      [-0.4, 1.26 + j * 0.057, 0.66],
-      0.05,
-      j % 2 === 0 ? 0xcf994a : 0x49332e,
-      0.33,
+      [0.39 * Math.sin(a), 3.97 + 0.39 * Math.cos(a), 2],
+      [0.452 * Math.sin(a), 3.97 + 0.452 * Math.cos(a), 2],
+      i % 2 ? 0.016 : 0.031,
+      i % 2 ? edge : lamp,
     );
+  }
+  m.beam([0, 3.97, 2], [-0.207, 4.15, 2], 0.036, lamp);
+  m.beam([0, 3.97, 2.01], [0.24, 4.217, 2.01], 0.023, lamp);
+  // Brass shadow box and the open leather binding below the star chart.
+  for (const y of [1.19, 2.78]) {
+    m.beam([-2.846, y, -1.94], [0.346, y, -1.94], 0.078, frame);
+    m.beam([-2.831, y, -1.889], [0.331, y, -1.889], 0.014, gilded);
+  }
+  for (const x of [-2.83, 0.33]) {
+    m.beam([x, 1.19, -1.94], [x, 2.78, -1.94], 0.074, frame);
+    m.beam([x, 1.19, -1.889], [x, 2.78, -1.889], 0.012, gilded);
+  }
+  m.beam([-1.499, 1.233, 0.819], [-1.041, 1.233, 0.819], 0.011, 0x682e21, 0.439);
+  for (let i = 0; i < 8; i++) {
+    const y = 1.241 + i * 0.0026;
+    m.beam([-1.485, y, 0.819], [-1.055, y, 0.819], 0.0026, i % 2 ? 0xb38054 : 0xc1aa83, 0.416);
+  }
+  // Pen, cap, nib, and ink bottle.
+  turn(
+    m,
+    [-1.56, 1.249, 0.997],
+    [0.017, 0, -1],
+    [
+      [0, 0.006, gilded],
+      [0.005, 0.009, frame],
+      [0.205, 0.009, 0x163c48],
+      [0.211, 0.009, gilded],
+      [0.234, 0.008, frame],
+      [0.236, 0.01, gilded],
+      [0.263, 0, gilded],
+    ],
+  );
+  turn(
+    m,
+    [-1.592, 1.23, 0.608],
+    [0, 1, 0],
+    [
+      [0, 0.051, steel],
+      [0.013, 0.056, 0x1a273b],
+      [0.071, 0.05, 0x294055],
+      [0.09, 0.032, gilded],
+      [0.104, 0.029, steel],
+      [0.109, 0.032, edge],
+      [0.115, 0, frame],
+    ],
+  );
+  // Ribbed lacquered shade, swivelling brass hinges and lamp pull.
+  turn(
+    m,
+    [-1.68, 1.7, 0.77],
+    [0, 1, 0],
+    [
+      [0, 0.252, gilded],
+      [0.012, 0.253, frame],
+      [0.017, 0.253, gilded],
+      [0.068, 0.25, 0x25514b],
+      [0.233, 0.15, 0x204c45],
+      [0.256, 0.108, gilded],
+      [0.319, 0.033, frame],
+      [0.33, 0, gilded],
+    ],
+    56,
+  );
+  for (let i = 0; i < 24; i++) {
+    const t = (tau * i) / 24;
+    m.beam(
+      [-1.68 + 0.251 * Math.cos(t), 1.768, 0.77 + 0.251 * Math.sin(t)],
+      [-1.68 + 0.145 * Math.cos(t), 1.935, 0.77 + 0.145 * Math.sin(t)],
+      0.004,
+      gilded,
+    );
+  }
+  for (let i = 0; i < 41; i++) {
+    const y = 1.7 - 0.006 * i;
+    m.beam([-1.47, y, 0.8], [-1.47, y - 0.006, 0.8], i % 2 ? 0.002 : 0.004, gilded);
+  }
+  turn(
+    m,
+    [-1.47, 1.453, 0.8],
+    [0, -1, 0],
+    [
+      [0, 0.006, frame],
+      [0.024, 0.012, gilded],
+      [0.039, 0, gilded],
+    ],
+  );
+  for (const [x, y] of [
+    [-1.87, 1.326],
+    [-1.78, 1.59],
+    [-1.82, 1.437],
+  ])
+    turn(
+      m,
+      [x, y, 0.803],
+      [0, 0, 1],
+      [
+        [0, 0.028, gilded],
+        [0.01, 0.028, frame],
+        [0.019, 0.018, gilded],
+        [0.02, 0, gilded],
+      ],
+    );
+  turn(
+    m,
+    [0.032, 1.23, 0.74],
+    [0, 1, 0],
+    [
+      [0, 0.066, steel],
+      [0.143, 0.085, 0x8d7772],
+      [0.148, 0.079, edge],
+      [0.134, 0.07, oak],
+      [0.121, 0, frame],
+    ],
+  );
+  for (let i = 0; i < 13; i++) {
+    const x = (i - 6) * 0.42;
+    m.beam([x, 2.951, -0.46], [x, 3.52, -0.46], 0.034, oak);
+  }
+  m.beam([-2.56, 3.52, -0.46], [2.56, 3.52, -0.46], 0.081, edge);
+  m.beam([-2.98, 2.93, -1.216], [2.98, 2.93, -1.216], 0.101, frame, 1.52);
+  m.light([-1.68, 1.71, 0.92], 3.4);
+  for (let j = 0; j < 5; j++) {
+    const y = 1.231 + j * 0.057,
+      x = -0.863 + 0.027 * Math.cos(4 * j),
+      z = 0.655 + j * 0.007;
+    const skin = [0x45292b, 0x263844, 0x904432, 0x284d47, 0x66322b][j];
+    m.beam([x, y + 0.029, z], [x + 0.425, y + 0.029, z], 0.044, 0xb5946a, 0.304);
+    for (const h of [0.004, 0.053]) m.beam([x - 0.009, y + h, z], [x + 0.439, y + h, z], 0.007, skin, 0.33);
+    turn(
+      m,
+      [x, y + 0.028, z + 0.148],
+      [1, 0, 0],
+      [
+        [0, 0.029, skin],
+        [0.426, 0.029, skin],
+      ],
+      16,
+    );
+    for (const bx of [0.026, 0.041, 0.371, 0.385])
+      turn(
+        m,
+        [x + bx, y + 0.028, z + 0.148],
+        [1, 0, 0],
+        [
+          [0, 0.03, gilded],
+          [0.006, 0.03, gilded],
+        ],
+        16,
+      );
+    for (const h of [0.016, 0.039])
+      m.beam([x + 0.126, y + h, z + 0.175], [x + 0.29, y + h, z + 0.175], 0.002, gilded);
+    for (let k = 0; k < 28; k++) {
+      const a = x + 0.141 + 0.005 * k;
+      if (k % 6) m.beam([a, y + 0.022, z + 0.178], [a, y + 0.025 + 0.009 * rand(), z + 0.178], 0.002, gilded);
+    }
+  }
   m.beam([-0.73, 0.43, 1.24], [-0.73, 0.88, 1.24], 0.1, frame);
   m.beam([-1.05, 0.88, 1.22], [-0.41, 0.88, 1.22], 0.084, oak, 0.61);
   m.beam([-0.73, 0.88, 1.49], [-0.73, 1.54, 1.52], 0.58, 0x73432c, 0.086);
   m.beam([-3.94, 0.44, 3.22], [-3.94, 1.1, 3.22], 0.087, frame);
   m.beam([-3.94, 1.07, 3.22], [-3.94, 1.35, 3.22], 0.15, 0xffc975);
   m.light([-3.94, 1.21, 3.3], 2.38);
+  for (let i = 0; i < 7; i++) {
+    m.beam([1.89, 4.81 + i * 0.086, -1.4], [1.89, 4.871 + i * 0.086, -1.4], 0.531, 0x743e37);
+  }
+  m.beam([1.89, 5.47, -1.4], [1.89, 5.57, -1.4], 0.74, steel);
   m.beam([1.9, 3.45, -1.4], [1.9, 5.29, -1.4], 0.48, frame);
   const house = m.build(uniforms, "room");
   const glass = new Mesh(
